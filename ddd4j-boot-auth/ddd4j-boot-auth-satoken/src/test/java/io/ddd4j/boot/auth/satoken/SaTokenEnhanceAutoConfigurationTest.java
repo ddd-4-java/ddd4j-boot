@@ -1,8 +1,17 @@
 package io.ddd4j.boot.auth.satoken;
 
+import cn.dev33.satoken.SaManager;
+import cn.dev33.satoken.stp.StpInterface;
+import cn.dev33.satoken.stp.StpInterfaceDefaultImpl;
+import cn.dev33.satoken.stp.StpLogic;
+import cn.dev33.satoken.stp.StpUtil;
+import io.ddd4j.auth.satoken.config.Ddd4jStpLogicJwtForSimple;
+import io.ddd4j.auth.satoken.subject.SaTokenSubjectDataBridge;
 import io.ddd4j.auth.satoken.handler.SaInternalCheckHandler;
 import io.ddd4j.auth.satoken.handler.SaMixCheckLoginHandler;
+import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.SubjectKit;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -49,6 +58,79 @@ class SaTokenEnhanceAutoConfigurationTest {
         runner.withUserConfiguration(CustomSubjectProviderConfiguration.class)
                 .run(context -> assertThat(context.getBean(SubjectProvider.class))
                         .isSameAs(context.getBean("customSubjectProvider")));
+    }
+
+    @Test
+    void enabledSecurityPropertiesShouldConfigureSigningLogic() {
+        String previousTokenName = SaManager.getConfig().getTokenName();
+        StpLogic previousLogic = StpUtil.stpLogic;
+        runner.withPropertyValues(
+                "ddd4j.auth.satoken.enabled=true",
+                "ddd4j.auth.satoken.token-namespace=orders",
+                "ddd4j.auth.satoken.login-type=customer",
+                "ddd4j.auth.satoken.token-ttl-seconds=180",
+                "ddd4j.auth.satoken.authentication-mode=jwt-simple",
+                "ddd4j.auth.satoken.jwt-secret-key=local-test-signing-secret-over-32-bytes",
+                "ddd4j.auth.satoken.jwt-issuer=orders",
+                "ddd4j.auth.satoken.jwt-audience=web")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(StpUtil.stpLogic).isInstanceOf(Ddd4jStpLogicJwtForSimple.class);
+                    assertThat(StpUtil.stpLogic.getLoginType()).isEqualTo("customer");
+                    assertThat(StpUtil.stpLogic.getConfigOrGlobal().getTokenName()).isEqualTo("orders-token");
+                    assertThat(StpUtil.stpLogic.getConfigOrGlobal().getTimeout()).isEqualTo(180);
+                });
+        assertThat(StpUtil.stpLogic).isSameAs(previousLogic);
+        assertThat(SaManager.getConfig().getTokenName()).isEqualTo(previousTokenName);
+    }
+
+    @Test
+    void shouldAssemblePermissionBridgeAndBackOffForCustomStpInterface() {
+        runner.run(context -> assertThat(context.getBean(StpInterface.class))
+                .isInstanceOf(SaTokenSubjectDataBridge.class));
+        runner.withBean(StpInterface.class, StpInterfaceDefaultImpl::new)
+                .run(context -> {
+                    assertThat(context).hasSingleBean(StpInterface.class);
+                    assertThat(context.getBean(StpInterface.class)).isNotInstanceOf(SaTokenSubjectDataBridge.class);
+                });
+    }
+
+    @Test
+    void disabledSecurityShouldKeepExistingSaTokenConfiguration() {
+        String tokenName = SaManager.getConfig().getTokenName();
+        runner.run(context -> assertThat(SaManager.getConfig().getTokenName()).isEqualTo(tokenName));
+    }
+
+    @Test
+    void customStpLogicShouldTakePrecedenceOverDdd4jSecurityProperties() {
+        StpLogic previous = StpUtil.stpLogic;
+        runner.withBean(StpLogic.class, () -> previous)
+                .withPropertyValues("ddd4j.auth.satoken.enabled=true", "ddd4j.auth.satoken.token-namespace=override")
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).doesNotHaveBean(SaTokenSecurityRegistration.class);
+                    assertThat(StpUtil.stpLogic).isSameAs(previous);
+                });
+    }
+
+    @Test
+    void invalidJwtConfigurationShouldFailStartup() {
+        runner.withPropertyValues("ddd4j.auth.satoken.enabled=true",
+                        "ddd4j.auth.satoken.authentication-mode=jwt-simple")
+                .run(context -> assertThat(context.getStartupFailure())
+                        .hasMessageContaining("jwtSecretKey"));
+    }
+
+    @Test
+    void subjectDataRegistrationShouldRestorePreviousProviderOnClose() {
+        SubjectDataProvider previous = SubjectKit.dataProvider;
+        SubjectDataProvider provider = new SubjectDataProvider() {};
+        runner.withBean(SubjectDataProvider.class, () -> provider)
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(SubjectKit.dataProvider).isSameAs(provider);
+                });
+        assertThat(SubjectKit.dataProvider).isSameAs(previous);
     }
 
     @Configuration(proxyBeanMethods = false)

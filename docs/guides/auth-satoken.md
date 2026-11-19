@@ -2,23 +2,45 @@
 
 ## 能力概览
 
-- 集成组件：`ddd4j-boot-cmpt/ddd4j-boot-cmpt-satoken`
-- 自动配置注册：`META-INF/spring.factories` → `SaTokenEnhanceAutoConfiguration`
+- 集成组件：`ddd4j-boot-auth/ddd4j-boot-auth-satoken`
+- 自动配置注册：`META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` → `SaTokenEnhanceAutoConfiguration`
 - 扩展工具：`StpKit` 提供扩展载荷读取与类型转换、`SaTempKit` 提供临时授权码能力
-
-## 关键类与路径
-
-- 自动配置：`ddd4j-boot-cmpt/ddd4j-boot-cmpt-satoken/src/main/resources/META-INF/spring.factories:3`
-- 扩展常量：`ddd4j-boot-cmpt/ddd4j-boot-cmpt-satoken/src/main/java/io/ddd4j/boot/cmpt/satoken/SaConstants.java`
-- 载荷读取：`ddd4j-boot-cmpt/ddd4j-boot-cmpt-satoken/src/main/java/io/ddd4j/boot/cmpt/satoken/util/StpKit.java:173-183`
-- 类型转换：`ddd4j-boot-cmpt/ddd4j-boot-cmpt-satoken/src/main/java/io/ddd4j/boot/cmpt/satoken/util/Functions.java`
 
 ## 快速接入
 
-1. 引入依赖（外部项目建议通过 BOM）
-    - `ddd4j-boot-bom` 中声明了 `ddd4j-boot-cmpt-satoken` 版本，直接添加依赖即可
-2. 配置 Sa-Token 基本属性（如 Token 风格、过期时间、是否 JWT 等）
-3. 在登录成功后，写入必要的扩展载荷（如用户、机构、角色等），便于后续读取
+引入 `io.ddd4j.boot:ddd4j-boot-auth-satoken`，并通过 `ddd4j-boot-bom` 管理版本。
+应用负责校验凭据，成功后使用 `SubjectKit.getSubject().login(AuthRequest)` 创建会话。
+注册业务的 `SubjectDataProvider` Bean 后，原生 Sa-Token 角色和权限注解共用该数据。
+应用可以提供自己的 `StpInterface` Bean 接管原生检查。
+
+```yaml
+ddd4j:
+  auth:
+    satoken:
+      enabled: true
+      annotation-interceptor-enabled: true
+      token-namespace: orders
+      login-type: customer
+      token-ttl-seconds: 1800
+      active-timeout-seconds: 600
+      authentication-mode: jwt-simple
+      jwt-secret-key: ${ORDERS_JWT_SECRET}
+      jwt-issuer: orders
+      jwt-audience: orders-web
+sa-token:
+  token-prefix: Bearer
+  is-read-cookie: false
+```
+
+客户端使用 `orders-token: Bearer <token>` 提交凭证。JWT Simple 的密钥至少为 32 个 UTF-8 字节。
+`enabled` 默认为关闭。启用时，Ddd4j 命名空间、TTL 和模式覆盖对应的原生配置，
+`sa-token.*` 继续管理请求取值、Cookie 和其他原生选项。应用提供 `StpLogic` Bean 时由该实例接管。
+
+`annotation-interceptor-enabled` 默认为关闭。开启后 Servlet 应用使用内置注解拦截器。
+已经通过 `WebMvcConfigurer` 手工注册 Sa-Token 拦截器的应用可保持默认值。
+
+需要 Redis 持久化时可引入 `cn.dev33:sa-token-redis-jackson` 并设置 `spring.data.redis.*`，
+也可由应用提供 `SaTokenDao`。RedisTemplate 更新值并保留 TTL 的路径要求 Redis 6.0 或更高版本。
 
 ## 载荷读取示例
 
@@ -30,13 +52,14 @@ String roleId = StpKit.getRoleIdAsString();
 
 ## 临时授权码（一次性 Token）
 
-- 校验逻辑：`ddd4j-boot-cmpt/ddd4j-boot-cmpt-satoken/src/main/java/io/ddd4j/boot/cmpt/satoken/util/SaTempKit.java:99-109`
+- 校验逻辑由上游 `ddd4j-auth-satoken` 的 `SaTempKit` 提供
 - 典型使用：签发临时码用于敏感操作确认，后端校验通过后立即失效
 
-## 统一错误码
+## HTTP 鉴权响应
 
-- 认证/授权相关错误码集中在统一响应与异常码定义模块中，优先查看 `io.ddd4j.core.ApiCode` 及认证模块自身错误码扩展。
-- 建议在异常处理处统一映射为 `ApiRestResponse` 输出，确保客户端行为一致
+- 未登录、凭证失效及无有效会话的刷新返回 HTTP 401。
+- 已登录但角色或权限不足返回 HTTP 403。
+- 响应继续使用 `R` 格式。应用可用自己的 `SaTokenExceptionHandler` Bean 接管。
 
 ## 最佳实践
 

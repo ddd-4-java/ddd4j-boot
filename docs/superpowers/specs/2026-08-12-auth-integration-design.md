@@ -70,3 +70,11 @@ ddd4j-boot-auth/
 ## 10. 未决事项
 
 - 无
+
+## 11. Sa-Token servlet 装配增量
+
+- `ddd4j.auth.satoken.enabled=true` 启用 P0 安全配置绑定。启用后，命名空间、账号体系、TTL 和 JWT 配置由 Ddd4j 属性决定，其余 Sa-Token 原生配置沿用 `sa-token.*`。应用自定义 `StpLogic` 优先。
+- 默认将 Spring 提供的 `SubjectDataProvider` 接到 Ddd4j 主体。应用未提供 `StpInterface` 时，用 `SaTokenSubjectDataBridge` 对接原生角色和权限注解。
+- Servlet 可通过 `ddd4j.auth.satoken.annotation-interceptor-enabled=true` 启用内置注解拦截器。应用提供 SaInterceptor Bean 时自动装配退让。已有手工拦截器注册时可沿用默认关闭配置。
+- 未登录或令牌失效返回 HTTP 401，权限或角色不足返回 HTTP 403，继续使用 `R` 响应体。
+- 集成回归通过随机端口 HTTP 请求访问登录、权限、角色、续期和注销端点，使用真实 Redis 检查 Token 映射、会话 TTL 及撤销结果。

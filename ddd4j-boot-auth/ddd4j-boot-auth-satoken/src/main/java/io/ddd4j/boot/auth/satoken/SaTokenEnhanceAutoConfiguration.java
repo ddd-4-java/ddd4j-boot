@@ -1,20 +1,34 @@
 package io.ddd4j.boot.auth.satoken;
 
+import cn.dev33.satoken.interceptor.SaInterceptor;
+import cn.dev33.satoken.stp.StpInterface;
+import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.strategy.SaAnnotationStrategy;
+import io.ddd4j.auth.satoken.config.SaTokenSecurityProperties;
 import io.ddd4j.auth.satoken.handler.SaInternalCheckHandler;
 import io.ddd4j.auth.satoken.handler.SaMixCheckLoginHandler;
+import io.ddd4j.auth.satoken.subject.SaTokenSubjectDataBridge;
 import io.ddd4j.auth.satoken.subject.SaTokenSubjectProvider;
 import io.ddd4j.auth.spring.AuthSpringConfiguration;
 import io.ddd4j.auth.spring.satoken.SaTokenExceptionHandler;
+import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.SubjectKit;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.web.servlet.handler.MappedInterceptor;
 
 /**
  * Sa-Token Spring Boot 深度整合自动装配（从 ddd4j-auth-satoken 迁入）。
@@ -37,8 +51,10 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
 @Import(AuthSpringConfiguration.class)
 public class SaTokenEnhanceAutoConfiguration implements InitializingBean {
 
+    private static final String PROPERTIES_PREFIX = "ddd4j.auth.satoken";
+
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void afterPropertiesSet() {
         // 重写 Sa-Token 的注解处理器，增加注解合并功能
         SaAnnotationStrategy.instance.getAnnotation = AnnotatedElementUtils::getMergedAnnotation;
     }
@@ -86,13 +102,83 @@ public class SaTokenEnhanceAutoConfiguration implements InitializingBean {
     }
 
     /**
-     * Sa-Token exception handler for servlet applications.
+     * 由 Ddd4j 数据源提供 Sa-Token 原生角色和权限检查的数据。
+     *
+     * @return 角色与权限数据桥
      */
     @Bean
-    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-    @ConditionalOnMissingBean(SaTokenExceptionHandler.class)
-    public SaTokenExceptionHandler saTokenExceptionHandler() {
-        return new SaTokenExceptionHandler();
+    @ConditionalOnMissingBean(StpInterface.class)
+    public SaTokenSubjectDataBridge saTokenSubjectDataBridge() {
+        return new SaTokenSubjectDataBridge();
     }
 
+    @Bean
+    @ConditionalOnBean(SubjectDataProvider.class)
+    SaTokenSubjectDataRegistration ddd4jSaTokenSubjectDataRegistration(SubjectDataProvider provider) {
+        return new SaTokenSubjectDataRegistration(provider);
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnProperty(prefix = PROPERTIES_PREFIX, name = "enabled", havingValue = "true")
+    @EnableConfigurationProperties
+    static class SecurityConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean(SaTokenSecurityProperties.class)
+        @ConfigurationProperties(PROPERTIES_PREFIX)
+        SaTokenSecurityProperties ddd4jSaTokenSecurityProperties() {
+            return new SaTokenSecurityProperties();
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(StpLogic.class)
+        SaTokenSecurityRegistration ddd4jSaTokenSecurityRegistration(SaTokenSecurityProperties properties) {
+            return new SaTokenSecurityRegistration(properties);
+        }
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+    static class ServletConfiguration {
+
+        @Bean
+        @ConditionalOnProperty(prefix = PROPERTIES_PREFIX, name = "annotation-interceptor-enabled", havingValue = "true")
+        @ConditionalOnMissingBean(SaInterceptor.class)
+        MappedInterceptor ddd4jSaTokenAnnotationInterceptor() {
+            return new MappedInterceptor(null, new SaInterceptor());
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(SaTokenExceptionHandler.class)
+        SaTokenServletExceptionHandler saTokenExceptionHandler() {
+            return new SaTokenServletExceptionHandler();
+        }
+    }
+
+    static final class SaTokenSubjectDataRegistration implements InitializingBean, DisposableBean {
+
+        private final SubjectDataProvider provider;
+        private SubjectDataProvider previous;
+        private boolean registered;
+
+        SaTokenSubjectDataRegistration(SubjectDataProvider provider) {
+            this.provider = provider;
+        }
+
+        @Override
+        public void afterPropertiesSet() {
+            previous = SubjectKit.dataProvider;
+            if (previous != provider) {
+                SubjectKit.setDataProvider(provider);
+                registered = true;
+            }
+        }
+
+        @Override
+        public void destroy() {
+            if (registered && SubjectKit.dataProvider == provider) {
+                SubjectKit.setDataProvider(previous);
+            }
+        }
+    }
 }
