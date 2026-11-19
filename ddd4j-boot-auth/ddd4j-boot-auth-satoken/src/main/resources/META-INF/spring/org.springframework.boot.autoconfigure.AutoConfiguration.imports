@@ -1,1 +1,2 @@
 io.ddd4j.boot.auth.satoken.SaTokenEnhanceAutoConfiguration
+io.ddd4j.boot.auth.satoken.SaTokenDataContextAutoConfiguration

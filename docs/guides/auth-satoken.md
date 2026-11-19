@@ -66,3 +66,21 @@ String roleId = StpKit.getRoleIdAsString();
 - 所有鉴权受保护的接口统一走 Sa-Token 拦截；在业务层通过 `StpUtil`/`StpKit` 读取上下文信息
 - 对 JWT 载荷的扩展键使用 `SaConstants` 约定字段，避免语义不一致
 - 对管理端/移动端区分 `deviceType`，用于风控与日志聚合
+
+## 数据权限和审计
+
+Servlet 应用启用 `ddd4j.auth.satoken.data-context-enabled=true` 后，使用配置的默认账号体系建立数据上下文。
+登录服务应先完成用户认证和租户、应用授权，再通过 Ddd4j 的 `SubjectKit.login` 提交 `AuthPrincipal`。
+租户取自 `principal.getProfile().get(AuthConstants.FIELD_TENANT_ID)`，应用与用户分别取自 `appId`、`userId`。
+启用后登录生成独立令牌并绑定 Token-Session，应用不应设置预定令牌值。既有会话重新登录后获得数据身份。
+
+应用可用 `SaTokenDataIdentity.current()` 读取可信标识，也可沿用 `ThreadContext` 的
+`TENANT_ID`、`APP_ID`、`USER_ID`。同一请求声明的 `X-Tenant-Id`、`X-App-Id` 或
+`X-User-Id` 与会话冲突时返回 403。数据端点继续用 `@SaCheckLogin` 或应用自己的认证规则保护。
+
+引入 `ddd4j-boot-data-datascope` 后，默认 `DataScopeProvider` 检查 `tenant`、`application`、`user` 与
+会话的一致性。应用可覆盖该 Bean 实现业务授权。Spring Boot 的 Bean Validation 也会将
+`@RequiresDataPermissions` 接入该策略。业务 Mapper 应使用可信标识约束查询、更新和删除的作用域。
+
+同步 Servlet 请求可通过 `@EventListener` 消费 `SaTokenDataAccessAudit`，接入既有审计存储。
+默认访问日志和事件只包含三个可信标识、HTTP 方法、可用的路由模板和响应状态。
