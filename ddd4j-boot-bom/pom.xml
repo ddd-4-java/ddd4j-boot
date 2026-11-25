@@ -85,11 +85,6 @@
                 <artifactId>ddd4j-boot-web-webflux</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <dependency>
-                <groupId>io.ddd4j</groupId>
-                <artifactId>ddd4j-extension-validation</artifactId>
-                <version>${ddd4j.version}</version>
-            </dependency>
             <!-- Boot 扩展：mq -->
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
