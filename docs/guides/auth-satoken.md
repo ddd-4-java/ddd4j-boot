@@ -60,6 +60,7 @@ String roleId = StpKit.getRoleIdAsString();
 - 未登录、凭证失效及无有效会话的刷新返回 HTTP 401。
 - 已登录但角色或权限不足返回 HTTP 403。
 - 响应继续使用 `R` 格式。应用可用自己的 `SaTokenExceptionHandler` Bean 接管。
+- 通用错误码见 `io.ddd4j.core.api.ApiCode`，认证专用错误码见认证模块。
 
 ## 最佳实践
 

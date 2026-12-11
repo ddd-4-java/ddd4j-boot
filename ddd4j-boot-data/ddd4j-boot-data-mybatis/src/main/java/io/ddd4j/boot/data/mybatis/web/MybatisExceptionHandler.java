@@ -36,8 +36,12 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Slf4j
 public class MybatisExceptionHandler extends BaseExceptionHandler {
 
+    private final NestedMessageSource messageSource;
+
     @Autowired
-    private NestedMessageSource messageSource;
+    public MybatisExceptionHandler(NestedMessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
 
     /**---------------------Mybatis 异常----------------------------*/
 
