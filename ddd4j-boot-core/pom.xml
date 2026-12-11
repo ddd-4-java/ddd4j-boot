@@ -26,6 +26,13 @@
             <artifactId>ddd4j-runtime-spring</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
+        <!-- durable 投影为 opt-in；使用方需显式选择 JPA 事件存储适配器。 -->
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-data-event-store-jpa</artifactId>
+            <version>${ddd4j.version}</version>
+            <optional>true</optional>
+        </dependency>
         <!-- Spring Boot 自动配置 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -36,6 +36,12 @@ import org.springframework.core.env.Environment;
 @ConditionalOnProperty(prefix = "ddd4j.mq", name = "enabled", havingValue = "true")
 public class Ddd4jMQAutoConfiguration {
 
+    /**
+     * 绑定并注册 MQ 属性。
+     *
+     * @param environment Spring 环境
+     * @return MQ 配置属性
+     */
     @Bean
     @Primary
     @ConditionalOnMissingBean(MQProperties.class)
@@ -45,6 +51,11 @@ public class Ddd4jMQAutoConfiguration {
         return properties;
     }
 
+    /**
+     * 注册默认 JSON MQ 事件序列化器。
+     *
+     * @return 默认事件序列化器
+     */
     @Bean
     @ConditionalOnMissingBean(MQEventSerialization.class)
     public MQEventSerialization mqEventSerialization() {

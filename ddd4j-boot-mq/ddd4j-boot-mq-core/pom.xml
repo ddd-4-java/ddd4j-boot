@@ -26,6 +26,19 @@
             <artifactId>ddd4j-mq-spring</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
+        <!-- 可靠投递为 opt-in；使用方需显式选择 Spring Runtime 与 JPA 投递适配器。 -->
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-runtime-spring</artifactId>
+            <version>${ddd4j.version}</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-mq-delivery-jpa</artifactId>
+            <version>${ddd4j.version}</version>
+            <optional>true</optional>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>

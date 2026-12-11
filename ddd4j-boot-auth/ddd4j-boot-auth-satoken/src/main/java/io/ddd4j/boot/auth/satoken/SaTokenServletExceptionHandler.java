@@ -38,13 +38,4 @@ public class SaTokenServletExceptionHandler extends SaTokenExceptionHandler {
         return super.accessDeniedException(exception);
     }
 
-    @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<R<String>> authenticationFailed(AuthenticationException exception) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(R.of(ApiCode.UNAUTHORIZED));
-    }
-
-    @ExceptionHandler(AuthorizationException.class)
-    public ResponseEntity<R<String>> authorizationFailed(AuthorizationException exception) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(R.of(ApiCode.FORBIDDEN));
-    }
 }

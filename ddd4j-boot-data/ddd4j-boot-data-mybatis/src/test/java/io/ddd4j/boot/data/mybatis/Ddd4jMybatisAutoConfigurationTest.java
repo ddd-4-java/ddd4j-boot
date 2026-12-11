@@ -28,6 +28,8 @@ class Ddd4jMybatisAutoConfigurationTest {
         runner.run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context).hasSingleBean(MybatisPlusInterceptor.class);
+            assertThat(context.getBean(MybatisPlusInterceptor.class))
+                    .isInstanceOf(com.baomidou.mybatisplus.enhance.plugins.MybatisPlusEnhanceInterceptor.class);
         });
     }
 
