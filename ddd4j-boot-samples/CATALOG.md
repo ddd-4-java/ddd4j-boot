@@ -1,4 +1,4 @@
-# Spring Boot 商品交易示例
+# Spring Boot 3.4.x 商品交易参考示例
 
 从一份午餐套餐开始，给它建档、下单、调价，再对原订单确认两次支付。订单保留成交时的价格，第二次确认不重复发布支付事件。两个宿主共用 DDD4J 交易应用和四张 MySQL 表。
 
@@ -11,14 +11,19 @@
 
 ## 构建和运行
 
-使用 JDK 17、仓库的 Maven Wrapper 和可用的 Docker。两个项目应在同一父目录下。构建需要有权限读取项目现有的私有 Maven 依赖。确认底座包含 `ddd4j-sample-bootstrap`、四个持久化模块、`ddd4j-sample-testkit` 及 `R2dbcTradeSession.managed`。较早的订单样例快照没有这些 API。下面从 Boot 仓库根目录执行。第一步只在本地安装共享构件，第二步执行 Boot 测试并打包。
+使用 JDK 17、Python 3.9+、Docker、Bash、OpenSSL、unzip 和仓库自带的 Maven Wrapper。以下命令从 Boot 仓库根目录执行。首次构建需要访问项目的 Maven 仓库和容器镜像。准备相邻的 `../ddd4j`，其 `revision` 要与 Boot POM 的 `ddd4j.version` 一致，当前为 `2.0.x.20260630-SNAPSHOT`。核对底座确有本页末尾列出的共享商品模块、两份 SQL 及 `R2dbcTradeSession.managed`。旧订单快照即使版本号相同也可能缺少这些内容。
 
 ```bash
-(
-  cd ../ddd4j
-  ./mvnw -B -ntp -pl :ddd4j-sample-bootstrap,:ddd4j-sample-testkit,:ddd4j-sample-infrastructure-jpa,:ddd4j-sample-infrastructure-mybatis,:ddd4j-sample-infrastructure-mybatisplus,:ddd4j-sample-infrastructure-r2dbc,:ddd4j-web-webmvc,:ddd4j-web-webflux,:ddd4j-runtime-spring,:ddd4j-auth-spring,:ddd4j-auth-shiro,:ddd4j-auth-satoken,:ddd4j-data-event-store-jpa,:ddd4j-bom -am install
-)
-./mvnw -B -ntp -pl :ddd4j-boot-sample-catalog,:ddd4j-boot-sample-catalog-webflux -am package
+python3 scripts/verify_catalog_baseline.py
+```
+
+[验收脚本](../scripts/verify_catalog_baseline.py)先对所需底座模块及上游依赖执行 `clean install`，再对两个 Boot 示例及依赖执行 `clean package`。这会清理选中模块的 target 并将共享构件安装到本地 Maven 仓库。已经准备好共享构件时用 `--boot-only` 跳过底座构建。所有 Maven 插件和依赖都已缓存时可以追加 `--offline`，Docker 仍需要本机镜像或镜像仓库。
+
+验收覆盖 MVC 的三种持久化与两种认证，以及响应式交易和取消回滚。脚本核对 Surefire 具名场景，比较测试类路径与两个可执行 JAR 内的共享构件 SHA-256，最后用独立临时 MySQL 逐个启动应用。终端应依次显示 `PASS mybatis/local`、`PASS jpa/shiro`、`PASS mybatisplus/satoken` 和 `PASS r2dbc/local`。任一阶段失败都会返回非零退出码。
+
+已打包时，仅重复四组 HTTP 验收用 `python3 ddd4j-boot-samples/verify-catalog.py`。需要在另一个终端手动发送请求时，先单独启动一个宿主。
+
+```bash
 ./ddd4j-boot-samples/run-catalog.sh mybatis local
 ```
 
@@ -33,6 +38,14 @@
 | `r2dbc local` | WebFlux，使用 R2DBC 与 Reactor Context，支持下表核心路径 |
 
 直接运行 JAR 时，同步宿主读取 `CATALOG_JDBC_URL`、`CATALOG_DB_USER`、`CATALOG_DB_PASSWORD`，另需显式选择 `--catalog.auth=local|shiro|satoken`。响应式宿主把地址换成 `CATALOG_R2DBC_URL`。只指向预置了样例表的独立演示库。两个宿主都不自动建表。测试和运行脚本从共享基础设施构件的 `db/catalog-trade/` 目录依次加载 `V1_0_0__catalog_trade.sql` 和 `V1_0_1__trade_order_payment_receipt.sql`。只执行第一份会缺少支付凭据列。默认监听 127.0.0.1，local 无身份校验，切勿对外开放。
+
+## 事务由谁提交
+
+[SpringCatalogTransactions](ddd4j-boot-sample-catalog/src/main/java/io/ddd4j/boot/sample/catalog/SpringCatalogTransactions.java) 在租户作用域内用 `TransactionTemplate` 完成一次应用调用。异常时由 Spring 回滚，结束后恢复调用线程原有租户。共享 `CatalogService` 在事务回调返回后发布事件，因此本示例拒绝在已有 Spring 事务内再次调用交易端口。请在外层事务之外调用示例应用服务。
+
+- [MyBatis](ddd4j-boot-sample-catalog/src/main/java/io/ddd4j/boot/sample/catalog/MybatisCatalogTransactions.java) 与 [MyBatis-Plus](ddd4j-boot-sample-catalog/src/main/java/io/ddd4j/boot/sample/catalog/MybatisPlusCatalogTransactions.java) 分别配置自己的插件和 Mapper，通过 `SqlSessionTemplate` 获取当前事务中的代理。同一个进程只启用所选适配器。
+- [JPA](ddd4j-boot-sample-catalog/src/main/java/io/ddd4j/boot/sample/catalog/JpaCatalogTransactions.java) 用 `JpaTransactionManager` 管理事务，`JpaRepositoryScope` 为商品和订单仓储绑定同一个事务中的实体管理器。
+- [WebFlux](ddd4j-boot-sample-catalog-webflux/src/main/java/io/ddd4j/boot/sample/reactive/ReactiveCatalogApplication.java) 使用 Boot 提供的连接工厂和独立的 `R2dbcTransactions`。测试把连接池容量设为 1，在商品和 SKU 都已写入但尚未提交时取消订阅，随后通过 HTTP 用相同的两个唯一键重新建档，校验回滚及连接归还。
 
 ## 第一笔订单
 
