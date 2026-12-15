@@ -1,0 +1,2 @@
+io.ddd4j.boot.observability.Ddd4jProjectionMetricsAutoConfiguration
+io.ddd4j.boot.observability.Ddd4jObservabilityAutoConfiguration
