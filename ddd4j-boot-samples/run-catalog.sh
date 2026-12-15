@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# 只启动本次演示自己的临时 MySQL。宿主、数据卷和网络监听均随脚本退出清理。
+set -euo pipefail
+
+samples=$(cd "$(dirname "$0")" && pwd)
+adapter=${1:-mybatis}
+auth=${2:-local}
+module=ddd4j-boot-sample-catalog
+case "$adapter/$auth" in
+  r2dbc/local) module+=-webflux ;;
+  jpa/local|jpa/shiro|jpa/satoken|mybatis/local|mybatis/shiro|mybatis/satoken|mybatisplus/local|mybatisplus/shiro|mybatisplus/satoken) ;;
+  *) echo "用法 $0 {jpa|mybatis|mybatisplus|r2dbc} [local|shiro|satoken]，R2DBC 仅支持 local" >&2; exit 2 ;;
+esac
+if [[ $auth != local ]]; then
+  : "${CATALOG_READER_PASSWORD:?请设置只读账号口令}"
+  : "${CATALOG_WRITER_PASSWORD:?请设置写入账号口令}"
+fi
+jar="$samples/$module/target/$module.jar"
+if [[ ! -r $jar ]]; then
+  echo "请先执行 CATALOG.md 中的 Maven package 命令，缺少 $jar" >&2
+  exit 1
+fi
+
+scratch=$(mktemp -d)
+container=
+app=
+cleanup() {
+  if [[ -n $app ]] && kill -0 "$app" 2>/dev/null; then
+    kill "$app" 2>/dev/null || true
+    wait "$app" || true
+  fi
+  if [[ -n $container ]]; then
+    docker rm -fv "$container" >/dev/null 2>&1 || true
+  fi
+  rm -f "$scratch/common.jar" "$scratch/catalog.sql"
+  rmdir "$scratch" || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+unzip -p "$jar" 'BOOT-INF/lib/ddd4j-sample-infrastructure-common-*.jar' >"$scratch/common.jar"
+unzip -p "$scratch/common.jar" 'db/catalog-trade/V1_0_0__catalog_trade.sql' >"$scratch/catalog.sql"
+printf '\n' >>"$scratch/catalog.sql"
+unzip -p "$scratch/common.jar" 'db/catalog-trade/V1_0_1__trade_order_payment_receipt.sql' >>"$scratch/catalog.sql"
+export MYSQL_DATABASE=catalog MYSQL_USER=catalog
+MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
+MYSQL_PASSWORD=$(openssl rand -hex 24)
+export MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
+container=$(docker run --rm -d -p 127.0.0.1::3306 \
+  -e MYSQL_DATABASE -e MYSQL_USER -e MYSQL_PASSWORD -e MYSQL_ROOT_PASSWORD \
+  -v "$scratch/catalog.sql:/docker-entrypoint-initdb.d/catalog.sql:ro" mysql:8.4)
+unset MYSQL_ROOT_PASSWORD
+port=$(docker port "$container" 3306/tcp | sed -n 's/^127\.0\.0\.1://p')
+[[ -n $port ]] || exit 1
+ready=false
+for ((i=0; i<90; i++)); do
+  if docker exec "$container" sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -h127.0.0.1 -u"$MYSQL_USER" "$MYSQL_DATABASE" -e "SELECT payment_key_hash FROM trade_order LIMIT 1"' >/dev/null 2>&1; then
+    ready=true
+    break
+  fi
+  sleep 1
+done
+if [[ $ready != true ]]; then
+  echo "临时 MySQL 未能完成四表初始化" >&2
+  exit 1
+fi
+export CATALOG_DB_USER=$MYSQL_USER CATALOG_DB_PASSWORD=$MYSQL_PASSWORD
+export CATALOG_JDBC_URL="jdbc:mysql://127.0.0.1:$port/catalog?serverTimezone=UTC"
+export CATALOG_R2DBC_URL="r2dbc:mysql://127.0.0.1:$port/catalog"
+unset MYSQL_PASSWORD SPRING_APPLICATION_JSON
+export SPRING_DATASOURCE_URL=$CATALOG_JDBC_URL SPRING_R2DBC_URL=$CATALOG_R2DBC_URL
+export SPRING_DATASOURCE_USERNAME=$CATALOG_DB_USER SPRING_DATASOURCE_PASSWORD=$CATALOG_DB_PASSWORD
+export SPRING_R2DBC_USERNAME=$CATALOG_DB_USER SPRING_R2DBC_PASSWORD=$CATALOG_DB_PASSWORD
+java -jar "$jar" --spring.config.location=classpath:/application.properties \
+  --server.address=127.0.0.1 --catalog.persistence="$adapter" --catalog.auth="$auth" &
+app=$!
+wait "$app"
+app=

@@ -2,6 +2,7 @@ package io.ddd4j.boot.cache;
 
 import io.ddd4j.cache.CacheKit;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
 @Configuration(proxyBeanMethods = false)
+@ConditionalOnProperty(name = {"ddd4j.enabled", "ddd4j.cache.enabled"}, havingValue = "true", matchIfMissing = true)
 @ConditionalOnClass(CacheKit.class)
 @EnableConfigurationProperties(CacheProperties.class)
 public class Ddd4jCacheAutoConfiguration {
