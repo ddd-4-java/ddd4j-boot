@@ -1,6 +1,12 @@
 package io.ddd4j.boot.data.mybatis;
 
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.enhance.plugins.MybatisPlusEnhanceInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
+import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -28,6 +34,26 @@ class Ddd4jMybatisAutoConfigurationTest {
         runner.run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context).hasSingleBean(MybatisPlusInterceptor.class);
+            MybatisPlusInterceptor plugin = context.getBean(MybatisPlusInterceptor.class);
+            assertThat(plugin).isInstanceOf(MybatisPlusEnhanceInterceptor.class);
+            assertThat(plugin.getInterceptors()).extracting(Object::getClass)
+                    .contains(OptimisticLockerInnerInterceptor.class, BlockAttackInnerInterceptor.class,
+                            PaginationInnerInterceptor.class);
+        });
+    }
+
+    @Test
+    void enablesTenantOnlyWhenConfigured() {
+        runner.withBean(Ddd4jMybatisConfigurer.class, () ->
+                new Ddd4jMybatisConfigurer().tenant("tenant_id", name -> false))
+                .run(context -> assertThat(context.getBean(MybatisPlusInterceptor.class)
+                        .getInterceptors().get(0)).isInstanceOf(TenantLineInnerInterceptor.class));
+    }
+
+    @Test
+    void explicitlyDisabled() {
+        runner.withPropertyValues("ddd4j.data.mybatisplus.enabled=false").run(context -> {
+            assertThat(context).doesNotHaveBean(MybatisPlusInterceptor.class);
         });
     }
 
