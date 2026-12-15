@@ -38,6 +38,11 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     private final NestedMessageSource messageSource;
 
+    /**
+     * 创建持久化异常处理器。
+     *
+     * @param messageSource 应用消息源
+     */
     @Autowired
     public MybatisExceptionHandler(NestedMessageSource messageSource) {
         this.messageSource = messageSource;
@@ -47,6 +52,9 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的持久化异常
+     * @return HTTP 500 业务错误响应
      */
     @ExceptionHandler({BindingException.class})
     public ResponseEntity<R<String>> mybatisBindingException(BindingException ex) {
@@ -57,6 +65,9 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的持久化异常
+     * @return HTTP 500 业务错误响应
      */
     @ExceptionHandler({CacheException.class})
     public ResponseEntity<R<String>> mybatisCacheException(CacheException ex) {
@@ -67,6 +78,9 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的持久化异常
+     * @return HTTP 500 业务错误响应
      */
     @ExceptionHandler({DataSourceException.class})
     public ResponseEntity<R<String>> mybatisDataSourceException(DataSourceException ex) {
@@ -77,6 +91,9 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的持久化异常
+     * @return HTTP 500 业务错误响应
      */
     @ExceptionHandler({PluginException.class})
     public ResponseEntity<R<String>> mybatisPluginException(PluginException ex) {
@@ -87,6 +104,9 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的持久化异常
+     * @return HTTP 500 业务错误响应
      */
     @ExceptionHandler({ResultMapException.class})
     public ResponseEntity<R<String>> mybatisResultMapException(ResultMapException ex) {
@@ -97,6 +117,9 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的持久化异常
+     * @return HTTP 500 业务错误响应
      */
     @ExceptionHandler({TooManyResultsException.class})
     public ResponseEntity<R<String>> mybatisTooManyResultsException(TooManyResultsException ex) {
@@ -107,6 +130,9 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的持久化异常
+     * @return HTTP 500 业务错误响应
      */
     @ExceptionHandler({PersistenceException.class})
     public ResponseEntity<R<String>> mybatisPersistenceException(PersistenceException ex) {
@@ -117,6 +143,9 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     /**
      * 500 (Internal Server Error)
+     *
+     * @param ex 捕获的持久化异常
+     * @return HTTP 500 业务错误响应
      */
     @ExceptionHandler({MybatisPlusException.class})
     public ResponseEntity<R<String>> mybatisPlusException(MybatisPlusException ex) {
@@ -125,6 +154,11 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
         return new ResponseEntity<>(resp, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
+    /**
+     * 供异常处理链复用当前应用消息。
+     *
+     * @return 本处理器的消息源
+     */
     public NestedMessageSource getMessageSource() {
         return messageSource;
     }

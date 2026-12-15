@@ -19,6 +19,11 @@
             <version>${revision}</version>
         </dependency>
         <dependency>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-cache</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-web-webmvc</artifactId>
             <version>${ddd4j.version}</version>

@@ -1,37 +1,36 @@
 package io.ddd4j.boot.data.datascope;
 
-import io.ddd4j.data.datascope.DataScopeProvider;
-import io.ddd4j.data.datascope.RequiresDataPermissionsValidator;
-import io.ddd4j.spring.config.SpringCoreConfig;
+import io.github.easy4j.validation.constraintvalidators.RequiresDataPermissionsValidator;
+import io.github.easy4j.validation.provider.DataScopeProvider;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnSingleCandidate;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Scope;
 
 /**
- * ddd4j 数据权限（DataScope）Spring Boot 自动配置。
- *
- * <p>从 {@code ddd4j-data-datascope} 迁入 boot 层。
- * 通用层仅保留纯 Java 的 DataScopeProvider 接口和 @RequiresDataPermissions 注解。
- *
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * 保留数据权限模块坐标和直接注入校验器的入口。注解校验仍由 Boot 原生校验工厂按约束实例注入策略。
+ * 应用必须提供可唯一解析的策略，缺失或歧义时由 Spring 在首次校验时报错。
  */
-@Configuration(proxyBeanMethods = false)
-@Import(SpringCoreConfig.class)
+@AutoConfiguration(afterName = "io.ddd4j.boot.auth.satoken.SaTokenEnhanceAutoConfiguration")
+@ConditionalOnClass(RequiresDataPermissionsValidator.class)
 @ConditionalOnProperty(prefix = "ddd4j.datascope", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class Ddd4jDataScopeAutoConfiguration {
 
+    /**
+     * 校验器会保存注解的 dataType，不能在不同约束之间共享。
+     *
+     * @param provider 当前应用的数据权限提供者
+     * @return Easy4J 数据权限校验器
+     */
     @Bean
-    @ConditionalOnMissingBean(DataScopeProvider.class)
-    public DataScopeProvider dataScopeProvider() {
-        return DataScopeProvider.nonNullAllowed();
-    }
-
-    @Bean
-    @ConditionalOnMissingBean(RequiresDataPermissionsValidator.class)
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    @ConditionalOnSingleCandidate(DataScopeProvider.class)
+    @ConditionalOnMissingBean
     public RequiresDataPermissionsValidator requiresDataPermissionsValidator(DataScopeProvider provider) {
         return new RequiresDataPermissionsValidator(provider);
     }
-
 }

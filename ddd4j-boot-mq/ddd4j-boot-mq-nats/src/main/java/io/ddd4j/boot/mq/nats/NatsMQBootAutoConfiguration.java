@@ -11,12 +11,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
+/** 仅在选择 NATS 且客户端可用时注册消息组件。 */
 @AutoConfiguration
 @ConditionalOnClass(NatsMQClient.class)
 @ConditionalOnProperty(prefix = "ddd4j.mq", name = "broker", havingValue = "nats")
 @Import(Ddd4jMQRegistrarConfiguration.class)
 public class NatsMQBootAutoConfiguration {
 
+    /** @return 绑定到 ddd4j.mq.nats 的连接参数 */
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties("ddd4j.mq.nats")
@@ -24,6 +26,11 @@ public class NatsMQBootAutoConfiguration {
         return new NatsProperties();
     }
 
+    /**
+     * 创建使用当前连接参数的 NATS 客户端。
+     * @param properties 连接参数
+     * @return 消息客户端
+     */
     @Bean
     @ConditionalOnMissingBean
     public NatsMQClient natsMQClient(NatsProperties properties) {
