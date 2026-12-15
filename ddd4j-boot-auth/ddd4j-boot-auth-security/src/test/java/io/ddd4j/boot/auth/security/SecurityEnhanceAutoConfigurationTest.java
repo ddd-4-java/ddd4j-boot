@@ -1,7 +1,9 @@
 package io.ddd4j.boot.auth.security;
 
 import io.ddd4j.auth.security.handler.SecurityExceptionHandler;
+import io.ddd4j.boot.core.Ddd4jCoreAutoConfiguration;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.SubjectKit;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -22,6 +24,22 @@ class SecurityEnhanceAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SecurityEnhanceAutoConfiguration.class));
+
+    @Test
+    void respectsAuthSelectionAndDisableSwitch() {
+        runner.withPropertyValues("ddd4j.auth.provider=none")
+                .run(context -> assertThat(context).doesNotHaveBean(SubjectProvider.class));
+        runner.withPropertyValues("ddd4j.auth.security.enabled=false")
+                .run(context -> assertThat(context).doesNotHaveBean(SubjectProvider.class));
+    }
+
+    @Test
+    void restoresSubjectAfterContextClose() {
+        SubjectProvider previous = SubjectKit.subjectProvider;
+        runner.withConfiguration(AutoConfigurations.of(Ddd4jCoreAutoConfiguration.class))
+                .run(context -> assertThat(SubjectKit.subjectProvider).isSameAs(context.getBean(SubjectProvider.class)));
+        assertThat(SubjectKit.subjectProvider).isSameAs(previous);
+    }
 
     @Test
     void defaultAssemblyShouldProvideSecurityBeans() {

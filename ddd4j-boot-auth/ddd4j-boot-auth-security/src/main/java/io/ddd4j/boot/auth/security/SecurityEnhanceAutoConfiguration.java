@@ -2,14 +2,13 @@ package io.ddd4j.boot.auth.security;
 
 import io.ddd4j.auth.security.handler.SecurityExceptionHandler;
 import io.ddd4j.auth.security.subject.SecuritySubjectProvider;
-import io.ddd4j.auth.spring.AuthSpringConfiguration;
 import io.ddd4j.core.subject.SubjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -28,13 +27,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  */
 @AutoConfiguration
 @ConditionalOnClass(name = "org.springframework.security.core.context.SecurityContextHolder")
-@Import(AuthSpringConfiguration.class)
+@ConditionalOnProperty(prefix = "ddd4j.auth", name = "provider", havingValue = "security", matchIfMissing = true)
 public class SecurityEnhanceAutoConfiguration {
 
     /**
      * 密码加密工具（BCrypt，Spring Security 标准）。
+     *
+     * @return 密码编码器
      */
     @Bean
+    @ConditionalOnProperty(prefix = "ddd4j.auth.security", name = "enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(PasswordEncoder.class)
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(6);
@@ -42,8 +44,11 @@ public class SecurityEnhanceAutoConfiguration {
 
     /**
      * Spring Security SubjectProvider（覆盖默认装配）。
+     *
+     * @return Spring Security 主体提供者
      */
     @Bean
+    @ConditionalOnProperty(prefix = "ddd4j.auth.security", name = "enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(SubjectProvider.class)
     public SubjectProvider securitySubjectProvider() {
         return new SecuritySubjectProvider();
@@ -51,8 +56,11 @@ public class SecurityEnhanceAutoConfiguration {
 
     /**
      * Spring Security exception handler for servlet applications.
+     *
+     * @return 认证与授权异常处理器
      */
     @Bean
+    @ConditionalOnProperty(prefix = "ddd4j.auth.security", name = "enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     @ConditionalOnMissingBean(SecurityExceptionHandler.class)
     public SecurityExceptionHandler securityExceptionHandler() {

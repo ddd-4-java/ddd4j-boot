@@ -5,6 +5,8 @@
 
 ## 重点示例
 
+[Spring Boot 商品交易示例](CATALOG.md) 使用真实 MySQL，提供 MVC、WebFlux、三种同步仓储、R2DBC、CQRS 和两种原生鉴权。先运行文档中的 Maven 验收，再用 `./ddd4j-boot-samples/run-catalog.sh mybatis local` 启动独立演示。
+
 | 示例                        | 方向           | 说明                                                                                                        |
 |-----------------------------|----------------|-------------------------------------------------------------------------------------------------------------|
 | `ddd4j-boot-sample-order`   | DDD / CQRS     | 基于共享 Order 领域与应用内核；默认内存启动，`postgres` profile 演示 PostgreSQL、Redis、Kafka 与事务 Outbox |
