@@ -1,98 +1,129 @@
 package io.ddd4j.boot.auth.satoken;
 
+import cn.dev33.satoken.interceptor.SaInterceptor;
+import cn.dev33.satoken.stp.StpInterface;
+import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.strategy.SaAnnotationStrategy;
+import io.ddd4j.auth.satoken.config.SaTokenRuntimeRegistration;
+import io.ddd4j.auth.satoken.config.SaTokenSecurityProperties;
 import io.ddd4j.auth.satoken.handler.SaInternalCheckHandler;
 import io.ddd4j.auth.satoken.handler.SaMixCheckLoginHandler;
+import io.ddd4j.auth.satoken.subject.SaTokenDataSubjectProvider;
+import io.ddd4j.auth.satoken.subject.SaTokenSubjectDataBridge;
 import io.ddd4j.auth.satoken.subject.SaTokenSubjectProvider;
-import io.ddd4j.auth.spring.AuthSpringConfiguration;
 import io.ddd4j.auth.spring.satoken.SaTokenExceptionHandler;
 import io.ddd4j.core.subject.SubjectProvider;
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.core.env.Environment;
+import org.springframework.web.servlet.handler.MappedInterceptor;
 
 /**
- * Sa-Token Spring Boot 深度整合自动装配（从 ddd4j-auth-satoken 迁入）。
- *
- * <p>提供：
- * <ul>
- *   <li>注解合并能力（重写 Sa-Token 的 getAnnotation 为 AnnotatedElementUtils.getMergedAnnotation）</li>
- *   <li>{@code SaMixCheckLoginHandler} 注册（多账号混合登录注解处理器）</li>
- *   <li>{@code SaInternalCheckHandler} 注册（内部服务 API Key 注解处理器）</li>
- *   <li>{@code SubjectProvider} 注册（SubjectKit 全局注册中心写入）</li>
- * </ul>
- *
- * <p>本类依赖 Spring（@AutoConfiguration / @Bean / InitializingBean），
- * 因此从 ddd4j-auth-satoken（纯 Java）迁出到 ddd4j-boot-auth-satoken（Spring Boot 整合层）。
- *
- * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * Sa-Token 注解、主体及会话装配。核心主体生命周期统一由 Boot Core 的 SpringContextBridge 管理。
+ * 仅在应用显式启用安全属性并且未提供 StpLogic 时接管登录模式。
  */
 @AutoConfiguration
 @ConditionalOnClass(name = "cn.dev33.satoken.stp.StpUtil")
-@Import(AuthSpringConfiguration.class)
-public class SaTokenEnhanceAutoConfiguration implements InitializingBean {
+@ConditionalOnProperty(prefix = "ddd4j.auth", name = "provider", havingValue = "satoken", matchIfMissing = true)
+public class SaTokenEnhanceAutoConfiguration {
 
-    @Override
-    public void afterPropertiesSet() throws Exception {
-        // 重写 Sa-Token 的注解处理器，增加注解合并功能
-        SaAnnotationStrategy.instance.getAnnotation = AnnotatedElementUtils::getMergedAnnotation;
+    private static final String PREFIX = "ddd4j.auth.satoken";
+
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnProperty(prefix = PREFIX, name = "enabled", havingValue = "true", matchIfMissing = true)
+    @Import(SaTokenDataContextConfiguration.class)
+    static class SubjectConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean(name = "ddd4jSaTokenAnnotationHandlerRegistrar")
+        InitializingBean ddd4jSaTokenAnnotationHandlerRegistrar(
+                SaMixCheckLoginHandler mixed, SaInternalCheckHandler internal) {
+            return () -> {
+                SaAnnotationStrategy.instance.getAnnotation = AnnotatedElementUtils::getMergedAnnotation;
+                SaAnnotationStrategy.instance.registerAnnotationHandler(mixed);
+                SaAnnotationStrategy.instance.registerAnnotationHandler(internal);
+            };
+        }
+
+        @Bean
+        @ConditionalOnMissingBean
+        SaMixCheckLoginHandler saMixCheckLoginHandler() {
+            return new SaMixCheckLoginHandler();
+        }
+
+        @Bean
+        @ConditionalOnMissingBean
+        SaInternalCheckHandler saInternalCheckHandler() {
+            return new SaInternalCheckHandler();
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(SubjectProvider.class)
+        SubjectProvider saTokenSubjectProvider(Environment environment) {
+            return environment.getProperty(PREFIX + ".data-context-enabled", Boolean.class, false)
+                    ? new SaTokenDataSubjectProvider() : new SaTokenSubjectProvider();
+        }
+
+        @Bean
+        @ConditionalOnMissingBean(StpInterface.class)
+        SaTokenSubjectDataBridge saTokenSubjectDataBridge() {
+            return new SaTokenSubjectDataBridge();
+        }
+
+        @Configuration(proxyBeanMethods = false)
+        @ConditionalOnProperty(prefix = PREFIX, name = "enabled", havingValue = "true")
+        @ConditionalOnMissingBean({StpLogic.class, SaTokenRuntimeRegistration.class})
+        @EnableConfigurationProperties
+        static class SecurityConfiguration {
+
+            @Bean
+            @ConditionalOnMissingBean
+            @ConfigurationProperties(PREFIX)
+            SaTokenSecurityProperties ddd4jSaTokenSecurityProperties() {
+                return new SaTokenSecurityProperties();
+            }
+
+            @Bean(destroyMethod = "close")
+            SaTokenRuntimeRegistration ddd4jSaTokenSecurityRegistration(SaTokenSecurityProperties properties,
+                                                                        StpInterface permissions) {
+                return SaTokenRuntimeRegistration.builder().security(properties).customPermissions(permissions).build();
+            }
+
+            /** 等待原生 Starter 安装 SaTokenConfig，再应用安全属性，避免被原生默认值覆盖。 */
+            @Bean
+            SmartInitializingSingleton ddd4jSaTokenRuntimeInitializer(SaTokenRuntimeRegistration registration) {
+                return registration::start;
+            }
+        }
+
+        @Configuration(proxyBeanMethods = false)
+        @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+        @ConditionalOnClass(name = "org.springframework.web.servlet.DispatcherServlet")
+        static class ServletConfiguration {
+
+            @Bean
+            @ConditionalOnProperty(prefix = PREFIX, name = "annotation-interceptor-enabled", havingValue = "true")
+            @ConditionalOnMissingBean(value = SaInterceptor.class, name = "ddd4jSaTokenAnnotationInterceptor")
+            MappedInterceptor ddd4jSaTokenAnnotationInterceptor() {
+                return new MappedInterceptor(null, new SaInterceptor());
+            }
+
+            @Bean
+            @ConditionalOnMissingBean(SaTokenExceptionHandler.class)
+            SaTokenServletExceptionHandler saTokenExceptionHandler() {
+                return new SaTokenServletExceptionHandler();
+            }
+        }
     }
-
-    /**
-     * 显式注册 ddd4j 扩展注解处理器，避免依赖框架自动发现策略。
-     */
-    @Bean
-    @ConditionalOnMissingBean(name = "ddd4jSaTokenAnnotationHandlerRegistrar")
-    public InitializingBean ddd4jSaTokenAnnotationHandlerRegistrar(
-            SaMixCheckLoginHandler mixCheckLoginHandler,
-            SaInternalCheckHandler internalCheckHandler) {
-
-        return () -> {
-            SaAnnotationStrategy.instance.registerAnnotationHandler(mixCheckLoginHandler);
-            SaAnnotationStrategy.instance.registerAnnotationHandler(internalCheckHandler);
-        };
-    }
-
-    /**
-     * 多账号混合登录注解处理器。
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public SaMixCheckLoginHandler saMixCheckLoginHandler() {
-        return new SaMixCheckLoginHandler();
-    }
-
-    /**
-     * 内部服务 API Key 注解处理器。
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public SaInternalCheckHandler saInternalCheckHandler() {
-        return new SaInternalCheckHandler();
-    }
-
-    /**
-     * Sa-Token SubjectProvider（覆盖 ddd4j-auth-spring 的默认装配，确保 sa-token 优先）。
-     */
-    @Bean
-    @ConditionalOnMissingBean(SubjectProvider.class)
-    public SubjectProvider saTokenSubjectProvider() {
-        return new SaTokenSubjectProvider();
-    }
-
-    /**
-     * Sa-Token exception handler for servlet applications.
-     */
-    @Bean
-    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-    @ConditionalOnMissingBean(SaTokenExceptionHandler.class)
-    public SaTokenExceptionHandler saTokenExceptionHandler() {
-        return new SaTokenExceptionHandler();
-    }
-
 }
