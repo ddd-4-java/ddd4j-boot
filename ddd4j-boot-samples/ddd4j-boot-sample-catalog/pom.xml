@@ -77,6 +77,14 @@
     <build>
         <finalName>${project.artifactId}</finalName>
         <plugins>
+            <!-- 同版本底座 SNAPSHOT 也可能变化。每次重建普通 JAR，防止 repackage 复用旧的嵌套依赖。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <forceCreation>true</forceCreation>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
