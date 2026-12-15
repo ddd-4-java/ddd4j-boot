@@ -1,53 +1,76 @@
 package io.ddd4j.boot.data.datascope;
 
-import io.ddd4j.data.datascope.DataScopeProvider;
-import io.ddd4j.data.datascope.RequiresDataPermissionsValidator;
+import io.github.easy4j.validation.constraints.RequiresDataPermissions;
+import io.github.easy4j.validation.constraintvalidators.RequiresDataPermissionsValidator;
+import io.github.easy4j.validation.provider.DataScopeProvider;
+import javax.validation.Validator;
+import javax.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.NoSuchBeanDefinitionException;
+import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.autoconfigure.validation.ValidationAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * {@link Ddd4jDataScopeAutoConfiguration} 契约测试。
- *
- * <p>覆盖：默认装配（enabled matchIfMissing=true）/ 显式关闭 / 用户 Bean 覆盖。
- */
+/** 使用 Boot 的 Validator 测试真实约束，避免只验证 Bean 存在。 */
 class Ddd4jDataScopeAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(Ddd4jDataScopeAutoConfiguration.class));
+            .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class,
+                    Ddd4jDataScopeAutoConfiguration.class));
 
     @Test
-    void defaultAssemblyShouldProvideDataScopeBeans() {
+    void missingProviderNeverGrantsAccess() {
         runner.run(context -> {
-            assertThat(context).hasNotFailed();
-            assertThat(context).hasSingleBean(DataScopeProvider.class);
-            assertThat(context).hasSingleBean(RequiresDataPermissionsValidator.class);
+            assertThat(context).doesNotHaveBean(DataScopeProvider.class);
+            assertThatThrownBy(() -> context.getBean(Validator.class).validate(new Request("order-1")))
+                    .hasRootCauseInstanceOf(NoSuchBeanDefinitionException.class);
         });
+    }
+
+    @Test
+    void ambiguousPoliciesFailClosed() {
+        runner.withBean("allow", DataScopeProvider.class, () -> (type, value) -> true)
+                .withBean("deny", DataScopeProvider.class, () -> (type, value) -> false)
+                .run(context -> assertThatThrownBy(() -> context.getBean(Validator.class)
+                        .validate(new Request("order-1"))).hasRootCauseInstanceOf(NoUniqueBeanDefinitionException.class));
     }
 
     @Test
     void shouldStayOffWhenExplicitlyDisabled() {
         runner.withPropertyValues("ddd4j.datascope.enabled=false")
-                .run(context -> assertThat(context).doesNotHaveBean(DataScopeProvider.class));
+                .withBean(DataScopeProvider.class, () -> (type, value) -> false)
+                .run(context -> {
+                    assertThat(context).doesNotHaveBean(RequiresDataPermissionsValidator.class);
+                    assertThat(context.getBean(Validator.class).validate(new Request("order-1"))).hasSize(1);
+                });
     }
 
     @Test
     void customProviderShouldTakePrecedence() {
-        runner.withUserConfiguration(CustomProviderConfiguration.class)
-                .run(context -> assertThat(context.getBean(DataScopeProvider.class))
-                        .isSameAs(context.getBean("customDataScopeProvider")));
+        DataScopeProvider policy = (type, value) -> "order".equals(type) && "order-1".equals(value);
+        runner.withBean(DataScopeProvider.class, () -> policy).run(context -> {
+            assertThat(context.getBean(DataScopeProvider.class)).isSameAs(policy);
+            assertThat(context.getBean(RequiresDataPermissionsValidator.class))
+                    .isNotSameAs(context.getBean(RequiresDataPermissionsValidator.class));
+            Validator validator = context.getBean(Validator.class);
+            assertThat(validator.validate(new Request("order-1"))).isEmpty();
+            assertThat(validator.validate(new Request("order-2")))
+                    .extracting(violation -> violation.getMessage()).containsExactly("订单不可见");
+            assertThat(validator.validate(new Request(""))).hasSize(2);
+        });
     }
 
-    @Configuration(proxyBeanMethods = false)
-    static class CustomProviderConfiguration {
+    private static class Request {
+        @NotBlank
+        @RequiresDataPermissions(dataType = "order", message = "订单不可见")
+        private final String order;
 
-        @Bean
-        DataScopeProvider customDataScopeProvider() {
-            return DataScopeProvider.nonNullAllowed();
+        Request(String order) {
+            this.order = order;
         }
     }
 }

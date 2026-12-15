@@ -23,7 +23,7 @@
             <artifactId>ddd4j-auth-satoken</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
-        <!-- ddd4j auth spring 桥接（SubjectRegistrar + 互斥装配） -->
+        <!-- ddd4j auth spring 桥接（Servlet 异常处理） -->
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-auth-spring</artifactId>
@@ -35,10 +35,10 @@
             <artifactId>ddd4j-core</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
-        <!-- Sa-Token Spring Boot3 Starter -->
+        <!-- Sa-Token Spring Boot 2 Starter -->
         <dependency>
             <groupId>cn.dev33</groupId>
-            <artifactId>sa-token-spring-boot3-starter</artifactId>
+            <artifactId>sa-token-spring-boot-starter</artifactId>
         </dependency>
         <!-- Sa-Token 整合 API Key -->
         <dependency>
@@ -49,6 +49,16 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-core</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.easy4j</groupId>
+            <artifactId>validation-api-extension</artifactId>
             <optional>true</optional>
         </dependency>
     </dependencies>

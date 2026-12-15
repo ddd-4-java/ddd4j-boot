@@ -3,6 +3,7 @@ package io.ddd4j.boot.core;
 import io.ddd4j.core.context.Contexts;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -24,6 +25,7 @@ import io.ddd4j.spring.event.SpringDomainEventPublisher;
  * @since 3.4.x
  */
 @Configuration(proxyBeanMethods = false)
+@ConditionalOnProperty(prefix = "ddd4j", name = "enabled", havingValue = "true", matchIfMissing = true)
 @ConditionalOnClass({Contexts.class, SpringContext.class})
 @Import({SpringCoreConfig.class, SpringDomainEventPublisher.class, SpringContextBridge.class})
 @Order(Ordered.HIGHEST_PRECEDENCE + 100)
