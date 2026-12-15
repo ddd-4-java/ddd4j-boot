@@ -138,7 +138,6 @@
         <spring-boot-starter-schemacrawler.version>2.5.x.20260630-SNAPSHOT</spring-boot-starter-schemacrawler.version>
         <spring-boot-starter-seata.version>${seata.version}</spring-boot-starter-seata.version>
         <spring-boot-starter-security-acl.version>2.5.x.20260630-SNAPSHOT</spring-boot-starter-security-acl.version>
-        <spring-boot-starter-security-biz.version>2.7.x.20241003.RELEASE</spring-boot-starter-security-biz.version>
         <spring-boot-starter-security-cas.version>2.5.x.20260630-SNAPSHOT</spring-boot-starter-security-cas.version>
         <spring-boot-starter-security-dingtalk.version>2.5.x.20260630-SNAPSHOT
         </spring-boot-starter-security-dingtalk.version>
@@ -151,7 +150,6 @@
         <spring-boot-starter-security-google.version>2.5.x.20260630-SNAPSHOT
         </spring-boot-starter-security-google.version>
         <spring-boot-starter-security-guard.version>2.5.x.20260630-SNAPSHOT</spring-boot-starter-security-guard.version>
-        <spring-boot-starter-security-jwt.version>2.7.x.20241003.RELEASE</spring-boot-starter-security-jwt.version>
         <spring-boot-starter-security-ldap.version>2.5.x.20260630-SNAPSHOT</spring-boot-starter-security-ldap.version>
         <spring-boot-starter-security-line.version>2.5.x.20260630-SNAPSHOT</spring-boot-starter-security-line.version>
         <spring-boot-starter-security-oauth2.version>2.5.x.20260630-SNAPSHOT

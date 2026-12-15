@@ -1,3 +1,4 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
 io.ddd4j.boot.core.Ddd4jCoreAutoConfiguration,\
-io.ddd4j.boot.core.Ddd4jRepositoryAutoConfiguration
+io.ddd4j.boot.core.Ddd4jRepositoryAutoConfiguration,\
+io.ddd4j.boot.core.Ddd4jProjectionAutoConfiguration

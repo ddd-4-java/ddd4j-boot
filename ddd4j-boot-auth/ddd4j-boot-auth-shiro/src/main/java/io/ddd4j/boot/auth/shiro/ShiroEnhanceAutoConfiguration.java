@@ -1,15 +1,14 @@
 package io.ddd4j.boot.auth.shiro;
 
 import io.ddd4j.auth.shiro.subject.ShiroSubjectProvider;
-import io.ddd4j.auth.spring.AuthSpringConfiguration;
 import io.ddd4j.auth.spring.shiro.ShiroExceptionHandler;
 import io.ddd4j.core.subject.SubjectProvider;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
 
 /**
  * Apache Shiro Spring Boot 深度整合自动装配（从 ddd4j-auth-shiro 迁入的 WebShiroBizConfiguration）。
@@ -28,13 +27,16 @@ import org.springframework.context.annotation.Import;
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnClass(name = "org.apache.shiro.SecurityUtils")
-@Import(AuthSpringConfiguration.class)
+@ConditionalOnProperty(prefix = "ddd4j.auth", name = "provider", havingValue = "shiro", matchIfMissing = true)
 public class ShiroEnhanceAutoConfiguration {
 
     /**
      * Shiro SubjectProvider（覆盖默认装配）。
+     *
+     * @return Shiro 主体提供者
      */
     @Bean
+    @ConditionalOnProperty(prefix = "ddd4j.auth.shiro", name = "enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(SubjectProvider.class)
     public SubjectProvider shiroSubjectProvider() {
         return new ShiroSubjectProvider();
@@ -42,8 +44,11 @@ public class ShiroEnhanceAutoConfiguration {
 
     /**
      * Shiro exception handler for servlet applications.
+     *
+     * @return Shiro 异常处理器
      */
     @Bean
+    @ConditionalOnProperty(prefix = "ddd4j.auth.shiro", name = "enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     @ConditionalOnMissingBean(ShiroExceptionHandler.class)
     public ShiroExceptionHandler shiroExceptionHandler() {

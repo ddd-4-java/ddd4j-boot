@@ -11,23 +11,20 @@
     </parent>
 
     <artifactId>ddd4j-boot-data-datascope</artifactId>
-    <description>ddd4j-boot 数据层 - 数据权限 Spring Boot 整合：DataScopeProvider Bean 装配。</description>
+    <description>Spring Boot 数据权限校验，沿用 Easy4j 约束与 Spring 原生校验工厂。</description>
 
     <dependencies>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-data-datascope</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>io.github.easy4j</groupId>
+            <artifactId>validation-api-extension</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-runtime-spring</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>javax.inject</groupId>
+            <artifactId>javax.inject</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-autoconfigure</artifactId>
+            <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
     </dependencies>
-
 </project>
