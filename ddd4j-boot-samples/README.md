@@ -5,6 +5,8 @@
 
 ## 重点示例
 
+[Spring Boot 商品交易示例](CATALOG.md) 覆盖 JPA、MyBatis、MyBatis-Plus、WebFlux、R2DBC、CQRS、Shiro 和 Sa-Token。
+
 | 示例                        | 方向           | 说明                                                                                                        |
 |-----------------------------|----------------|-------------------------------------------------------------------------------------------------------------|
 | `ddd4j-boot-sample-order`   | DDD / CQRS     | 基于共享 Order 领域与应用内核；默认内存启动，`postgres` profile 演示 PostgreSQL、Redis、Kafka 与事务 Outbox |
