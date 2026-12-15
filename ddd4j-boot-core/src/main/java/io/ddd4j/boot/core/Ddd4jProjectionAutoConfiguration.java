@@ -20,9 +20,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 /**
  * Spring/JPA durable 投影自动配置，默认关闭且不提供非事务降级路径。
  */
-@AutoConfiguration(after = Ddd4jRepositoryAutoConfiguration.class)
+@AutoConfiguration(after = Ddd4jRepositoryAutoConfiguration.class, afterName = {
+        "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration",
+        "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration"})
 @ConditionalOnClass(value = {ProjectionRunner.class, SpringProjectionCommitter.class},
-        name = {"io.ddd4j.data.projection.jpa.JpaProjectionCommitter", "jakarta.persistence.EntityManagerFactory"})
+        name = {"io.ddd4j.data.event.store.jpa.JpaProjectionCommitter", "jakarta.persistence.EntityManagerFactory",
+                "org.springframework.orm.jpa.SharedEntityManagerCreator"})
 @ConditionalOnProperty(prefix = "ddd4j.projection.durable", name = "enabled", havingValue = "true")
 public class Ddd4jProjectionAutoConfiguration {
 
@@ -34,6 +37,7 @@ public class Ddd4jProjectionAutoConfiguration {
      * @return 条件投影提交器
      */
     @Bean
+    @ConditionalOnProperty(name = "ddd4j.enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(ProjectionCommitter.class)
     @ConditionalOnBean({EntityManagerFactory.class, PlatformTransactionManager.class})
     public ProjectionCommitter springProjectionCommitter(EntityManagerFactory entityManagerFactory,
@@ -42,7 +46,7 @@ public class Ddd4jProjectionAutoConfiguration {
     }
 
     /**
-     * 创建 durable 投影 Runner；缺 JPA 事务或读取端口时不装配。
+     * 创建持久投影执行器。缺少 JPA 事务或读取端口时不装配。
      *
      * @param projectionService   投影位置服务
      * @param eventChunkReader    事件块读取器
@@ -51,6 +55,7 @@ public class Ddd4jProjectionAutoConfiguration {
      * @return 使用条件提交的投影 Runner
      */
     @Bean
+    @ConditionalOnProperty(name = "ddd4j.enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(ProjectionRunner.class)
     @ConditionalOnBean({EntityManagerFactory.class, PlatformTransactionManager.class,
             ProjectionService.class, EventChunkReader.class})

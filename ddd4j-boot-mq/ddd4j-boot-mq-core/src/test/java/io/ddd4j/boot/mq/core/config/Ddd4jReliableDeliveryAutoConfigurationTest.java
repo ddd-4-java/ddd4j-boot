@@ -2,22 +2,21 @@ package io.ddd4j.boot.mq.core.config;
 
 import io.ddd4j.mq.delivery.MQInboxStore;
 import io.ddd4j.mq.delivery.MQOutboxSender;
-import io.ddd4j.mq.delivery.jpa.JpaMQOutboxStore;
+import io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore;
 import io.ddd4j.mq.integration.PublishResult;
 import io.ddd4j.mq.integration.ReliableEventWriter;
 import io.ddd4j.spring.delivery.SpringIntegrationEventWriter;
 import io.ddd4j.spring.delivery.SpringOutboxDispatcher;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.context.annotation.ImportCandidates;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.transaction.PlatformTransactionManager;
-
-import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -32,7 +31,7 @@ class Ddd4jReliableDeliveryAutoConfigurationTest {
 
     @Test
     void staysDisabledByDefault() {
-        runner.withUserConfiguration(JpaInfrastructure.class)
+        runner.withPropertyValues("ddd4j.mq.enabled=true").withUserConfiguration(JpaInfrastructure.class)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(context).doesNotHaveBean(ReliableEventWriter.class);
@@ -54,7 +53,7 @@ class Ddd4jReliableDeliveryAutoConfigurationTest {
 
     @Test
     void missingBrokerOnlyBacksOffDispatcher() {
-        runner.withPropertyValues("ddd4j.mq.reliable.enabled=true")
+        runner.withPropertyValues("ddd4j.mq.enabled=true", "ddd4j.mq.reliable.enabled=true")
                 .withUserConfiguration(JpaOnlyInfrastructure.class)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
@@ -76,7 +75,7 @@ class Ddd4jReliableDeliveryAutoConfigurationTest {
         new ApplicationContextRunner()
                 .withClassLoader(new FilteredClassLoader(JpaMQOutboxStore.class))
                 .withConfiguration(AutoConfigurations.of(Ddd4jReliableDeliveryAutoConfiguration.class))
-                .withPropertyValues("ddd4j.mq.reliable.enabled=true")
+                .withPropertyValues("ddd4j.mq.enabled=true", "ddd4j.mq.reliable.enabled=true")
                 .withUserConfiguration(JpaInfrastructure.class)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
@@ -85,17 +84,46 @@ class Ddd4jReliableDeliveryAutoConfigurationTest {
     }
 
     @Test
-    void autoConfigurationIsRegisteredThroughBootImports() throws Exception {
-        String path = "META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports";
-        String imports;
-        try (var input = new ClassPathResource(path).getInputStream()) {
-            imports = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+    void autoConfigurationIsRegisteredThroughBootImports() {
+        assertThat(ImportCandidates.load(AutoConfiguration.class, getClass().getClassLoader()))
+                .contains(Ddd4jReliableDeliveryAutoConfiguration.class.getName());
+    }
+
+    @Test
+    void respectsGlobalAndMqSwitches() {
+        for (String disabled : new String[]{"ddd4j.enabled=false", "ddd4j.mq.enabled=false"}) {
+            enabledRunner().withPropertyValues(disabled).run(context -> {
+                assertThat(context).hasNotFailed();
+                assertThat(context).doesNotHaveBean(ReliableEventWriter.class);
+                assertThat(context).doesNotHaveBean(MQInboxStore.class);
+                assertThat(context).doesNotHaveBean(SpringOutboxDispatcher.class);
+            });
         }
-        assertThat(imports).contains(Ddd4jReliableDeliveryAutoConfiguration.class.getName());
+    }
+
+    @Test
+    void missingTransactionManagerDoesNotAdvertiseTransactionalWriterOrInbox() {
+        runner.withPropertyValues("ddd4j.mq.enabled=true", "ddd4j.mq.reliable.enabled=true")
+                .withBean(EntityManagerFactory.class, () -> mock(EntityManagerFactory.class))
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).doesNotHaveBean(ReliableEventWriter.class);
+                    assertThat(context).doesNotHaveBean(MQInboxStore.class);
+                });
+    }
+
+    @Test
+    void brokenInboxIsNotSilentlyReplaced() {
+        enabledRunner().withBean(MQInboxStore.class, () -> {
+            throw new IllegalStateException("inbox unavailable");
+        }).run(context -> {
+            assertThat(context).hasFailed();
+            assertThat(context.getStartupFailure()).hasRootCauseMessage("inbox unavailable");
+        });
     }
 
     private ApplicationContextRunner enabledRunner() {
-        return runner.withPropertyValues("ddd4j.mq.reliable.enabled=true")
+        return runner.withPropertyValues("ddd4j.mq.enabled=true", "ddd4j.mq.reliable.enabled=true")
                 .withUserConfiguration(JpaInfrastructure.class);
     }
 

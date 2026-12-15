@@ -38,6 +38,11 @@ public class MybatisExceptionHandler extends BaseExceptionHandler {
 
     private final NestedMessageSource messageSource;
 
+    /**
+     * 创建持久化异常处理器。
+     *
+     * @param messageSource 应用消息源
+     */
     @Autowired
     public MybatisExceptionHandler(NestedMessageSource messageSource) {
         this.messageSource = messageSource;

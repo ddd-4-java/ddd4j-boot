@@ -9,6 +9,8 @@ import io.ddd4j.auth.satoken.config.Ddd4jStpLogicJwtForSimple;
 import io.ddd4j.auth.satoken.subject.SaTokenSubjectDataBridge;
 import io.ddd4j.auth.satoken.handler.SaInternalCheckHandler;
 import io.ddd4j.auth.satoken.handler.SaMixCheckLoginHandler;
+import io.ddd4j.auth.satoken.config.SaTokenRuntimeRegistration;
+import io.ddd4j.boot.core.Ddd4jCoreAutoConfiguration;
 import io.ddd4j.core.subject.SubjectDataProvider;
 import io.ddd4j.core.subject.SubjectProvider;
 import io.ddd4j.core.util.SubjectKit;
@@ -30,6 +32,22 @@ class SaTokenEnhanceAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SaTokenEnhanceAutoConfiguration.class));
+
+    @Test
+    void respectsAuthSelectionAndDisableSwitch() {
+        runner.withPropertyValues("ddd4j.auth.provider=none")
+                .run(context -> assertThat(context).doesNotHaveBean(SubjectProvider.class));
+        runner.withPropertyValues("ddd4j.auth.satoken.enabled=false")
+                .run(context -> assertThat(context).doesNotHaveBean(SubjectProvider.class));
+    }
+
+    @Test
+    void restoresSubjectAfterContextClose() {
+        SubjectProvider previous = SubjectKit.subjectProvider;
+        runner.withConfiguration(AutoConfigurations.of(Ddd4jCoreAutoConfiguration.class))
+                .run(context -> assertThat(SubjectKit.subjectProvider).isSameAs(context.getBean(SubjectProvider.class)));
+        assertThat(SubjectKit.subjectProvider).isSameAs(previous);
+    }
 
     @Test
     void defaultAssemblyShouldRegisterAnnotationHandlers() {
@@ -108,7 +126,7 @@ class SaTokenEnhanceAutoConfigurationTest {
                 .withPropertyValues("ddd4j.auth.satoken.enabled=true", "ddd4j.auth.satoken.token-namespace=override")
                 .run(context -> {
                     assertThat(context).hasNotFailed();
-                    assertThat(context).doesNotHaveBean(SaTokenSecurityRegistration.class);
+                    assertThat(context).doesNotHaveBean(SaTokenRuntimeRegistration.class);
                     assertThat(StpUtil.stpLogic).isSameAs(previous);
                 });
     }
@@ -125,7 +143,8 @@ class SaTokenEnhanceAutoConfigurationTest {
     void subjectDataRegistrationShouldRestorePreviousProviderOnClose() {
         SubjectDataProvider previous = SubjectKit.dataProvider;
         SubjectDataProvider provider = new SubjectDataProvider() {};
-        runner.withBean(SubjectDataProvider.class, () -> provider)
+        runner.withConfiguration(AutoConfigurations.of(Ddd4jCoreAutoConfiguration.class))
+                .withBean(SubjectDataProvider.class, () -> provider)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
                     assertThat(SubjectKit.dataProvider).isSameAs(provider);

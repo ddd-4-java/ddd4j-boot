@@ -1,14 +1,11 @@
 package io.ddd4j.boot.auth.satoken;
 
-import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
 import cn.dev33.satoken.exception.SaTokenException;
 import io.ddd4j.auth.spring.satoken.SaTokenExceptionHandler;
 import io.ddd4j.core.api.ApiCode;
 import io.ddd4j.core.api.R;
-import io.ddd4j.core.exception.AuthenticationException;
-import io.ddd4j.core.exception.AuthorizationException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -30,12 +27,9 @@ public class SaTokenServletExceptionHandler extends SaTokenExceptionHandler {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(R.of(exception.getCode(), exception.getMessage()));
         }
-        if (exception instanceof NotLoginException) {
-            // Sa-Token 的异常消息可能包含请求携带的令牌。
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(R.of(exception.getCode(), ApiCode.UNAUTHORIZED.getDesc()));
-        }
-        return super.accessDeniedException(exception);
+        // 原生异常消息可能携带请求令牌，认证失败仅返回通用提示。
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(R.of(exception.getCode(), ApiCode.UNAUTHORIZED.getDesc()));
     }
 
 }

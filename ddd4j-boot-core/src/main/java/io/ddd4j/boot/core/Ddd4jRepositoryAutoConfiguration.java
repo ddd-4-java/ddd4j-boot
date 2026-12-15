@@ -5,16 +5,24 @@ import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
 import io.ddd4j.core.cqrs.command.DefaultCommandBus;
 import io.ddd4j.core.ddd.model.AggregateRoot;
+import io.ddd4j.core.ddd.repository.AbstractAggregateRepository;
 import io.ddd4j.core.ddd.repository.Repository;
 import io.ddd4j.core.ddd.repository.RepositoryRegistry;
+import org.springframework.aop.framework.AopProxyUtils;
+import org.springframework.aop.scope.ScopedObject;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.ResolvableType;
 
-import java.util.Collection;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @since 3.4.x
  */
 @AutoConfiguration(after = Ddd4jCoreAutoConfiguration.class)
+@ConditionalOnProperty(prefix = "ddd4j", name = "enabled", havingValue = "true", matchIfMissing = true)
 @ConditionalOnClass({RepositoryRegistry.class, CommandBus.class})
 @Slf4j
 public class Ddd4jRepositoryAutoConfiguration {
@@ -50,7 +59,7 @@ public class Ddd4jRepositoryAutoConfiguration {
      * CommandBus 自动装配：收集所有 CommandExecutor 并构建唯一的 CommandBus。
      *
      * @param commandExecutors Spring 容器中的命令执行器
-     * @return 由命令执行器组成并按命令类型精确路由的 CommandBus
+     * @return 由命令执行器组成的 CommandBus
      */
     @Bean
     @ConditionalOnMissingBean(CommandBus.class)
@@ -68,90 +77,73 @@ public class Ddd4jRepositoryAutoConfiguration {
      * 并注册到 {@link RepositoryRegistry}。
      */
     @Slf4j
-    public static class Ddd4jRepositoryRegistrar implements BeanPostProcessor, DisposableBean {
+    public static class Ddd4jRepositoryRegistrar implements BeanPostProcessor, BeanFactoryAware, DisposableBean {
 
-
-        /**
-         * 已注册的仓储实例映射（用于测试清理）。
-         */
         private final Map<Class<?>, Repository> registeredRepositories = new ConcurrentHashMap<>();
+        private final List<RepositoryBinding> bindings = new ArrayList<>();
+        private BeanFactory beanFactory;
+
+        @Override
+        public void setBeanFactory(BeanFactory beanFactory) {
+            this.beanFactory = beanFactory;
+        }
 
         @Override
         public Object postProcessAfterInitialization(Object bean, String beanName) {
-            if (bean instanceof Repository repository) {
-                registerRepository(beanName, repository);
+            if (bean instanceof Repository && !(bean instanceof ScopedObject)
+                    && (!beanFactory.containsBean(beanName) || beanFactory.isSingleton(beanName))) {
+                registerRepository(beanName, (Repository<?, ?>) bean);
             }
             return bean;
         }
 
         /**
-         * 上下文关闭时对称移除 {@link RepositoryRegistry} 中的聚合映射，
-         * 避免 BaseContext / 静态注册表在测试上下文重建后残留。
+         * 解析目标的实际类型，但登记 Spring 返回的代理，保留事务和切面。
+         * 上游关系仓储自行决定作用域，仅接管已由该实例登记的全局键。
          */
-        @Override
-        public void destroy() {
-            for (Class<?> aggregateType : registeredRepositories.keySet()) {
-                RepositoryRegistry.unregister(aggregateType);
-                log.info("ddd4j Repository: Unregistered aggregate {}", aggregateType.getSimpleName());
+        private synchronized void registerRepository(String beanName, Repository<?, ?> repository) {
+            Class<?> targetType = AopProxyUtils.ultimateTargetClass(repository);
+            Class<?> model = ResolvableType.forClass(targetType).as(Repository.class).getGeneric(0).resolve();
+            if (Objects.isNull(model) || model == AggregateRoot.class || !AggregateRoot.class.isAssignableFrom(model)) {
+                return;
             }
+            boolean selfRegistering = AbstractAggregateRepository.class.isAssignableFrom(targetType);
+            if (selfRegistering) {
+                Class<?> query = ResolvableType.forClass(targetType).as(AbstractAggregateRepository.class)
+                        .getGeneric(2).resolve();
+                if (Objects.nonNull(query)) {
+                    bind(query, repository, true);
+                }
+            }
+            if (!registeredRepositories.containsKey(model) && bind(model, repository, selfRegistering)) {
+                registeredRepositories.put(model, repository);
+                log.info("ddd4j Repository: Registered {} for aggregate {}", beanName, model.getSimpleName());
+            }
+        }
+
+        private boolean bind(Class<?> type, Repository<?, ?> repository, boolean selfRegistering) {
+            RepositoryBinding binding = RepositoryBinding.acquire(type, repository, selfRegistering);
+            if (Objects.isNull(binding)) {
+                return false;
+            }
+            bindings.add(binding);
+            return true;
+        }
+
+        @Override
+        public synchronized void destroy() {
+            bindings.forEach(RepositoryBinding::close);
+            bindings.clear();
             registeredRepositories.clear();
         }
 
-        @SuppressWarnings({"unchecked", "rawtypes"})
-        private void registerRepository(String beanName, Repository repository) {
-            // 尝试从 Repository 接口泛型参数中提取 AggregateRoot 类型
-            Class<?> aggregateType = extractAggregateType(repository);
-            if (Objects.nonNull(aggregateType) && AggregateRoot.class.isAssignableFrom(aggregateType)) {
-                Class<? extends AggregateRoot> aggClass = (Class<? extends AggregateRoot>) aggregateType;
-                // 避免重复注册
-                if (!registeredRepositories.containsKey(aggClass)) {
-                    RepositoryRegistry.register(aggClass, repository);
-                    registeredRepositories.put(aggClass, repository);
-                    log.info("ddd4j Repository: Registered {} for aggregate {}", beanName, aggClass.getSimpleName());
-                }
-            }
-        }
-
         /**
-         * 从 Repository 实现类的泛型参数中提取 AggregateRoot 类型。
-         */
-        private Class<?> extractAggregateType(Repository repository) {
-            // 遍历实现的接口，查找 Repository<M, ID> 的泛型参数
-            for (java.lang.reflect.Type type : repository.getClass().getGenericInterfaces()) {
-                if (type instanceof java.lang.reflect.ParameterizedType pt) {
-                    if (pt.getRawType() == Repository.class) {
-                        java.lang.reflect.Type[] typeArgs = pt.getActualTypeArguments();
-                        if (typeArgs.length > 0 && typeArgs[0] instanceof Class) {
-                            return (Class<?>) typeArgs[0];
-                        }
-                    }
-                }
-            }
-            // 递归查找父类
-            Class<?> superClass = repository.getClass().getSuperclass();
-            while (Objects.nonNull(superClass) && superClass != Object.class) {
-                for (java.lang.reflect.Type type : superClass.getGenericInterfaces()) {
-                    if (type instanceof java.lang.reflect.ParameterizedType pt) {
-                        if (pt.getRawType() == Repository.class) {
-                            java.lang.reflect.Type[] typeArgs = pt.getActualTypeArguments();
-                            if (typeArgs.length > 0 && typeArgs[0] instanceof Class) {
-                                return (Class<?>) typeArgs[0];
-                            }
-                        }
-                    }
-                }
-                superClass = superClass.getSuperclass();
-            }
-            return null;
-        }
-
-        /**
-         * 获取已注册的仓储实例映射（用于测试）。
+         * 获取已注册的仓储实例映射。
          *
-         * @return 已注册仓储的只读视图
+         * @return 不可修改的已注册仓储映射
          */
         public Map<Class<?>, Repository> getRegisteredRepositories() {
-            return java.util.Collections.unmodifiableMap(registeredRepositories);
+            return Collections.unmodifiableMap(registeredRepositories);
         }
     }
 }

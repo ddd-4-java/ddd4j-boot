@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.ddd4j.boot.auth.satoken.SaTokenDataAccessAudit;
+import io.ddd4j.auth.satoken.subject.SaTokenDataAccessAudit;
 import io.ddd4j.core.auth.AuthPrincipal;
 import io.ddd4j.core.auth.AuthRequest;
 import io.ddd4j.core.constant.AuthConstants;
@@ -17,8 +17,8 @@ import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
 import io.ddd4j.core.util.SubjectKit;
 import io.ddd4j.core.subject.SubjectDataProvider;
-import io.ddd4j.data.datascope.DataScopeProvider;
-import io.ddd4j.data.datascope.annotation.RequiresDataPermissions;
+import io.github.easy4j.validation.provider.DataScopeProvider;
+import io.github.easy4j.validation.constraints.RequiresDataPermissions;
 import jakarta.validation.Valid;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,7 +28,8 @@ import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.AfterAll;
+import org.testcontainers.containers.GenericContainer;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -80,7 +81,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @ExtendWith(OutputCaptureExtension.class)
-@EnabledIfSystemProperty(named = "ddd4j.test.redis.port", matches = "[0-9]+")
 class SaTokenDataScopeHttpRedisTest {
 
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(20);
@@ -96,10 +96,27 @@ class SaTokenDataScopeHttpRedisTest {
 
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
+    private static final GenericContainer<?> REDIS =
+            new GenericContainer<>("redis:7.2-alpine").withExposedPorts(6379);
+
     @DynamicPropertySource
     static void redisProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.redis.host", () -> "127.0.0.1");
-        registry.add("spring.data.redis.port", () -> Integer.getInteger("ddd4j.test.redis.port"));
+        Integer port = Integer.getInteger("ddd4j.test.redis.port");
+        if (Objects.nonNull(port)) {
+            registry.add("spring.data.redis.host", () -> "127.0.0.1");
+            registry.add("spring.data.redis.port", () -> port);
+            return;
+        }
+        REDIS.start();
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
+    }
+
+    @AfterAll
+    static void stopOwnedRedis() {
+        if (REDIS.isRunning()) {
+            REDIS.stop();
+        }
     }
 
     @Test

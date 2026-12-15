@@ -24,11 +24,14 @@ import org.springframework.transaction.PlatformTransactionManager;
 /**
  * Spring/JPA 可靠投递自动配置，默认关闭，不创建内存存储或伪造 Broker。
  */
-@AutoConfiguration(after = Ddd4jMQAutoConfiguration.class)
+@AutoConfiguration(after = Ddd4jMQAutoConfiguration.class, afterName = {
+        "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration",
+        "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration"})
 @ConditionalOnClass(value = {ReliableEventWriter.class, SpringIntegrationEventWriter.class,
         SpringMQInboxStore.class, SpringOutboxDispatcher.class},
-        name = "io.ddd4j.mq.delivery.jpa.JpaMQOutboxStore")
-@ConditionalOnProperty(prefix = "ddd4j.mq.reliable", name = "enabled", havingValue = "true")
+        name = {"io.ddd4j.data.mq.store.jpa.JpaMQOutboxStore", "jakarta.persistence.EntityManagerFactory",
+                "org.springframework.orm.jpa.SharedEntityManagerCreator", "com.fasterxml.jackson.databind.ObjectMapper"})
+@ConditionalOnProperty(prefix = "ddd4j.mq", name = {"enabled", "reliable.enabled"}, havingValue = "true")
 public class Ddd4jReliableDeliveryAutoConfiguration {
 
     /**
@@ -40,6 +43,7 @@ public class Ddd4jReliableDeliveryAutoConfiguration {
      * @return 可靠事件写入器
      */
     @Bean
+    @ConditionalOnProperty(name = "ddd4j.enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(ReliableEventWriter.class)
     @ConditionalOnBean({EntityManagerFactory.class, PlatformTransactionManager.class})
     public ReliableEventWriter springIntegrationEventWriter(EntityManagerFactory entityManagerFactory,
@@ -57,8 +61,9 @@ public class Ddd4jReliableDeliveryAutoConfiguration {
      * @return 消费事务内 Inbox 存储
      */
     @Bean
+    @ConditionalOnProperty(name = "ddd4j.enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(MQInboxStore.class)
-    @ConditionalOnBean(EntityManagerFactory.class)
+    @ConditionalOnBean({EntityManagerFactory.class, PlatformTransactionManager.class})
     public MQInboxStore springMQInboxStore(EntityManagerFactory entityManagerFactory) {
         return new SpringMQInboxStore(entityManagerFactory);
     }
@@ -73,6 +78,7 @@ public class Ddd4jReliableDeliveryAutoConfiguration {
      * @return Outbox 派发器
      */
     @Bean
+    @ConditionalOnProperty(name = "ddd4j.enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(SpringOutboxDispatcher.class)
     @ConditionalOnBean({EntityManagerFactory.class, MQOutboxSender.class})
     public SpringOutboxDispatcher springOutboxDispatcher(EntityManagerFactory entityManagerFactory,

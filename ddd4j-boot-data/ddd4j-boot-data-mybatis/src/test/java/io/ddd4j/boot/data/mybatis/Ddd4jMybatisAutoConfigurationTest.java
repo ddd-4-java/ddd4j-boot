@@ -1,16 +1,22 @@
 package io.ddd4j.boot.data.mybatis;
 
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.enhance.plugins.MybatisPlusEnhanceInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.TenantLineInnerInterceptor;
+import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 import javax.sql.DataSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 /**
  * {@link Ddd4jMybatisAutoConfiguration} 契约测试。
@@ -28,8 +34,26 @@ class Ddd4jMybatisAutoConfigurationTest {
         runner.run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context).hasSingleBean(MybatisPlusInterceptor.class);
-            assertThat(context.getBean(MybatisPlusInterceptor.class))
-                    .isInstanceOf(com.baomidou.mybatisplus.enhance.plugins.MybatisPlusEnhanceInterceptor.class);
+            MybatisPlusInterceptor plugin = context.getBean(MybatisPlusInterceptor.class);
+            assertThat(plugin).isInstanceOf(MybatisPlusEnhanceInterceptor.class);
+            assertThat(plugin.getInterceptors()).extracting(Object::getClass)
+                    .contains(OptimisticLockerInnerInterceptor.class, BlockAttackInnerInterceptor.class,
+                            PaginationInnerInterceptor.class);
+        });
+    }
+
+    @Test
+    void enablesTenantOnlyWhenConfigured() {
+        runner.withBean(Ddd4jMybatisConfigurer.class, () ->
+                new Ddd4jMybatisConfigurer().tenant("tenant_id", name -> false))
+                .run(context -> assertThat(context.getBean(MybatisPlusInterceptor.class)
+                        .getInterceptors().get(0)).isInstanceOf(TenantLineInnerInterceptor.class));
+    }
+
+    @Test
+    void explicitlyDisabled() {
+        runner.withPropertyValues("ddd4j.data.mybatisplus.enabled=false").run(context -> {
+            assertThat(context).doesNotHaveBean(MybatisPlusInterceptor.class);
         });
     }
 
@@ -55,7 +79,7 @@ class Ddd4jMybatisAutoConfigurationTest {
 
         @Bean
         DataSource dataSource() {
-            return mock(DataSource.class);
+            return new DriverManagerDataSource("jdbc:h2:mem:test;DB_CLOSE_DELAY=-1");
         }
     }
 

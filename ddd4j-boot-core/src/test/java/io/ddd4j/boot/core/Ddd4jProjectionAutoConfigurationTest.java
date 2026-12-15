@@ -6,19 +6,18 @@ import io.ddd4j.core.cqrs.readmodel.ProjectionCommitResult;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitter;
 import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
 import io.ddd4j.core.cqrs.readmodel.ProjectionService;
-import io.ddd4j.data.projection.jpa.JpaProjectionCommitter;
+import io.ddd4j.data.event.store.jpa.JpaProjectionCommitter;
 import io.ddd4j.spring.projection.SpringProjectionCommitter;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.context.annotation.ImportCandidates;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.transaction.PlatformTransactionManager;
-
-import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -108,13 +107,18 @@ class Ddd4jProjectionAutoConfigurationTest {
     }
 
     @Test
-    void autoConfigurationIsRegisteredThroughBootImports() throws Exception {
-        String path = "META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports";
-        String imports;
-        try (var input = new ClassPathResource(path).getInputStream()) {
-            imports = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-        }
-        assertThat(imports).contains(Ddd4jProjectionAutoConfiguration.class.getName());
+    void autoConfigurationIsRegisteredThroughBootImports() {
+        assertThat(ImportCandidates.load(AutoConfiguration.class, getClass().getClassLoader()))
+                .contains(Ddd4jProjectionAutoConfiguration.class.getName());
+    }
+
+    @Test
+    void respectsGlobalSwitch() {
+        enabledRunner().withPropertyValues("ddd4j.enabled=false").run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean(ProjectionCommitter.class);
+            assertThat(context).doesNotHaveBean(ProjectionRunner.class);
+        });
     }
 
     private ApplicationContextRunner enabledRunner() {

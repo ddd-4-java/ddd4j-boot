@@ -15,9 +15,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.AfterAll;
+import org.testcontainers.containers.GenericContainer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -51,7 +53,6 @@ import static org.assertj.core.api.Assertions.assertThat;
         "sa-token.is-print=false"
 })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-@EnabledIfSystemProperty(named = "ddd4j.test.redis.port", matches = "[0-9]+")
 class SaTokenBootHttpRedisTest {
 
     private static final String TOKEN_HEADER = "boot-http-orders-token";
@@ -68,10 +69,27 @@ class SaTokenBootHttpRedisTest {
 
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
+    private static final GenericContainer<?> REDIS =
+            new GenericContainer<>("redis:7.2-alpine").withExposedPorts(6379);
+
     @DynamicPropertySource
     static void redisProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.redis.host", () -> "127.0.0.1");
-        registry.add("spring.data.redis.port", () -> Integer.getInteger("ddd4j.test.redis.port"));
+        Integer port = Integer.getInteger("ddd4j.test.redis.port");
+        if (Objects.nonNull(port)) {
+            registry.add("spring.data.redis.host", () -> "127.0.0.1");
+            registry.add("spring.data.redis.port", () -> port);
+            return;
+        }
+        REDIS.start();
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
+    }
+
+    @AfterAll
+    static void stopOwnedRedis() {
+        if (REDIS.isRunning()) {
+            REDIS.stop();
+        }
     }
 
     @Test
