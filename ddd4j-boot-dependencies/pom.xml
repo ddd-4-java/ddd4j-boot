@@ -22,6 +22,8 @@
         <!-- Jackson 2.22.2：与 ddd4j-dependencies 1.0.x 对齐，Boot 2.7.18 默认 2.13.5 经显式条目统一覆盖 -->
         <jackson.version>2.22.2</jackson.version>
         <jackson-bom.version>2.22.2</jackson-bom.version>
+        <!-- Jackson BOM 2.22.2 对应的注解包使用次版本号。 -->
+        <jackson-annotations.version>2.22</jackson-annotations.version>
         <spring-boot-starter-agora.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-agora.version>
         <spring-boot-starter-aliyun-mps.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-aliyun-mps.version>
         <spring-boot-starter-aliyun-ons.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-aliyun-ons.version>
@@ -142,7 +144,6 @@
         <spring-boot-starter-schemacrawler.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-schemacrawler.version>
         <spring-boot-starter-seata.version>${seata.version}</spring-boot-starter-seata.version>
         <spring-boot-starter-security-acl.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-security-acl.version>
-        <spring-boot-starter-security-biz.version>2.7.x.20241003.RELEASE</spring-boot-starter-security-biz.version>
         <spring-boot-starter-security-cas.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-security-cas.version>
         <spring-boot-starter-security-dingtalk.version>2.7.x.20260630-SNAPSHOT
         </spring-boot-starter-security-dingtalk.version>
@@ -155,7 +156,6 @@
         <spring-boot-starter-security-google.version>2.7.x.20260630-SNAPSHOT
         </spring-boot-starter-security-google.version>
         <spring-boot-starter-security-guard.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-security-guard.version>
-        <spring-boot-starter-security-jwt.version>2.7.x.20241003.RELEASE</spring-boot-starter-security-jwt.version>
         <spring-boot-starter-security-ldap.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-security-ldap.version>
         <spring-boot-starter-security-line.version>2.7.x.20260630-SNAPSHOT</spring-boot-starter-security-line.version>
         <spring-boot-starter-security-oauth2.version>2.7.x.20260630-SNAPSHOT

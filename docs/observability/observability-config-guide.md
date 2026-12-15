@@ -19,8 +19,9 @@ micrometer-tracing BOM），本线为 **纯 Java 退化最小集**，不引入 m
 
 行为契约不变：traceparent 编解码语义、因果三键互查、出站头恒合法、D9 命名——与
 3.0.x+/4.0.x+ 完整版一致；差异仅为无 OTel span 装配/采样/OTLP 导出/脱敏 span 处理器。
-`ddd4j.observability.tracing.enabled` / `sampling-rate` 配置键为本家族冻结键（D9），
-本线以文档形式保留契约位，完整装配在 Boot 3.x+ 线生效。
+追踪默认关闭。设置 `ddd4j.observability.tracing.enabled=true` 后，Boot 注入
+`TraceContextBridge` 和 `TraceparentRestTemplateInterceptor`，用户提供的同类型 Bean 优先。
+`ddd4j.enabled=false` 会关闭这两项装配。Java 8 线无采样器，`sampling-rate` 仅在 Boot 3.x+ 生效。
 
 ## 1. 引入依赖
 
@@ -36,7 +37,7 @@ micrometer-tracing BOM），本线为 **纯 Java 退化最小集**，不引入 m
 ## 2. 上下文桥接与日志渲染
 
 ```java
-TraceContextBridge bridge = new MdcTtlTraceContextBridge();
+// 从 Spring 容器注入 TraceContextBridge bridge
 bridge.attach(traceId, correlationId, causationId);   // 三键并列双写 MDC + TTL
 try {
     // 业务逻辑；日志 pattern 放置 %X{traceId} 即可渲染
@@ -54,7 +55,8 @@ logback pattern 示例：
 ## 3. 出站注入（RestTemplate）
 
 ```java
-restTemplate.getInterceptors().add(new TraceparentRestTemplateInterceptor());
+// 将容器提供的 TraceparentRestTemplateInterceptor 挂载到需要透传的客户端
+restTemplate.getInterceptors().add(traceparentRestTemplateInterceptor);
 ```
 
 ## 4. 告警关联（extension-monitor）
