@@ -10,9 +10,7 @@
     </parent>
 
     <artifactId>ddd4j-boot-data-mybatis</artifactId>
-    <description>ddd4j-boot 数据层 - MyBatis Spring Boot 整合：MybatisPlusInterceptor 装配 + TypeHandlerRegistry 注册 +
-        MybatisExceptionHandler。
-    </description>
+    <description>DDD4J MyBatis-Plus 增强链自动装配，保留原 MyBatis 模块坐标。</description>
 
     <dependencies>
         <dependency>
@@ -77,6 +75,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

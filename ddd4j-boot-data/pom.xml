@@ -11,12 +11,15 @@
 
     <artifactId>ddd4j-boot-data</artifactId>
     <packaging>pom</packaging>
-    <description>ddd4j-boot 数据层 Spring Boot 整合聚合：mybatis/crypto/external/logs/datascope 各子模块的 auto-config。参照
+    <description>ddd4j-boot 数据层 Spring Boot 整合聚合：MyBatis、MyBatis-Plus、JPA、R2DBC、crypto、external、logs、datascope 各子模块的 auto-config。参照
         ddd4j-data 多模块范式。
     </description>
 
     <subprojects>
         <subproject>ddd4j-boot-data-mybatis</subproject>
+        <subproject>ddd4j-boot-data-mybatis-native</subproject>
+        <subproject>ddd4j-boot-data-jpa</subproject>
+        <subproject>ddd4j-boot-data-r2dbc</subproject>
         <subproject>ddd4j-boot-data-crypto</subproject>
         <subproject>ddd4j-boot-data-external</subproject>
         <subproject>ddd4j-boot-data-logs</subproject>

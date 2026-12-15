@@ -1,62 +1,75 @@
 package io.ddd4j.boot.web.webmvc;
 
-import io.ddd4j.cache.CacheKit;
-import io.ddd4j.cache.local.CaffeineCache;
+import io.ddd4j.boot.cache.LocalCasCacheLease;
+import io.ddd4j.boot.core.Ddd4jCoreAutoConfiguration;
 import io.ddd4j.core.BaseCoreProperties;
 import io.ddd4j.core.ProfileManager;
-import io.ddd4j.core.cache.CacheConfig;
 import io.ddd4j.core.constant.Constants;
+import io.ddd4j.core.health.RuntimeReadinessRegistry;
 import io.ddd4j.web.core.auth.AuthenticationMode;
 import io.ddd4j.web.core.auth.BearerSubjectAuthenticator;
-import io.ddd4j.web.core.idempotency.CacheIdempotencyGuard;
-import io.ddd4j.web.core.context.ClientIpResolver;
-import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
 import io.ddd4j.web.core.auth.PathWebAccessPolicy;
-import io.ddd4j.web.core.context.RequestIdGenerator;
 import io.ddd4j.web.core.auth.WebAccessPolicy;
-import io.ddd4j.web.core.error.WebExceptionTranslator;
-import io.ddd4j.web.core.idempotency.WebIdempotencyLifecycle;
+import io.ddd4j.web.core.context.ClientIpResolver;
+import io.ddd4j.web.core.context.RequestIdGenerator;
 import io.ddd4j.web.core.context.WebRequestContextFactory;
 import io.ddd4j.web.core.context.WebRequestLifecycle;
+import io.ddd4j.web.core.error.DefaultWebExceptionTranslator;
+import io.ddd4j.web.core.error.WebExceptionTranslator;
+import io.ddd4j.web.core.health.ReadinessEndpoint;
+import io.ddd4j.web.core.idempotency.ApplicationIdempotencyPolicy;
+import io.ddd4j.web.core.idempotency.CacheIdempotencyGuard;
+import io.ddd4j.web.core.idempotency.WebIdempotencyLifecycle;
 import io.ddd4j.web.webmvc.Ddd4jWebMvcExceptionHandler;
 import io.ddd4j.web.webmvc.Ddd4jWebMvcInterceptor;
-import io.ddd4j.web.webmvc.config.BaseWebConfig;
-import io.ddd4j.web.webmvc.config.LocalResourceProperteis;
-import io.ddd4j.web.webmvc.config.SequenceProperties;
+import io.ddd4j.web.webmvc.Ddd4jWebMvcReadinessController;
 import io.ddd4j.web.webmvc.DefaultMessageSourceConfiguration;
 import io.ddd4j.web.webmvc.DefaultSequenceConfiguration;
 import io.ddd4j.web.webmvc.DefaultWebMvcConfigurer;
+import io.ddd4j.web.webmvc.config.BaseWebConfig;
+import io.ddd4j.web.webmvc.config.LocalResourceProperteis;
+import io.ddd4j.web.webmvc.config.SequenceProperties;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
-import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 import org.springframework.web.servlet.DispatcherServlet;
+import org.springframework.web.servlet.config.annotation.DefaultServletHandlerConfigurer;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * ddd4j WebMVC 的 Spring Boot 条件装配入口。
  */
-@AutoConfiguration
+@AutoConfiguration(after = Ddd4jCoreAutoConfiguration.class)
+@ConditionalOnProperty(name = {"ddd4j.enabled", "ddd4j.web.mvc.enabled"}, havingValue = "true", matchIfMissing = true)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @ConditionalOnClass({DispatcherServlet.class, Ddd4jWebMvcInterceptor.class})
 @EnableConfigurationProperties(Ddd4jWebMvcProperties.class)
 @Import({DefaultMessageSourceConfiguration.class, DefaultSequenceConfiguration.class,
         BaseWebConfig.class})
-public class Ddd4jWebMvcAutoConfiguration {
+public class Ddd4jWebMvcAutoConfiguration implements DisposableBean {
 
     /**
      * 显式无参构造器，供 Spring 以自动装配方式实例化本配置类。
      */
     public Ddd4jWebMvcAutoConfiguration() {
     }
+
+    private LocalCasCacheLease lease;
 
     /**
      * 注册 ddd4j 核心属性绑定 Bean。
@@ -140,10 +153,10 @@ public class Ddd4jWebMvcAutoConfiguration {
     }
 
     /**
-     * 注册 MVC 全局异常处理器。
+     * Creates the MVC exception handler.
      *
-     * @param exceptionTranslator Web 异常翻译器
-     * @return MVC 异常处理器实例
+     * @param exceptionTranslator the web exception translator
+     * @return the MVC exception handler
      */
     @Bean
     @ConditionalOnMissingBean
@@ -152,16 +165,16 @@ public class Ddd4jWebMvcAutoConfiguration {
     }
 
     /**
-     * 注册访问策略：从 {@code ddd4j.web.public-paths} 读取公开路径（缺省含健康检查与静态资源），默认要求鉴权。
+     * Creates the web access policy.
      *
-     * @param environment Spring 环境，提供公开路径配置
-     * @return 基于路径的访问策略实例
+     * @param environment the application environment
+     * @return the web access policy
      */
     @Bean
     @ConditionalOnMissingBean
     public WebAccessPolicy webAccessPolicy(Environment environment) {
         String[] publicPaths = environment.getProperty("ddd4j.web.public-paths", String[].class,
-                new String[]{"/health", "/health/readiness", "/health/liveness", "/assets/**", "/webjars/**"});
+                new String[]{"/health", "/health/readiness", "/health/liveness", ReadinessEndpoint.PATH, "/assets/**", "/webjars/**"});
         return new PathWebAccessPolicy(List.of(publicPaths), AuthenticationMode.REQUIRED);
     }
 
@@ -196,39 +209,33 @@ public class Ddd4jWebMvcAutoConfiguration {
     }
 
     /**
-     * 注册幂等生命周期组件，并确保默认幂等缓存已注册（见 {@link #registerDefaultIdempotencyCache()}）。
+     * 业务声明的幂等策略优先，其余路由使用同名缓存上的 CAS 租约。
      *
-     * @return Web 幂等生命周期实例
+     * @param policies 应用声明的业务幂等策略
+     * @return 持有本地租约的请求生命周期
      */
     @Bean
     @ConditionalOnMissingBean
-    public WebIdempotencyLifecycle webIdempotencyLifecycle() {
-        registerDefaultIdempotencyCache();
-        return new WebIdempotencyLifecycle(new CacheIdempotencyGuard());
+    public WebIdempotencyLifecycle webIdempotencyLifecycle(List<ApplicationIdempotencyPolicy> policies) {
+        lease = LocalCasCacheLease.acquire(CacheIdempotencyGuard.DEFAULT_CACHE_NAME,
+                WebIdempotencyLifecycle.DEFAULT_TTL.getSeconds());
+        return new WebIdempotencyLifecycle(new CacheIdempotencyGuard(), WebIdempotencyLifecycle.DEFAULT_TTL, policies);
     }
 
-    /**
-     * 为 Web 幂等防护注册默认 CAS 缓存。
-     *
-     * <p>{@link CacheIdempotencyGuard} 无参构造使用 {@code ddd4j-web-idempotency} 缓存名，
-     * 若该缓存未注册到 {@link CacheKit}，任何带幂等 Key 的请求都会因
-     * {@code IllegalStateException} 被翻译为 409。此处按需注册本地 Caffeine 实现，
-     * 业务方可自行注册同名缓存覆盖。
-     */
-    private static void registerDefaultIdempotencyCache() {
-        String cacheName = CacheIdempotencyGuard.DEFAULT_CACHE_NAME;
-        if (CacheKit.getCache(cacheName) == null) {
-            CacheKit.register(cacheName, CaffeineCache.create(CacheConfig.builder(cacheName).build()));
+    @Override
+    public void destroy() {
+        if (Objects.nonNull(lease)) {
+            lease.close();
         }
     }
 
     /**
-     * 注册 MVC 拦截器，串联请求上下文、鉴权与幂等防护。
+     * Creates the MVC interceptor.
      *
-     * @param contextFactory 请求上下文工厂
-     * @param requestLifecycle 请求生命周期组件
-     * @param idempotencyLifecycle 幂等生命周期组件
-     * @return ddd4j MVC 拦截器实例
+     * @param contextFactory the request context factory
+     * @param requestLifecycle the request lifecycle
+     * @param idempotencyLifecycle the idempotency lifecycle
+     * @return the MVC interceptor
      */
     @Bean
     @ConditionalOnMissingBean
@@ -239,30 +246,55 @@ public class Ddd4jWebMvcAutoConfiguration {
     }
 
     /**
-     * 注册默认 MVC 配置器（静态资源、语言切换、拦截器注册）。
+     * Creates the default MVC configurer.
      *
-     * @param localResourceProperteis 静态资源属性
-     * @param localeChangeInterceptor 语言切换拦截器
-     * @param ddd4jWebMvcInterceptor ddd4j MVC 拦截器
-     * @return 默认 MVC 配置器实例
+     * @param localResourceProperteis the local resource properties
+     * @param localeChangeInterceptor the locale change interceptor
+     * @param ddd4jWebMvcInterceptor the MVC interceptor
+     * @return the default MVC configurer
      */
     @Bean
     @ConditionalOnMissingBean
     public DefaultWebMvcConfigurer defaultWebMvcConfigurer(LocalResourceProperteis localResourceProperteis,
                                                            LocaleChangeInterceptor localeChangeInterceptor,
                                                            Ddd4jWebMvcInterceptor ddd4jWebMvcInterceptor) {
-        return new DefaultWebMvcConfigurer(localResourceProperteis, localeChangeInterceptor, ddd4jWebMvcInterceptor);
+        return new DefaultWebMvcConfigurer(localResourceProperteis, localeChangeInterceptor, ddd4jWebMvcInterceptor) {
+            @Override
+            public void configureDefaultServletHandling(DefaultServletHandlerConfigurer configurer) {
+                // 默认 Servlet 由 Boot 的嵌入式容器选择是否注册，静态资源沿用父类的资源映射。
+            }
+        };
     }
 
     /**
-     * 注册 Web 运行时健康指示器（runtime=spring-webmvc）。
+     * 即使不引入 Actuator，也提供与 WebFlux 一致的就绪检查端点。
      *
-     * @return 健康指示器实例
+     * @param registry 当前应用的就绪检查注册表
+     * @return MVC 就绪控制器
      */
-    @Bean("ddd4jWebHealthIndicator")
+    @Bean
+    @ConditionalOnBean(RuntimeReadinessRegistry.class)
+    @ConditionalOnMissingBean
+    public Ddd4jWebMvcReadinessController ddd4jWebMvcReadinessController(RuntimeReadinessRegistry registry) {
+        return new Ddd4jWebMvcReadinessController(registry);
+    }
+
+    /** 将可选 Actuator 的所有类型引用隔离到条件配置中。 */
+    @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(HealthIndicator.class)
-    @ConditionalOnMissingBean(name = "ddd4jWebHealthIndicator")
-    public HealthIndicator ddd4jWebHealthIndicator() {
-        return () -> Health.up().withDetail("runtime", "spring-webmvc").build();
+    static class ActuatorConfiguration {
+
+        @Bean("ddd4jWebHealthIndicator")
+        @ConditionalOnMissingBean(name = "ddd4jWebHealthIndicator")
+        HealthIndicator ddd4jWebHealthIndicator(ObjectProvider<RuntimeReadinessRegistry> registries) {
+            return () -> {
+                RuntimeReadinessRegistry registry = registries.getIfAvailable();
+                if (Objects.isNull(registry)) {
+                    return Health.unknown().build();
+                }
+                Health.Builder health = registry.readiness().ready() ? Health.up() : Health.outOfService();
+                return health.withDetail("runtime", "spring-webmvc").build();
+            };
+        }
     }
 }

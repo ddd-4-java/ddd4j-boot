@@ -608,6 +608,26 @@ public class IotMqttApplication {
 
 ---
 
+### 使用 JPA 可靠投递
+
+在使用 `ddd4j-boot-mq-core` 的应用中显式引入 `io.ddd4j:ddd4j-runtime-spring`、`io.ddd4j:ddd4j-data-mq-store-jpa` 和 Spring Data JPA。将 `io.ddd4j.data.mq.store.jpa.entity` 与业务实体纳入同一持久化单元，并在启用前按当前版本的实体映射完成 Inbox 和 Outbox 表迁移。
+
+```yaml
+ddd4j:
+  mq:
+    enabled: true
+    reliable:
+      enabled: true
+```
+
+两个开关默认关闭。设置 `ddd4j.enabled=false` 会禁止可靠投递自动装配。业务持久化单元应使用匹配的 JPA 事务管理器。应用自行声明的写入器、Inbox 或派发器分别优先。
+
+1. 在业务事务中调用 `ReliableEventWriter.append(envelope, destination, availableAt)`。返回 `STORED_FOR_RETRY` 表示事件进入待派发表，业务回滚会撤销写入。可注入应用的 `ObjectMapper` 控制协议序列化。
+2. 实现 `MQOutboxSender`，等到 Broker 确认再正常返回，失败时抛出异常。应用调度 `SpringOutboxDispatcher.dispatch(workerId, batchSize, now)`，使用独立事务领取和确认。缺少发送端口时只装配写入器和 Inbox。Boot 不启动后台轮询，不替应用确认投递。可声明 `MQDeliveryPolicy` 和 `MQDeliveryObserver` 调整重试与观测。
+3. 在消费者业务事务中调用 `MQInboxStore.recordIfAbsent(consumerId, messageId, processedAt)`。首次登记才更新业务状态，同一消费者重复收到同一消息时跳过更新。回滚允许重试，事务外调用会失败。消费者应在事务成功提交后确认消息。
+
+仓库根目录执行 `./mvnw -pl :ddd4j-boot-mq-core -am test`。其中 `Ddd4jReliableDeliveryTransactionTest` 用内存 H2 验证事务回滚、派发重试、消息协议和不同消费者的去重边界。真实 NATS 测试另执行 `./mvnw -pl :ddd4j-boot-mq-nats -am test`，需要 Docker。
+
 ## 11. 与旧版 ddd4j 对比
 
 | 维度         | 旧 ddd4j-mq              | 新 ddd4j-boot-mq + cmpt           |

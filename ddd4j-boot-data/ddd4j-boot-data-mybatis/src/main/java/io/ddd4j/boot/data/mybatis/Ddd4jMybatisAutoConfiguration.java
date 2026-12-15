@@ -1,62 +1,55 @@
 package io.ddd4j.boot.data.mybatis;
 
-import com.baomidou.mybatisplus.annotation.DbType;
+import com.baomidou.mybatisplus.enhance.plugins.MybatisPlusEnhanceInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import io.ddd4j.data.mybatisplus.config.Ddd4jMybatisConfigurer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import javax.sql.DataSource;
 
 /**
- * MyBatis Plus 官方插件配置。
- *
- * <p>使用 MP 官方的 {@link MybatisPlusInterceptor} 替代自定义插件，避免与 ddd4j-cloud 体系冲突。
- * 装配的插件：
- * <ul>
- *   <li>{@link PaginationInnerInterceptor} — 分页（自动注入 LIMIT + COUNT）</li>
- *   <li>{@link OptimisticLockerInnerInterceptor} — 乐观锁（@Version 自动处理）</li>
- *   <li>{@link BlockAttackInnerInterceptor} — 防全表攻击（阻止无 WHERE 的 UPDATE/DELETE）</li>
- * </ul>
- *
- * <p>业务项目可通过 {@code @ConditionalOnMissingBean} 覆盖此配置，
- * 自行注册 {@link MybatisPlusInterceptor}（如需要 TenantLineInnerInterceptor 等额外插件）。
- *
- * @author ddd4j
- * @since 3.4.x
+ * 沿用原坐标装配 DDD4J 的 MyBatis-Plus 增强链。
+ * 默认保留分页、乐观锁及全表更新保护。应用可提供配置器启用租户等策略，或接管整条链。
  */
-@AutoConfiguration
-@Configuration(proxyBeanMethods = false)
+@AutoConfiguration(after = DataSourceAutoConfiguration.class,
+        beforeName = "com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration")
+@ConditionalOnClass({MybatisPlusEnhanceInterceptor.class, Ddd4jMybatisConfigurer.class})
 @ConditionalOnBean(DataSource.class)
-@AutoConfigureAfter({DataSourceAutoConfiguration.class})
+@ConditionalOnProperty(prefix = "ddd4j.data.mybatisplus", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class Ddd4jMybatisAutoConfiguration {
 
-    /**
-     * 显式无参构造器，供 Spring 以自动装配方式实例化本配置类。
-     */
+    private final Ddd4jMybatisConfigurer configurer;
+
+    /** 保留直接构造配置并调用无参工厂的原有入口。 */
     public Ddd4jMybatisAutoConfiguration() {
+        this(new Ddd4jMybatisConfigurer());
     }
 
     /**
-     * MyBatis Plus 官方拦截器，聚合多个 InnerInterceptor。
+     * 使用宿主提供的增强配置。
      *
-     * @return 聚合了分页、乐观锁、防全表攻击插件的拦截器实例
+     * @param configurer MyBatis-Plus 增强配置器
+     */
+    @Autowired(required = false)
+    public Ddd4jMybatisAutoConfiguration(Ddd4jMybatisConfigurer configurer) {
+        this.configurer = configurer;
+    }
+
+    /**
+     * 按宿主配置创建 MyBatis-Plus 拦截器链。
+     *
+     * @return 上游配置器构建的增强链
      */
     @Bean
     @ConditionalOnMissingBean(MybatisPlusInterceptor.class)
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
-        interceptor.addInnerInterceptor(new OptimisticLockerInnerInterceptor());
-        interceptor.addInnerInterceptor(new BlockAttackInnerInterceptor());
-        return interceptor;
+        return configurer.build();
     }
-
 }
