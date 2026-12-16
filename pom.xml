@@ -535,6 +535,27 @@
     </build>
 
     <profiles>
+        <!-- 仅在全仓扫描时隔离父 POM 的默认跳过设置和历史 NVD 配置。 -->
+        <profile>
+            <id>ddd4j-release-cve</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>12.2.2</version>
+                        <inherited>false</inherited>
+                        <configuration combine.self="override">
+                            <skip>false</skip>
+                            <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                            <format>ALL</format>
+                            <outputDirectory>${outputDirectory}</outputDirectory>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>release</id>
             <build>
