@@ -7,6 +7,8 @@ import io.ddd4j.sample.order.domain.OrderStatus;
 import io.ddd4j.sample.order.jdbc.JdbcOutboxPort;
 import io.ddd4j.sample.order.kafka.KafkaIntegrationEventPublisher;
 import io.ddd4j.sample.order.redis.RedisIdempotencyPort;
+import io.micrometer.prometheusmetrics.PrometheusConfig;
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -18,15 +20,30 @@ import javax.sql.DataSource;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URL;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** 校验旧订单示例能够独立交付，同时保留原有失败重试和消息语义。 */
 class OrderSampleContractTest {
+
+    @Test
+    void exportsOrderCountersWithTheManagedPrometheusClient() {
+        PrometheusMeterRegistry registry = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+        try {
+            registry.counter("sample.orders.placed").increment();
+            String scrape = registry.scrape();
+            assertTrue(scrape.contains("# TYPE sample_orders_placed_total counter"));
+            assertTrue(Arrays.asList(scrape.split("\\R")).contains("sample_orders_placed_total 1.0"));
+        } finally {
+            registry.close();
+        }
+    }
 
     @Test
     void loadsLocalOrderClassesAndOneCopyOfEachMigration() throws IOException {
