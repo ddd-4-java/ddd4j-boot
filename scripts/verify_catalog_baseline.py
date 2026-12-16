@@ -13,8 +13,8 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "ddd4j-boot-samples"
 PREFIX = "ddd4j-boot-sample-"
-MVC = PREFIX + "catalog"
-FLUX = MVC + "-webflux"
+MVC = PREFIX + "webmvc"
+FLUX = PREFIX + "webflux"
 PANACHE = PREFIX + "infrastructure-panache"
 TRADE = "io.ddd4j.boot.sample.trade"
 # 防止底座示例、独立 Panache 运行时、未使用的旧 Starter 或重复的 OpenAPI 注解进入宿主。
@@ -26,17 +26,36 @@ UPSTREAM = (
     "data-mybatisplus", "data-r2dbc", "data-panache", "ddd-rules-cola", "bom",
 )
 COMMON = {"bootstrap", "adapter-http", "app", "client", "domain", "infrastructure-common"}
+MVC_RUNTIME = COMMON | {"infrastructure-jpa", "infrastructure-mybatis", "infrastructure-mybatisplus"}
+FLUX_RUNTIME = COMMON | {"infrastructure-r2dbc"}
+MVC_PACKAGE = "io.ddd4j.boot.sample.catalog."
+FLUX_PACKAGE = "io.ddd4j.boot.sample.reactive."
+AUTH_CASES = {"enforcesMembershipAndRevocation", "rejectsMismatchedProvider"}
 SUITES = {
-    MVC: ("io.ddd4j.boot.sample.catalog.CatalogApplicationTest", {
-        "sharesStorageAndHttpContracts(String)[1]", "sharesStorageAndHttpContracts(String)[2]",
-        "sharesStorageAndHttpContracts(String)[3]", "enforcesMembershipAndRevocation(String)[1]",
-        "enforcesMembershipAndRevocation(String)[2]",
-    }, COMMON | {"infrastructure-jpa", "infrastructure-mybatis", "infrastructure-mybatisplus"}),
-    FLUX: ("io.ddd4j.boot.sample.reactive.ReactiveCatalogTest", {
+    MVC: (MVC_PACKAGE + "CatalogApplicationTest", {
+        f"sharesStorageAndHttpContracts(String)[{index}]" for index in range(1, 4)
+    }, MVC_RUNTIME),
+    MVC + "-cqrs": (MVC_PACKAGE + "CatalogCqrsApplicationTest", {
+        f"writesAndProjectsWithinTenant(String)[{index}]" for index in range(1, 4)
+    }, MVC_RUNTIME | {"webmvc"}),
+    MVC + "-shiro": (MVC_PACKAGE + "CatalogShiroApplicationTest", AUTH_CASES,
+                     MVC_RUNTIME | {"webmvc", "webmvc-cqrs"}),
+    MVC + "-satoken": (MVC_PACKAGE + "CatalogSaTokenApplicationTest", AUTH_CASES,
+                       MVC_RUNTIME | {"webmvc", "webmvc-cqrs"}),
+    FLUX: (FLUX_PACKAGE + "ReactiveCatalogTest", {
         "servesOrdersOnReactiveThreadsAndPublishesOnlyOnce",
         "cancellationRollsBackBothRowsAndReleasesConnection",
-    }, COMMON | {"infrastructure-r2dbc"}),
+    }, FLUX_RUNTIME),
+    FLUX + "-cqrs": (FLUX_PACKAGE + "ReactiveCqrsApplicationTest", {
+        "writesThroughCommandsAndRefreshesTenantScopedProjection",
+    }, FLUX_RUNTIME | {"webflux"}),
+    FLUX + "-shiro": (FLUX_PACKAGE + "ReactiveShiroApplicationTest", AUTH_CASES,
+                      FLUX_RUNTIME | {"webflux"}),
+    FLUX + "-satoken": (FLUX_PACKAGE + "ReactiveSaTokenApplicationTest", AUTH_CASES,
+                        FLUX_RUNTIME | {"webflux"}),
 }
+LAUNCHERS = {name: suite[:-len("Test")] for name, (suite, _, _) in SUITES.items()}
+LAUNCHERS[FLUX] = FLUX_PACKAGE + "ReactiveCatalogApplication"
 TRADE_SUITES = {
     ("app", "app.integration.ReliableOrderEndToEndTest"): {
         "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
@@ -98,8 +117,11 @@ def verify_trade_tests(samples):
     return count
 
 
-def local_jar(module, version):
-    path = module / "target" / f"{module.name}-{version}.jar"
+def local_jar(module, version, tests=False):
+    if module.name in SUITES:
+        path = module / "target" / (module.name + ("-tests.jar" if tests else ".jar"))
+    else:
+        path = module / "target" / f"{module.name}-{version}.jar"
     if not path.is_file() or path.resolve() != path:
         raise ValueError(f"缺少本次构建的本地构件 {path}")
     descriptor = f"META-INF/maven/io.ddd4j.boot/{module.name}/pom.properties"
@@ -107,14 +129,18 @@ def local_jar(module, version):
     with ZipFile(path) as jar:
         if descriptor not in jar.namelist() or not expected.issubset(jar.read(descriptor).decode().splitlines()):
             raise ValueError(f"{path.name} 的 Maven 坐标与 Boot 构建不一致")
-        if not any(n.startswith(TRADE.replace(".", "/") + "/") and n.endswith(".class") for n in jar.namelist()):
+        if module.name in SUITES:
+            required = SUITES[module.name][0] if tests else LAUNCHERS[module.name]
+            if required.replace(".", "/") + ".class" not in jar.namelist():
+                raise ValueError(f"{path.name} 缺少 {required}")
+        elif not any(n.startswith(TRADE.replace(".", "/") + "/") and n.endswith(".class") for n in jar.namelist()):
             raise ValueError(f"{path.name} 缺少本地商品交易代码")
     return path
 
 
-def verify_classes(path):
+def verify_classes(path, tests=False):
     # Surefire 使用 target/classes 时，逐一核对字节码、Mapper XML、SPI 和其他资源。
-    classes = path.parent / "classes"
+    classes = path.parent / ("test-classes" if tests else "classes")
     files = {f.relative_to(classes).as_posix(): f for f in classes.rglob("*") if f.is_file()}
     with ZipFile(path) as jar:
         payload = [n for n in jar.namelist() if not n.endswith("/") and n != "META-INF/MANIFEST.MF"
@@ -124,6 +150,26 @@ def verify_classes(path):
         for name, file in files.items():
             if sha256(file.read_bytes()).digest() != sha256(jar.read(name)).digest():
                 raise ValueError(f"{path.name} 的 {name} 内容与测试不一致")
+
+
+def verify_launcher(module, archive, plain):
+    # JAR 清单会在长属性中插入换行及前导空格。只读取主段，避免同名分段遮蔽错误入口。
+    if archive.namelist().count("META-INF/MANIFEST.MF") != 1:
+        raise ValueError(f"{module.name} 的启动清单缺失或重复")
+    manifest = archive.read("META-INF/MANIFEST.MF").decode().replace("\r\n", "\n")
+    headers = manifest.split("\n\n", 1)[0].replace("\n ", "").splitlines()
+    if [h for h in headers if h.startswith("Start-Class:")] != ["Start-Class: " + LAUNCHERS[module.name]]:
+        raise ValueError(f"{module.name} 的启动类不匹配")
+    prefix = "BOOT-INF/classes/"
+    with ZipFile(plain) as jar:
+        expected = [n for n in jar.namelist() if not n.endswith("/") and n != "META-INF/MANIFEST.MF"
+                    and not n.startswith("META-INF/maven/")]
+        actual = [n[len(prefix):] for n in archive.namelist() if n.startswith(prefix) and not n.endswith("/")]
+        if Counter(actual) != Counter(expected):
+            raise ValueError(f"{module.name} 的启动模块文件清单与普通 JAR 不一致")
+        for name in expected:
+            if jar.read(name) != archive.read(prefix + name):
+                raise ValueError(f"{module.name} 的启动模块内容与测试不一致 {name}")
 
 
 def verify_module(module, version):
@@ -136,9 +182,19 @@ def verify_module(module, version):
         raise ValueError(f"{suite_name} 缺少测试类路径")
 
     # 只接受兄弟模块本次构建的 JAR 或 classes 目录，拒绝本地仓库中的同名 SNAPSHOT。
-    test_only = {"testkit"} if module.name == MVC else set()
+    plain = local_jar(module, version)
+    verify_classes(plain)
+    stack = MVC if module.name.startswith(MVC) else FLUX
+    test_only = {"testkit"} if stack == MVC else set()
     jars = {name: local_jar(module.parent / (PREFIX + name), version) for name in runtime | test_only}
     sources = {source: jar for jar in jars.values() for source in (jar, jar.parent / "classes")}
+    if module.name not in (MVC, FLUX, FLUX + "-cqrs"):
+        fixture = local_jar(module.parent / stack, version, tests=True)
+        verify_classes(fixture, tests=True)
+        jars["tests"] = fixture
+        sources[fixture] = sources[fixture.parent / "test-classes"] = fixture
+    host = {target / "classes", target / "test-classes"}
+    directories = []
     dependencies = []
     for entry in prop.get("value", "").split(os.pathsep):
         path = Path(entry)
@@ -146,19 +202,28 @@ def verify_module(module, version):
                 (path.parent.name == "target" and path.parent.parent.name.startswith(CHECKED_PREFIXES))):
             continue
         path = path.resolve()
-        if path in (target / "classes", target / "test-classes"):
+        if path in host:
+            directories.append(path)
             continue
         if path not in sources:
             raise ValueError(f"{suite_name} 使用了不应引入的依赖 {path}")
         jar = sources[path]
-        if path != jar:
+        if path != jar and path.name == "classes":
             verify_classes(jar)
         dependencies.append(jar)
+    # 根 POM 还在 additionalClasspathElements 中声明了宿主 test-classes，Surefire 可保留两次。
+    if directories.count(target / "classes") != 1 or directories.count(target / "test-classes") not in (1, 2):
+        raise ValueError(f"{suite_name} 的宿主类路径缺失或重复")
     if Counter(dependencies) != Counter(jars.values()):
         raise ValueError(f"{suite_name} 的本地模块缺失或重复")
 
-    expected = {"BOOT-INF/lib/" + jars[name].name: jars[name] for name in runtime}
-    with ZipFile(target / (module.name + ".jar")) as archive:
+    # Boot repackage 按 Maven 坐标命名内嵌库，基础宿主的普通 JAR 在 target 下使用 finalName。
+    expected = {f"BOOT-INF/lib/{PREFIX}{name}-{version}.jar": jars[name] for name in runtime}
+    executable = target / (module.name + "-exec.jar")
+    if not executable.is_file() or executable.resolve() != executable:
+        raise ValueError(f"缺少本次构建的可执行 JAR {executable}")
+    with ZipFile(executable) as archive:
+        verify_launcher(module, archive, plain)
         entries = [n for n in archive.namelist() if n.startswith("BOOT-INF/lib/")
                    and Path(n).name.startswith(CHECKED_PREFIXES)]
         if Counter(entries) != Counter(expected.keys()):
@@ -215,7 +280,7 @@ def main():
         if not framework or ET.parse(source / "pom.xml").findtext("{*}properties/{*}revision") != framework:
             raise ValueError(f"相邻底座的 revision 与 Boot 要求的 {framework} 不一致")
         build(source, ["ddd4j-" + module for module in UPSTREAM], "install", args.offline)
-    build(ROOT, [MVC, FLUX, PANACHE], "package", args.offline)
+    build(ROOT, [*SUITES, PANACHE], "package", args.offline)
     print(f"本地商品交易已验证 {verify_trade_tests(SAMPLES)} 个应用与持久化测试", flush=True)
     tests = verify_panache(SAMPLES / PANACHE, version)
     print(f"{PANACHE} 已验证 {tests} 个测试和独立 JAR", flush=True)
