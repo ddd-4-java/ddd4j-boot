@@ -10,11 +10,12 @@ from pathlib import Path
 COMPONENT = re.compile(r"^\s*\* .*\(([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[^\s()]+) - ")
 HEADING = re.compile(r"^    (\S.*):\s*$")
 FORBIDDEN = re.compile(
-    r"AFFERO|AGPL|GENERAL PUBLIC LICENSE|\bGPL\b|LGPL|LESSER GENERAL|CDDL|Commercial License|Unknown [Ll]icense",
+    r"Apache-1\.1\b|AFFERO|AGPL|GENERAL PUBLIC LICENSE|\bGPL\b|LGPL|LESSER GENERAL|CDDL|Commercial License|Unknown [Ll]icense",
     re.IGNORECASE,
 )
 ALLOWED = re.compile(
     r"Apache(?:[- ]2\.0| (?:Software )?License,? Version 2\.0)|"
+    r"\bApache License v?2\.0\b|\bAL 2\.0\b|"
     r"Eclipse Public License(?: v\.?| - Version)? ?2\.0|"
     r"\bMIT\b|\bBSD\b|\bEPL[- ]2\.0\b|\bISC\b",
     re.IGNORECASE,
