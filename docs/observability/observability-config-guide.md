@@ -1,6 +1,6 @@
 # ddd4j-boot 可观测性配置手册（链路追踪）
 
-> 模块：`io.ddd4j.boot:ddd4j-boot-observability`（4.1.x 分支，Spring Boot 4.1.0 / JDK 21）
+> 模块：`io.ddd4j.boot:ddd4j-boot-observability`（4.2.x 分支，Spring Boot 4.2.0 / JDK 21）
 > 规格：`family-observability`（对应 change：`establish-boot-observability`）
 > 字段命名：家族 design D9 冻结表——追踪头 `traceparent`、诊断回传头 `X-Trace-Id`、
 > 日志字段 `traceId`/`correlationId`/`causationId`、脱敏占位符 `***REDACTED***`。
@@ -17,7 +17,7 @@
 ```
 
 版本由 `ddd4j-boot-bom` / `ddd4j-boot-dependencies` 统一管理
-（micrometer-tracing 对齐 Spring Boot 4.1.0 BOM 管理版本，选版理由见
+（micrometer-tracing 对齐 Spring Boot 4.2.0 BOM 管理版本，选版理由见
 `ddd4j-boot-dependencies/pom.xml` properties 注释）。
 
 ## 2. 开启 / 关闭

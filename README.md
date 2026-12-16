@@ -1,13 +1,13 @@
-## Ddd4j Boot 4.1.x 简介
+## Ddd4j Boot 4.2.x 简介
 
 [商品、下单、支付与履约示例](ddd4j-boot-samples/CATALOG.md) 使用 JDK 21、Python 3.9+ 和 Docker。在仓库根目录运行 `python3 scripts/verify_catalog_baseline.py`，验证 WebMVC 与 WebFlux 各自的基础交易、CQRS、Shiro 和 Sa-Token 应用。若需先从相邻的 `../ddd4j` 安装匹配的框架构件，请按[构建说明](ddd4j-boot-samples/CATALOG.md#构建和运行)加上 `--upstream`。
 
-**Ddd4j Boot** 是一个基于 **领域驱动设计（DDD）** 思想的 Java 微服务开发脚手架。采用 Spring Boot 4.1.3
+**Ddd4j Boot** 是一个基于 **领域驱动设计（DDD）** 思想的 Java 微服务开发脚手架。采用 Spring Boot 4.2.0
 构建，基于自研 [ddd4j](https://github.com/ddd-4-java/ddd4j) 框架实现领域驱动设计、
 命令查询职责分离（CQRS）和事件驱动架构。
 
-> **[版本基线](pom.xml)** · Spring Boot `4.1.3` · Spring Framework `7.0.11` · JDK 21 ·
-> ddd4j `3.0.x.20260630-SNAPSHOT` · ddd4j-boot `4.1.x.20260630-SNAPSHOT`
+> **[版本基线](pom.xml)** · Spring Boot `4.2.0` · Spring Framework `7.1.0` · JDK 21 ·
+> ddd4j `3.0.x.20260630-SNAPSHOT` · ddd4j-boot `4.2.x.20260630-SNAPSHOT`
 >
 > 📖 如需了解旧版迁移，请参阅 [Boot 3.4.x 与 DDD4J 2.0.x 迁移指南](./docs/migration-3.4x-2.0x.md)。本线版本以[根 POM](pom.xml)为准。
 
@@ -49,7 +49,7 @@
   框架（纯契约/核心模型 → 能力 SPI → 技术适配器 → runtime 容器桥），无需引入重量级框架，保持代码简洁
 
 - **3. 技术栈集成**：基于 Spring Boot
-  4.1.3（详见 [Spring Boot 官方文档](https://docs.spring.io/spring-boot/)
+  4.2.0（详见 [Spring Boot 官方文档](https://docs.spring.io/spring-boot/)
   ），集成 [MyBatis Plus](https://baomidou.com/introduce/)、Jackson、Guava、Swagger、SaToken 等常用组件，统一版本管理
 
 - **4. 双栈支持**：同时支持 WebMVC（传统 Servlet）和 WebFlux（响应式）两种编程模型

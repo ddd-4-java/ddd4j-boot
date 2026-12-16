@@ -1,4 +1,4 @@
-# Spring Boot 4.1.x 商品交易参考示例
+# Spring Boot 4.2.x 商品交易参考示例
 
 从一份午餐套餐开始，给它建档、下单、调价，再对原订单确认两次支付。订单保留成交时的价格，第二次确认不重复发布支付事件。MVC 和 WebFlux 共用本仓库的交易模型与四张 MySQL 表。业务源码位于 `ddd4j-boot-samples` 下各模块的 `io.ddd4j.boot.sample.trade` 包，模块清单见[示例聚合 POM](pom.xml)。
 

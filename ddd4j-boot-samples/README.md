@@ -2,7 +2,7 @@
 
 商品、下单、支付和履约全流程的业务源码、建表脚本和测试都在这里。打开 `io.ddd4j.boot.sample.trade` 包可以从命令一路跟到数据库。原分层示例的 `order` 包和接口独立保留。
 
-## 4.1.x 示例参考基线
+## 4.2.x 示例参考基线
 
 先按[商品交易示例与请求指南](CATALOG.md)在本机创建商品和订单。WebMVC 用 Spring 事务管理 JPA、MyBatis 或 MyBatis-Plus。WebFlux 使用 R2DBC，覆盖订阅、取消回滚和提交后事件。下表的八个入口各有独立的启动类和可执行 JAR。链接指向模块目录，参数传给 [run-catalog.sh](run-catalog.sh)。
 
