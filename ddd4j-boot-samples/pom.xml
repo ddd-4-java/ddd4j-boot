@@ -52,6 +52,18 @@
         <subproject>ddd4j-boot-sample-auth-satoken</subproject>
         <subproject>ddd4j-boot-sample-auth-security</subproject>
         <subproject>ddd4j-boot-sample-auth-shiro</subproject>
+        <!-- 本地交易仓储、共享 HTTP 接口和 MVC / WebFlux 宿主。 -->
+        <subproject>ddd4j-boot-sample-infrastructure-common</subproject>
+        <subproject>ddd4j-boot-sample-infrastructure-jpa</subproject>
+        <subproject>ddd4j-boot-sample-infrastructure-mybatis</subproject>
+        <subproject>ddd4j-boot-sample-infrastructure-mybatisplus</subproject>
+        <subproject>ddd4j-boot-sample-infrastructure-r2dbc</subproject>
+        <subproject>ddd4j-boot-sample-infrastructure-panache</subproject>
+        <subproject>ddd4j-boot-sample-bootstrap</subproject>
+        <subproject>ddd4j-boot-sample-adapter-http</subproject>
+        <subproject>ddd4j-boot-sample-testkit</subproject>
+        <subproject>ddd4j-boot-sample-catalog</subproject>
+        <subproject>ddd4j-boot-sample-catalog-webflux</subproject>
     </subprojects>
 
 </project>

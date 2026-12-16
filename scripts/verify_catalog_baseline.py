@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""构建 Spring Boot 4.x 商品交易示例，核查实际执行的测试、本地依赖和 JAR 行为。"""
+import argparse
+from collections import Counter
+from hashlib import sha256
+import os
+from pathlib import Path
+import subprocess
+import sys
+from xml.etree import ElementTree as ET
+from zipfile import BadZipFile, ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLES = ROOT / "ddd4j-boot-samples"
+PREFIX = "ddd4j-boot-sample-"
+MVC = PREFIX + "catalog"
+FLUX = MVC + "-webflux"
+PANACHE = PREFIX + "infrastructure-panache"
+TRADE = "io.ddd4j.boot.sample.trade"
+# 防止底座示例、独立 Panache 运行时、未使用的旧 Starter 或重复的 OpenAPI 注解进入宿主。
+CHECKED_PREFIXES = (PREFIX, "ddd4j-sample-", "ddd4j-data-panache-", "quarkus-",
+                    "cola-component-", "swagger-annotations-jakarta-")
+UPSTREAM = (
+    "web-webmvc", "web-webflux", "runtime-spring", "auth-spring", "auth-shiro", "auth-satoken",
+    "data-event-store-jpa", "data-mq-store-jpa", "mq-core", "data-jpa", "data-mybatis",
+    "data-mybatisplus", "data-r2dbc", "data-panache", "ddd-rules-cola", "bom",
+)
+COMMON = {"bootstrap", "adapter-http", "app", "client", "domain", "infrastructure-common"}
+SUITES = {
+    MVC: ("io.ddd4j.boot.sample.catalog.CatalogApplicationTest", {
+        "sharesStorageAndHttpContracts(String)[1]", "sharesStorageAndHttpContracts(String)[2]",
+        "sharesStorageAndHttpContracts(String)[3]", "enforcesMembershipAndRevocation(String)[1]",
+        "enforcesMembershipAndRevocation(String)[2]",
+    }, COMMON | {"infrastructure-jpa", "infrastructure-mybatis", "infrastructure-mybatisplus"}),
+    FLUX: ("io.ddd4j.boot.sample.reactive.ReactiveCatalogTest", {
+        "servesOrdersOnReactiveThreadsAndPublishesOnlyOnce",
+        "cancellationRollsBackBothRowsAndReleasesConnection",
+    }, COMMON | {"infrastructure-r2dbc"}),
+}
+TRADE_SUITES = {
+    ("app", "app.integration.ReliableOrderEndToEndTest"): {
+        "orderOutboxKafkaInboxAndProjectionCommitOnceAcrossDuplicateDelivery",
+        "rabbitOrderOutboxInboxAndProjectionCommitOnceAcrossRealRequeue",
+        "rabbitUnroutableMessageReschedulesAndCanRecover",
+        "kafkaConnectionFailureReschedulesAndRealBrokerRecoveryPublishes",
+        "consumerFailureRollsBackInboxProjectionAndCheckpointBeforeRetry",
+        "outboxDatabaseFailureRollsBackCommittedOrderInMySql",
+        "shouldRedeliverToKafkaAfterConfirmationIsLost",
+        "shouldPreserveCausalHeadersAcrossJdbcOutboxClaim",
+    },
+    ("bootstrap", "CatalogTradeTest"): {
+        "catalogTransactionScopesAndRestoresTenant",
+        "databaseTranslatesDuplicateSkuAndRollsBackItsParent",
+        "startupAndRestartPreserveTenantScopedOrderSnapshots",
+        "catalogCommandsWriteBeforeProjectionAndProjectionRebuildsFromTradeTables",
+        "paymentUpdatesTradeFactsAndPreservesTheOriginalSnapshot",
+        "paymentRetryAfterPostCommitPublicationFailureDoesNotPublishTwice",
+        "cancellationAndFulfillmentUseTheSeparateTradeStates",
+        "excludesRowsOutsideTheRequestedAlternatives",
+        "verifiesAggregatePersistenceContract",
+        "replaysOriginalPaymentAfterRestartAndSubsequentChanges",
+        "distinguishesLegacyReceiptsFromAnIncompleteMigration",
+    },
+    ("bootstrap", "R2dbcCatalogTest"): {
+        "commitsBeforePublishingAndRollsBackDuplicateSku",
+        "cancellationRollsBackParentAndSkuAndKeepsQueryScope",
+        "maintainsScopedGoodsAndSkuPrices",
+        "reactiveAggregateWritesRejectStaleSnapshots",
+        "reactivePaymentSnapshotSurvivesCancellation",
+    },
+    ("infrastructure-jpa", "infrastructure.jpa.CatalogMaintenanceTest"): {
+        "scopedPageAndSkuChangesKeepIdentityAndAudit",
+    },
+}
+
+
+def verify_tests(target, suite_name, required):
+    suite = ET.parse(target / "surefire-reports" / ("TEST-" + suite_name + ".xml")).getroot()
+    cases = suite.findall("testcase")
+    if (suite.get("name") != suite_name or suite.get("tests") != str(len(cases))
+            or any(suite.get(k) != "0" for k in ("failures", "errors", "skipped"))
+            or any(case.find(tag) is not None for case in cases for tag in ("failure", "error", "skipped"))):
+        raise ValueError(f"{suite_name} 的执行报告不完整或存在未通过的测试")
+    executed = Counter(c.get("name") for c in cases if c.get("classname") == suite_name)
+    invalid = sorted(case for case in required if executed[case] != 1)
+    if invalid:
+        raise ValueError(f"{suite_name} 缺少或重复执行必需场景 {invalid}")
+
+    return suite, len(cases)
+
+
+def verify_trade_tests(samples):
+    count = 0
+    for (module, suite), required in TRADE_SUITES.items():
+        target = samples / (PREFIX + module) / "target"
+        _, executed = verify_tests(target, TRADE + "." + suite, required)
+        count += executed
+    return count
+
+
+def local_jar(module, version):
+    path = module / "target" / f"{module.name}-{version}.jar"
+    if not path.is_file() or path.resolve() != path:
+        raise ValueError(f"缺少本次构建的本地构件 {path}")
+    descriptor = f"META-INF/maven/io.ddd4j.boot/{module.name}/pom.properties"
+    expected = {"groupId=io.ddd4j.boot", "artifactId=" + module.name, "version=" + version}
+    with ZipFile(path) as jar:
+        if descriptor not in jar.namelist() or not expected.issubset(jar.read(descriptor).decode().splitlines()):
+            raise ValueError(f"{path.name} 的 Maven 坐标与 Boot 构建不一致")
+        if not any(n.startswith(TRADE.replace(".", "/") + "/") and n.endswith(".class") for n in jar.namelist()):
+            raise ValueError(f"{path.name} 缺少本地商品交易代码")
+    return path
+
+
+def verify_classes(path):
+    # Surefire 使用 target/classes 时，逐一核对字节码、Mapper XML、SPI 和其他资源。
+    classes = path.parent / "classes"
+    files = {f.relative_to(classes).as_posix(): f for f in classes.rglob("*") if f.is_file()}
+    with ZipFile(path) as jar:
+        payload = [n for n in jar.namelist() if not n.endswith("/") and n != "META-INF/MANIFEST.MF"
+                   and not n.startswith("META-INF/maven/")]
+        if Counter(payload) != Counter(files.keys()):
+            raise ValueError(f"{path.name} 文件清单与测试使用的 classes 目录不一致")
+        for name, file in files.items():
+            if sha256(file.read_bytes()).digest() != sha256(jar.read(name)).digest():
+                raise ValueError(f"{path.name} 的 {name} 内容与测试不一致")
+
+
+def verify_module(module, version):
+    module = module.resolve()
+    suite_name, required, runtime = SUITES[module.name]
+    target = module / "target"
+    suite, count = verify_tests(target, suite_name, required)
+    prop = suite.find("./properties/property[@name='surefire.test.class.path']")
+    if prop is None:
+        raise ValueError(f"{suite_name} 缺少测试类路径")
+
+    # 只接受兄弟模块本次构建的 JAR 或 classes 目录，拒绝本地仓库中的同名 SNAPSHOT。
+    test_only = {"testkit"} if module.name == MVC else set()
+    jars = {name: local_jar(module.parent / (PREFIX + name), version) for name in runtime | test_only}
+    sources = {source: jar for jar in jars.values() for source in (jar, jar.parent / "classes")}
+    dependencies = []
+    for entry in prop.get("value", "").split(os.pathsep):
+        path = Path(entry)
+        if not (path.name.startswith(CHECKED_PREFIXES) or
+                (path.parent.name == "target" and path.parent.parent.name.startswith(CHECKED_PREFIXES))):
+            continue
+        path = path.resolve()
+        if path in (target / "classes", target / "test-classes"):
+            continue
+        if path not in sources:
+            raise ValueError(f"{suite_name} 使用了不应引入的依赖 {path}")
+        jar = sources[path]
+        if path != jar:
+            verify_classes(jar)
+        dependencies.append(jar)
+    if Counter(dependencies) != Counter(jars.values()):
+        raise ValueError(f"{suite_name} 的本地模块缺失或重复")
+
+    expected = {"BOOT-INF/lib/" + jars[name].name: jars[name] for name in runtime}
+    with ZipFile(target / (module.name + ".jar")) as archive:
+        entries = [n for n in archive.namelist() if n.startswith("BOOT-INF/lib/")
+                   and Path(n).name.startswith(CHECKED_PREFIXES)]
+        if Counter(entries) != Counter(expected.keys()):
+            raise ValueError(f"{module.name} 嵌套依赖清单与测试不一致")
+        for entry, path in expected.items():
+            if sha256(path.read_bytes()).digest() != sha256(archive.read(entry)).digest():
+                raise ValueError(f"{module.name} 打包了与测试不同的 {path.name}")
+    return count, len(expected)
+
+
+def verify_panache(module, version):
+    module = module.resolve()
+    package = TRADE + ".infrastructure.panache"
+    _, count = verify_tests(module / "target", package + ".PanacheInfrastructureTest", {
+        "discoversOnlyPanacheTradeSession", "indexesPanacheEntitiesAndRepositories",
+    })
+    # Java 测试实际读取 Jandex 并加载 SPI，确保打包内容与测试所读目录完全一致。
+    jar = local_jar(module, version)
+    verify_classes(jar)
+    with ZipFile(jar) as archive:
+        spi = "META-INF/services/" + TRADE + ".infrastructure.CatalogDatabase$Adapter"
+        required = {spi, "META-INF/jandex.idx", package.replace(".", "/") + "/PanacheTradeSession.class"}
+        required.update(package.replace(".", "/") + "/entity/" + entity + "Entity.class"
+                        for entity in ("GoodsSpu", "GoodsSku", "TradeOrder", "TradeOrderItem"))
+        if not required.issubset(archive.namelist()) or not archive.read("META-INF/jandex.idx"):
+            raise ValueError(f"{jar.name} 缺少实体、Jandex 索引或服务声明")
+        if archive.read(spi).decode().strip() != package + ".PanacheTradeSession":
+            raise ValueError(f"{jar.name} 的持久化服务声明不正确")
+    return count
+
+
+def build(root, modules, goal, offline):
+    command = [str(root / "mvnw"), "-B", "-ntp"]
+    if offline:
+        command.append("-o")
+    command.extend(["-pl", ",".join(":" + name for name in modules), "-am", "clean", goal])
+    subprocess.run(command, cwd=root, check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--boot-only", action="store_true", help="只构建 Boot 本地示例（默认，兼容已有 CI）")
+    mode.add_argument("--upstream", action="store_true", help="先从相邻 ddd4j 目录安装所需框架组件")
+    parser.add_argument("--offline", action="store_true", help="所有 Maven 构建使用 -o")
+    args = parser.parse_args()
+    pom = ET.parse(ROOT / "pom.xml")
+    version = pom.findtext("{*}properties/{*}revision")
+    if not version:
+        raise ValueError("Boot 根 POM 未指定 revision")
+    if args.upstream:
+        source = ROOT.parent / "ddd4j"
+        framework = pom.findtext("{*}properties/{*}ddd4j.version")
+        if not framework or ET.parse(source / "pom.xml").findtext("{*}properties/{*}revision") != framework:
+            raise ValueError(f"相邻底座的 revision 与 Boot 要求的 {framework} 不一致")
+        build(source, ["ddd4j-" + module for module in UPSTREAM], "install", args.offline)
+    build(ROOT, [MVC, FLUX, PANACHE], "package", args.offline)
+    print(f"本地商品交易已验证 {verify_trade_tests(SAMPLES)} 个应用与持久化测试", flush=True)
+    tests = verify_panache(SAMPLES / PANACHE, version)
+    print(f"{PANACHE} 已验证 {tests} 个测试和独立 JAR", flush=True)
+    for module in SUITES:
+        count, libs = verify_module(SAMPLES / module, version)
+        print(f"{module} 已验证 {count} 个测试和 {libs} 个本地示例依赖", flush=True)
+    subprocess.run([sys.executable, str(SAMPLES / "verify-catalog.py")], check=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
+    except (OSError, ET.ParseError, BadZipFile, ValueError) as error:
+        sys.exit(f"商品交易基线验收失败，{error}")
