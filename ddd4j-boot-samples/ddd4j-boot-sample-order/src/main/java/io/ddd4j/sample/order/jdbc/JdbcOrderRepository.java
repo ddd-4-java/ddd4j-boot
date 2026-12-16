@@ -13,11 +13,6 @@
  * limitations under the License.
  */
 package io.ddd4j.sample.order.jdbc;
-import io.ddd4j.sample.order.domain.Money;
-import io.ddd4j.sample.order.domain.Order;
-import io.ddd4j.sample.order.domain.OrderLine;
-import io.ddd4j.sample.order.domain.OrderRepository;
-import io.ddd4j.sample.order.domain.OrderStatus;
 
 import io.ddd4j.sample.order.domain.Money;
 import io.ddd4j.sample.order.domain.Order;
