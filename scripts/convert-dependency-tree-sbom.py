@@ -152,7 +152,7 @@ def convert(root, output, full_reactor=False):
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "component": components[root_ref],
         },
-        "components": [components[ref] for ref in sorted(components)],
+        "components": [components[ref] for ref in sorted(components) if ref != root_ref],
         "dependencies": [{"ref": ref, "dependsOn": sorted(edges[ref])}
                          for ref in sorted(edges)],
     }
@@ -174,6 +174,9 @@ def validate(path):
     dependencies = bom.get("dependencies") or []
     if not components or not dependencies:
         fail("SBOM is empty or has no dependency graph: " + str(path))
+    root_component = (bom.get("metadata") or {}).get("component") or {}
+    if root_component.get("bom-ref"):
+        components = [root_component] + components
     refs = {component.get("bom-ref") for component in components}
     if None in refs or len(refs) != len(components):
         fail("SBOM component references are missing or duplicated")
