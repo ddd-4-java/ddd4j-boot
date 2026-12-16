@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
 public class CatalogErrors extends TradeFailureHandler {
+
+    /** 将交易异常映射为保留业务状态码的 HTTP 响应。 */
+    public CatalogErrors() {
+    }
     /**
      * 登录失败或会话过期。
      *

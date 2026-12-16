@@ -83,25 +83,25 @@ public final class RuleChangedEvent {
         this.occurredAt = occurredAt;
     }
 
-    /** @return 规则标识 */
+    /** {@return 规则标识} */
     @JsonProperty("ruleId")
     public String ruleId() {
         return ruleId;
     }
 
-    /** @return 规则业务编码 */
+    /** {@return 规则业务编码} */
     @JsonProperty("ruleCode")
     public String ruleCode() {
         return ruleCode;
     }
 
-    /** @return 变更类型 */
+    /** {@return 变更类型} */
     @JsonProperty("operation")
     public Operation operation() {
         return operation;
     }
 
-    /** @return 事件时间 */
+    /** {@return 事件时间} */
     @JsonProperty("occurredAt")
     public LocalDateTime occurredAt() {
         return occurredAt;

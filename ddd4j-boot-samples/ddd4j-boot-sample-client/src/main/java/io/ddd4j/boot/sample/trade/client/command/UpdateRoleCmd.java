@@ -26,4 +26,8 @@ public class UpdateRoleCmd {
      * 角色关联的权限编码。省略时保留原值，空集合只解除按编码分配的权限。
      */
     private Set<String> permissionCodes;
+
+    /** 创建角色修改请求，默认不变更权限编码。 */
+    public UpdateRoleCmd() {
+    }
 }

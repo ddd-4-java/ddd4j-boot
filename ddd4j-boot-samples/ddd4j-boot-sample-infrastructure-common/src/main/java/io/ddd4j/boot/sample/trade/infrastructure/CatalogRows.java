@@ -88,41 +88,57 @@ public final class CatalogRows {
      */
     public interface Row {
         /**
+         * 读取数据库行主键。
+         *
          * @return 当前行的数据库主键
          */
         Long getId();
 
         /**
+         * 读取该行所属租户。
+         *
          * @return 业务租户编号
          */
         String getTenantId();
 
         /**
+         * 写入该行所属租户。
+         *
          * @param tenantId 业务租户编号
          */
         void setTenantId(String tenantId);
 
         /**
+         * 读取创建记录的操作人。
+         *
          * @return 创建者编号
          */
         long getCreatedBy();
 
         /**
+         * 读取记录创建时间。
+         *
          * @return 创建时间
          */
         LocalDateTime getCreatedTime();
 
         /**
+         * 读取最后修改记录的操作人。
+         *
          * @return 最近更新者编号
          */
         long getUpdatedBy();
 
         /**
+         * 读取记录最近更新时间。
+         *
          * @return 最近更新时间
          */
         LocalDateTime getUpdatedTime();
 
         /**
+         * 读取记录的逻辑删除状态。
+         *
          * @return 逻辑删除标记
          */
         byte getDeleted();
@@ -137,101 +153,141 @@ public final class CatalogRows {
      */
     public interface GoodsSpuRow extends Row {
         /**
+         * 读取商品在租户内的编码。
+         *
          * @return 租户内稳定商品编码，创建后不可变
          */
         String getSpuCode();
 
         /**
+         * 写入商品在租户内的编码。
+         *
          * @param spuCode 租户内稳定商品编码，创建后不可变
          */
         void setSpuCode(String spuCode);
 
         /**
+         * 读取顾客可见的商品名称。
+         *
          * @return 对客商品名称
          */
         String getSpuName();
 
         /**
+         * 写入顾客可见的商品名称。
+         *
          * @param spuName 对客商品名称
          */
         void setSpuName(String spuName);
 
         /**
+         * 读取商品的业务形态。
+         *
          * @return 商品形态：PACKAGE 套餐，VOUCHER 代金券，OTHER 其他已识别形态
          */
         String getProductKind();
 
         /**
+         * 写入商品的业务形态。
+         *
          * @param productKind 商品形态：PACKAGE 套餐，VOUCHER 代金券，OTHER 其他已识别形态
          */
         void setProductKind(String productKind);
 
         /**
+         * 读取商品归属的分类。
+         *
          * @return 业务商品分类主键，未归类时为空
          */
         Long getCategoryId();
 
         /**
+         * 写入商品归属的分类。
+         *
          * @param categoryId 业务商品分类主键，未归类时为空
          */
         void setCategoryId(Long categoryId);
 
         /**
+         * 读取按展示顺序排列的图片地址列表。
+         *
          * @return 有序商品图片地址数组，首项为主图
          */
         String getImageUrls();
 
         /**
+         * 写入按展示顺序排列的图片地址列表。
+         *
          * @param imageUrls 有序商品图片地址数组，首项为主图
          */
         void setImageUrls(String imageUrls);
 
         /**
+         * 读取商品的适用门店范围。
+         *
          * @return 适用的本地门店ID字符串数组；空数组表示无适用门店，NULL表示范围待确认，不表示全部门店
          */
         String getApplicableShopIds();
 
         /**
+         * 写入商品的适用门店范围。
+         *
          * @param applicableShopIds 适用的本地门店ID字符串数组；空数组表示无适用门店，NULL表示范围待确认，不表示全部门店
          */
         void setApplicableShopIds(String applicableShopIds);
 
         /**
+         * 读取本次商品审核的进度。
+         *
          * @return 本次商品资料审核进度：DRAFT 草稿，PENDING 待审，APPROVED 通过，REJECTED 驳回
          */
         String getReviewState();
 
         /**
+         * 写入本次商品审核的进度。
+         *
          * @param reviewState 本次商品资料审核进度：DRAFT 草稿，PENDING 待审，APPROVED 通过，REJECTED 驳回
          */
         void setReviewState(String reviewState);
 
         /**
+         * 读取最近一次审核的反馈。
+         *
          * @return 最近一次业务审核意见
          */
         String getReviewNote();
 
         /**
+         * 写入最近一次审核的反馈。
+         *
          * @param reviewNote 最近一次业务审核意见
          */
         void setReviewNote(String reviewNote);
 
         /**
+         * 读取商品在顾客端的展示状态。
+         *
          * @return 是否展示给顾客：0 隐藏，1 展示；独立于可售状态
          */
         Integer getIsVisible();
 
         /**
+         * 写入商品在顾客端的展示状态。
+         *
          * @param isVisible 是否展示给顾客：0 隐藏，1 展示；独立于可售状态
          */
         void setIsVisible(Integer isVisible);
 
         /**
+         * 读取商品的销售开关。
+         *
          * @return 业务是否开放购买：0 停售，1 可售；仍需校验门店、规格及库存规则
          */
         Integer getIsOnSale();
 
         /**
+         * 写入商品的销售开关。
+         *
          * @param isOnSale 业务是否开放购买：0 停售，1 可售；仍需校验门店、规格及库存规则
          */
         void setIsOnSale(Integer isOnSale);
@@ -295,71 +351,99 @@ public final class CatalogRows {
      */
     public interface GoodsSkuRow extends Row {
         /**
+         * 读取规格所属商品的主键。
+         *
          * @return 所属本地商品主键
          */
         Long getSpuId();
 
         /**
+         * 写入规格所属商品的主键。
+         *
          * @param spuId 所属本地商品主键
          */
         void setSpuId(Long spuId);
 
         /**
+         * 读取规格在租户内的编码。
+         *
          * @return 租户内稳定规格编码，创建后不可变
          */
         String getSkuCode();
 
         /**
+         * 写入规格在租户内的编码。
+         *
          * @param skuCode 租户内稳定规格编码，创建后不可变
          */
         void setSkuCode(String skuCode);
 
         /**
+         * 读取顾客选择规格时看到的名称。
+         *
          * @return 可购买的规格名称
          */
         String getSkuName();
 
         /**
+         * 写入顾客选择规格时看到的名称。
+         *
          * @param skuName 可购买的规格名称
          */
         void setSkuName(String skuName);
 
         /**
+         * 读取规格当前售价。
+         *
          * @return 当前销售单价，人民币分；NULL表示尚未定价，0表示免费
          */
         Long getSalePriceCent();
 
         /**
+         * 写入规格当前售价。
+         *
          * @param salePriceCent 当前销售单价，人民币分；NULL表示尚未定价，0表示免费
          */
         void setSalePriceCent(Long salePriceCent);
 
         /**
+         * 读取规格展示用的参考价格。
+         *
          * @return 展示参考价，人民币分；未设置时为空
          */
         Long getListPriceCent();
 
         /**
+         * 写入规格展示用的参考价格。
+         *
          * @param listPriceCent 展示参考价，人民币分；未设置时为空
          */
         void setListPriceCent(Long listPriceCent);
 
         /**
+         * 读取规格采用的库存规则。
+         *
          * @return 库存规则：UNSET 待配置，UNLIMITED 不限量，LIMITED 限量
          */
         String getStockMode();
 
         /**
+         * 写入规格采用的库存规则。
+         *
          * @param stockMode 库存规则：UNSET 待配置，UNLIMITED 不限量，LIMITED 限量
          */
         void setStockMode(String stockMode);
 
         /**
+         * 读取限量规格的销售上限。
+         *
          * @return 该规格配置的销售总量上限；仅限量时有值，不表示实时可用库存
          */
         Long getStockLimit();
 
         /**
+         * 写入限量规格的销售上限。
+         *
          * @param stockLimit 该规格配置的销售总量上限；仅限量时有值，不表示实时可用库存
          */
         void setStockLimit(Long stockLimit);
@@ -414,161 +498,225 @@ public final class CatalogRows {
      */
     public interface TradeOrderRow extends Row {
         /**
+         * 读取订单在租户内的编号。
+         *
          * @return 租户内稳定业务订单号，推送及补查共用
          */
         String getOrderNo();
 
         /**
+         * 写入订单在租户内的编号。
+         *
          * @param orderNo 租户内稳定业务订单号，推送及补查共用
          */
         void setOrderNo(String orderNo);
 
         /**
+         * 读取订单的交易类型。
+         *
          * @return 业务交易形态，如团购 GROUP_BUY 或预付 PREPAY；未确认时为空
          */
         String getOrderKind();
 
         /**
+         * 写入订单的交易类型。
+         *
          * @param orderKind 业务交易形态，如团购 GROUP_BUY 或预付 PREPAY；未确认时为空
          */
         void setOrderKind(String orderKind);
 
         /**
+         * 读取下单时约定的履约方式。
+         *
          * @return 约定履约方式，如凭券使用 VOUCHER、到店自提 PICKUP 或预约 RESERVATION；未确认时为空
          */
         String getFulfillmentMode();
 
         /**
+         * 写入下单时约定的履约方式。
+         *
          * @param fulfillmentMode 约定履约方式，如凭券使用 VOUCHER、到店自提 PICKUP 或预约 RESERVATION；未确认时为空
          */
         void setFulfillmentMode(String fulfillmentMode);
 
         /**
+         * 读取受理订单的门店。
+         *
          * @return 已确认的本地下单门店ID
          */
         Long getShopId();
 
         /**
+         * 写入受理订单的门店。
+         *
          * @param shopId 已确认的本地下单门店ID
          */
         void setShopId(Long shopId);
 
         /**
+         * 读取下单顾客的标识。
+         *
          * @return 已确认的本地买家ID
          */
         Long getBuyerId();
 
         /**
+         * 写入下单顾客的标识。
+         *
          * @param buyerId 已确认的本地买家ID
          */
         void setBuyerId(Long buyerId);
 
         /**
+         * 读取交易所处的生命周期阶段。
+         *
          * @return 交易生命周期：CREATED 已创建，AWAITING_PAYMENT 待支付，CONFIRMED 已成立，CANCELLED 已取消，CLOSED 已关闭；未知为空
          */
         String getOrderState();
 
         /**
+         * 写入交易所处的生命周期阶段。
+         *
          * @param orderState 交易生命周期：CREATED 已创建，AWAITING_PAYMENT 待支付，CONFIRMED 已成立，CANCELLED 已取消，CLOSED 已关闭；未知为空
          */
         void setOrderState(String orderState);
 
         /**
+         * 读取订单的履约进度。
+         *
          * @return 履约结果：PENDING 待履约，PARTIAL 部分完成，FULFILLED 全部完成，EXPIRED 已过期；未知为空
          */
         String getFulfillmentState();
 
         /**
+         * 写入订单的履约进度。
+         *
          * @param fulfillmentState 履约结果：PENDING 待履约，PARTIAL 部分完成，FULFILLED 全部完成，EXPIRED 已过期；未知为空
          */
         void setFulfillmentState(String fulfillmentState);
 
         /**
+         * 读取订单的退款进度。
+         *
          * @return 最近已确认的退款处理状态：NONE 无退款，PROCESSING 处理中，SUCCEEDED 成功，FAILED 失败；未知为空
          */
         String getRefundState();
 
         /**
+         * 写入订单的退款进度。
+         *
          * @param refundState 最近已确认的退款处理状态：NONE 无退款，PROCESSING 处理中，SUCCEEDED 成功，FAILED 失败；未知为空
          */
         void setRefundState(String refundState);
 
         /**
+         * 读取订单提交时间。
+         *
          * @return 业务下单时间，UTC；未知为空
          */
         LocalDateTime getPlacedTime();
 
         /**
+         * 写入订单提交时间。
+         *
          * @param placedTime 业务下单时间，UTC；未知为空
          */
         void setPlacedTime(LocalDateTime placedTime);
 
         /**
+         * 读取订单收款时间。
+         *
          * @return 支付成功时间，UTC；未知为空
          */
         LocalDateTime getPaidTime();
 
         /**
+         * 写入订单收款时间。
+         *
          * @param paidTime 支付成功时间，UTC；未知为空
          */
         void setPaidTime(LocalDateTime paidTime);
 
         /**
+         * 读取优惠前的订单金额。
+         *
          * @return 整单优惠前金额，人民币分；未知为空
          */
         Long getGrossAmountCent();
 
         /**
+         * 写入优惠前的订单金额。
+         *
          * @param grossAmountCent 整单优惠前金额，人民币分；未知为空
          */
         void setGrossAmountCent(Long grossAmountCent);
 
         /**
+         * 读取商家承担的优惠金额。
+         *
          * @return 商家承担的优惠金额，人民币分；未知为空
          */
         Long getMerchantDiscountCent();
 
         /**
+         * 写入商家承担的优惠金额。
+         *
          * @param merchantDiscountCent 商家承担的优惠金额，人民币分；未知为空
          */
         void setMerchantDiscountCent(Long merchantDiscountCent);
 
         /**
+         * 读取订单已收款金额。
+         *
          * @return 买家实际支付金额，人民币分；未知为空，不扣减后续退款
          */
         Long getPaidAmountCent();
 
         /**
+         * 写入订单已收款金额。
+         *
          * @param paidAmountCent 买家实际支付金额，人民币分；未知为空，不扣减后续退款
          */
         void setPaidAmountCent(Long paidAmountCent);
 
         /**
+         * 读取首次支付确认请求的幂等摘要。
+         *
          * @return 首次确认请求的 SHA-256 摘要
          */
         String getPaymentKeyHash();
 
         /**
+         * 写入首次支付确认请求的幂等摘要。
+         *
          * @param paymentKeyHash 首次确认请求的 SHA-256 摘要
          */
         void setPaymentKeyHash(String paymentKeyHash);
 
         /**
+         * 读取首次确认收款的操作人。
+         *
          * @return 首次确认操作人
          */
         Long getPaymentConfirmedBy();
 
         /**
+         * 写入首次确认收款的操作人。
+         *
          * @param paymentConfirmedBy 首次确认操作人
          */
         void setPaymentConfirmedBy(Long paymentConfirmedBy);
 
         /**
+         * 读取首次确认收款的审计时间。
+         *
          * @return 首次确认时的更新审计时间
          */
         LocalDateTime getPaymentConfirmedTime();
 
         /**
+         * 写入首次确认收款的审计时间。
+         *
          * @param paymentConfirmedTime 首次确认时的更新审计时间
          */
         void setPaymentConfirmedTime(LocalDateTime paymentConfirmedTime);
@@ -645,71 +793,99 @@ public final class CatalogRows {
      */
     public interface TradeOrderItemRow extends Row {
         /**
+         * 读取明细所属订单的主键。
+         *
          * @return 所属本地交易订单主键
          */
         Long getOrderId();
 
         /**
+         * 写入明细所属订单的主键。
+         *
          * @param orderId 所属本地交易订单主键
          */
         void setOrderId(Long orderId);
 
         /**
+         * 读取明细在订单中的行号。
+         *
          * @return 订单内稳定行号，从1开始；重复同步复用原行号
          */
         Integer getLineNo();
 
         /**
+         * 写入明细在订单中的行号。
+         *
          * @param lineNo 订单内稳定行号，从1开始；重复同步复用原行号
          */
         void setLineNo(Integer lineNo);
 
         /**
+         * 读取本行购买的规格标识。
+         *
          * @return 经确认的本地规格主键；目录未匹配时允许为空
          */
         Long getSkuId();
 
         /**
+         * 写入本行购买的规格标识。
+         *
          * @param skuId 经确认的本地规格主键；目录未匹配时允许为空
          */
         void setSkuId(Long skuId);
 
         /**
+         * 读取成交时保留的商品名称。
+         *
          * @return 购买时的商品名称，未知为空
          */
         String getProductNameSnapshot();
 
         /**
+         * 写入成交时保留的商品名称。
+         *
          * @param productNameSnapshot 购买时的商品名称，未知为空
          */
         void setProductNameSnapshot(String productNameSnapshot);
 
         /**
+         * 读取成交时保留的规格名称。
+         *
          * @return 购买时的规格名称，未知为空
          */
         String getSkuNameSnapshot();
 
         /**
+         * 写入成交时保留的规格名称。
+         *
          * @param skuNameSnapshot 购买时的规格名称，未知为空
          */
         void setSkuNameSnapshot(String skuNameSnapshot);
 
         /**
+         * 读取该规格的成交数量。
+         *
          * @return 该行购买数量，未知为空
          */
         Long getQuantity();
 
         /**
+         * 写入该规格的成交数量。
+         *
          * @param quantity 该行购买数量，未知为空
          */
         void setQuantity(Long quantity);
 
         /**
+         * 读取本行商品的成交单价。
+         *
          * @return 订单确认的商品单价，人民币分；未知为空
          */
         Long getUnitPriceCent();
 
         /**
+         * 写入本行商品的成交单价。
+         *
          * @param unitPriceCent 订单确认的商品单价，人民币分；未知为空
          */
         void setUnitPriceCent(Long unitPriceCent);

@@ -36,4 +36,8 @@ public class TradeOrderVO {
     private LocalDateTime updatedTime;
     private Integer deleted;
     private List<TradeOrderItemVO> items;
+
+    /** 创建用于展示订单及成交明细的视图。 */
+    public TradeOrderVO() {
+    }
 }

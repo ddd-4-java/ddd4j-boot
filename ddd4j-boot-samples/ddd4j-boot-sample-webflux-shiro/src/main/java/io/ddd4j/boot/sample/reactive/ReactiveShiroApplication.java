@@ -25,6 +25,10 @@ import org.springframework.http.HttpHeaders;
 @EnableAutoConfiguration
 @Import({ReactiveCatalogConfiguration.class, ReactiveAuthentication.class})
 public class ReactiveShiroApplication {
+
+    /** 创建通过 Shiro 校验交易账号的 WebFlux 启动配置。 */
+    public ReactiveShiroApplication() {
+    }
     /**
      * 启动启用原生会话认证的响应式商品交易服务。
      *

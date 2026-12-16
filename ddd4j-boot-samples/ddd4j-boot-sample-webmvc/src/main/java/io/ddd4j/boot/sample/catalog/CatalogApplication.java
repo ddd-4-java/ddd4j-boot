@@ -11,6 +11,10 @@ import org.springframework.context.annotation.Import;
 @EnableAutoConfiguration(excludeName = "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration")
 @Import({CatalogConfiguration.class})
 public class CatalogApplication {
+
+    /** 创建 WebMVC 商品交易示例的启动配置。 */
+    public CatalogApplication() {
+    }
     /**
      * 启动商品交易服务。
      *

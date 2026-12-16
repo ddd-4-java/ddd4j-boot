@@ -16,6 +16,12 @@ import lombok.Setter;
 public class GoodsSpuPO extends TenantAwareEntity implements CatalogRows.GoodsSpuRow {
 
     /**
+     * 创建空的商品主表持久化对象，供数据映射时填充字段。
+     */
+    public GoodsSpuPO() {
+    }
+
+    /**
      * 商品主键。
      */
     private Long id;

@@ -13,6 +13,10 @@ import org.springframework.web.servlet.handler.MappedInterceptor;
 
 /** 两个原生认证引擎共用成员关系和交易权限。只有选中的引擎注册请求拦截器。 */
 public abstract class CatalogAuthentication {
+
+    /** 为 WebMVC 鉴权入口装配共享的成员关系和交易权限规则。 */
+    public CatalogAuthentication() {
+    }
     abstract String provider();
 
     @Bean

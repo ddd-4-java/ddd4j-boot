@@ -77,13 +77,13 @@ public final class Money {
         return new Money(this.amount.multiply(multiplier), this.currency);
     }
 
-    /** @return 金额 */
+    /** {@return 金额} */
     @JsonProperty("amount")
     public BigDecimal amount() {
         return amount;
     }
 
-    /** @return 币种 */
+    /** {@return 币种} */
     @JsonProperty("currency")
     public String currency() {
         return currency;

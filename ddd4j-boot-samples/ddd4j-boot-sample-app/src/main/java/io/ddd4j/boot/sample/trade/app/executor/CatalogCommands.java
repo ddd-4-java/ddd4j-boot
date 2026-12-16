@@ -8,7 +8,6 @@ import io.ddd4j.boot.sample.trade.client.command.ChangeTradeOrderCmd;
 import io.ddd4j.boot.sample.trade.client.command.ConfirmTradePaymentCmd;
 import io.ddd4j.boot.sample.trade.client.command.CreateGoodsSpuCmd;
 import io.ddd4j.boot.sample.trade.client.command.PlaceTradeOrderCmd;
-import lombok.RequiredArgsConstructor;
 
 import java.util.Set;
 
@@ -18,12 +17,20 @@ import java.util.Set;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-@RequiredArgsConstructor
 public final class CatalogCommands implements CommandExecutor<Command> {
     /**
      * 落实商品交易写用例的应用服务。
      */
     private final CatalogService service;
+
+    /**
+     * 将商品建档和下单命令交给交易服务处理。
+     *
+     * @param service 处理该请求的交易服务
+     */
+    public CatalogCommands(final CatalogService service) {
+        this.service = service;
+    }
 
     /**
      * 声明当前处理器可以接收的命令类型。

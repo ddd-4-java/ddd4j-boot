@@ -10,7 +10,6 @@ import io.ddd4j.boot.sample.trade.domain.goods.model.GoodsStatus;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -24,7 +23,6 @@ import java.util.Set;
  * @since 2.0.x
  */
 @Getter
-@NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class GoodsSpuQuery extends Query<GoodsSpu> {
@@ -38,6 +36,10 @@ public class GoodsSpuQuery extends Query<GoodsSpu> {
      * 租户内的商品编码，未指定时允许多条结果。
      */
     private String spuCode;
+
+    /** 创建未指定租户和商品编码的查询。 */
+    public GoodsSpuQuery() {
+    }
 
     /**
      * 绑定独立商品接口的编码参数。

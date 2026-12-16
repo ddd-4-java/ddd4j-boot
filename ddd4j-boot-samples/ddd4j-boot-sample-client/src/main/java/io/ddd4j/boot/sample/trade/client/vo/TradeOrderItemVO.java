@@ -28,4 +28,8 @@ public class TradeOrderItemVO {
     private Long updatedBy;
     private LocalDateTime updatedTime;
     private Integer deleted;
+
+    /** 创建用于展示单行成交信息的视图。 */
+    public TradeOrderItemVO() {
+    }
 }

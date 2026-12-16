@@ -28,6 +28,13 @@ import java.util.function.Function;
  * @since 2.0.x
  */
 public final class MybatisPlusTradeSession implements CatalogDatabase.Adapter {
+
+    /**
+     * 创建按交易管理 SqlSession 的 MyBatis-Plus 适配器。
+     */
+    public MybatisPlusTradeSession() {
+    }
+
     @Override
     public TradeSession.Transactions transactions(DataSource source) {
         MybatisConfiguration config = new MybatisConfiguration();

@@ -28,6 +28,8 @@ public abstract class TradeAccessInterceptor implements HandlerInterceptor {
     private final TradeMembership membership;
 
     /**
+     * 绑定原生登录主体与交易成员信息，供请求进入控制器前校验访问范围。
+     *
      * @param subjects   当前应用提供的原生主体
      * @param membership 服务端维护的交易成员
      */
@@ -37,6 +39,8 @@ public abstract class TradeAccessInterceptor implements HandlerInterceptor {
     }
 
     /**
+     * 通过当前宿主的权限机制校验交易操作。
+     *
      * @param permission 由交易接口明确声明的业务权限
      */
     protected abstract void checkPermission(String permission);

@@ -63,31 +63,31 @@ public final class Address {
         return String.format("%s%s%s%s", province, city, district != null ? district : "", detail != null ? detail : "");
     }
 
-    /** @return 省份 */
+    /** {@return 省份} */
     @JsonProperty("province")
     public String province() {
         return province;
     }
 
-    /** @return 城市 */
+    /** {@return 城市} */
     @JsonProperty("city")
     public String city() {
         return city;
     }
 
-    /** @return 区县 */
+    /** {@return 区县} */
     @JsonProperty("district")
     public String district() {
         return district;
     }
 
-    /** @return 详细地址 */
+    /** {@return 详细地址} */
     @JsonProperty("detail")
     public String detail() {
         return detail;
     }
 
-    /** @return 邮政编码 */
+    /** {@return 邮政编码} */
     @JsonProperty("zipCode")
     public String zipCode() {
         return zipCode;

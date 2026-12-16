@@ -43,6 +43,10 @@ public class InMemoryGoodsSpuRepository implements GoodsSpuRepository {
     private final Map<Long, GoodsSpu> rows = new LinkedHashMap<>();
     private long sequence = 1000L;
 
+    /** 初始化空商品集和本地商品编号序列。 */
+    public InMemoryGoodsSpuRepository() {
+    }
+
     @Override
     public synchronized Optional<GoodsSpu> findById(Long id) {
         return Optional.ofNullable(rows.get(id));

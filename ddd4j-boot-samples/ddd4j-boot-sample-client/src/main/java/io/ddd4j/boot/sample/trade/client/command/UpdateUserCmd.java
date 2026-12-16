@@ -38,4 +38,8 @@ public class UpdateUserCmd {
      * 按编码分配的角色。省略时保留原值，空集合清空编码关联，不影响按标识分配的角色。
      */
     private Set<String> roleCodes;
+
+    /** 创建用户修改请求，默认不变更角色编码。 */
+    public UpdateUserCmd() {
+    }
 }

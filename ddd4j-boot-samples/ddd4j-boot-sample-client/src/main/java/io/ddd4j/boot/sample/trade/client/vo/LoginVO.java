@@ -11,4 +11,13 @@ import lombok.Value;
 @Value
 public class LoginVO {
     String token;
+
+    /**
+     * 封装登录成功后返回的凭据。
+     *
+     * @param token 登录凭据
+     */
+    public LoginVO(final String token) {
+        this.token = token;
+    }
 }

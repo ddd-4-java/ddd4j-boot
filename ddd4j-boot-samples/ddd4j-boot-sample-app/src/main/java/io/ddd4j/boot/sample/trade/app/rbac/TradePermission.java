@@ -13,6 +13,8 @@ import java.lang.annotation.*;
 @Target(ElementType.METHOD)
 public @interface TradePermission {
     /**
+     * 指定访问受保护入口所需的交易权限。
+     *
      * @return 需要校验的业务操作
      */
     TradeAction value();

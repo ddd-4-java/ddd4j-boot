@@ -13,6 +13,10 @@ import org.springframework.util.StringUtils;
 @Configuration(proxyBeanMethods = false)
 @Import({ReactiveSessionController.class, TradePermissionAdvice.class})
 public class ReactiveAuthentication {
+
+    /** 装配 WebFlux 登录、会话校验和权限检查所需的组件。 */
+    public ReactiveAuthentication() {
+    }
     @Bean
     RbacService accounts(@Value("${catalog.auth}") String provider,
                          @Value("${catalog.reader-password}") String reader,

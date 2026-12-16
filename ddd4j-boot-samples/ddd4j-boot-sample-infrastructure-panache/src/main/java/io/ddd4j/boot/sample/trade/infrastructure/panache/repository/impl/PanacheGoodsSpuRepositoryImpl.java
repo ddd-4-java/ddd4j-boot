@@ -33,6 +33,12 @@ public final class PanacheGoodsSpuRepositoryImpl
         extends BaseRepositoryImpl<GoodsSpu, GoodsSpuEntity, GoodsSpuQuery, Long>
         implements PanacheGoodsSpuRepository {
 
+    /**
+     * 创建 Panache 商品聚合仓储，持久化上下文由当前交易会话绑定。
+     */
+    public PanacheGoodsSpuRepositoryImpl() {
+    }
+
     private EntityManager manager() {
         return rows.getEntityManager();
     }

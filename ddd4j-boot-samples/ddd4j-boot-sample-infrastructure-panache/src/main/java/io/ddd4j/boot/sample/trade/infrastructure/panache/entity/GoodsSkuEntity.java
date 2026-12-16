@@ -19,6 +19,12 @@ import lombok.Setter;
 public class GoodsSkuEntity extends TenantAwareEntity implements CatalogRows.GoodsSkuRow {
 
     /**
+     * 创建空的商品规格实体，供持久化提供程序加载数据。
+     */
+    public GoodsSkuEntity() {
+    }
+
+    /**
      * 销售规格主键。
      */
     @Id

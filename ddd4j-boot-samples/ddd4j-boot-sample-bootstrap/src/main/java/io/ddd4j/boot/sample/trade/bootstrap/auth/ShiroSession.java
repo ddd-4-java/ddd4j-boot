@@ -21,6 +21,12 @@ public class ShiroSession implements AutoCloseable {
     private final DefaultSecurityManager owned = new DefaultSecurityManager(new TradeRealm());
 
     /**
+     * 使用交易示例的 Realm 创建独立的 Shiro 会话管理器。
+     */
+    public ShiroSession() {
+    }
+
+    /**
      * 获取本样例拥有的引擎。
      *
      * @return 本样例拥有的引擎

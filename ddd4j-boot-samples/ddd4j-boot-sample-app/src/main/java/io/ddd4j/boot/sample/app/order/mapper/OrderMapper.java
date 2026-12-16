@@ -6,6 +6,7 @@ import io.ddd4j.boot.sample.domain.order.model.aggregate.Order;
 import io.ddd4j.boot.sample.domain.order.model.entity.OrderItem;
 import io.ddd4j.boot.sample.domain.order.model.vo.Address;
 import io.ddd4j.boot.sample.domain.order.model.vo.Money;
+import org.mapstruct.Javadoc;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
@@ -19,6 +20,7 @@ import java.util.List;
  * 按接口抽象生成实现，其余 default 方法承载需要业务判断的逐字段映射。</p>
  */
 @Mapper
+@Javadoc("将订单聚合批量转换为接口响应，复用单笔订单的映射规则。")
 public interface OrderMapper {
 
     /** MapStruct 生成实现的单例入口，供应用服务直接引用。 */

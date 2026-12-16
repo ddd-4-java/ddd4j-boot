@@ -31,6 +31,10 @@ public class InMemoryRoleRepository implements RoleRepository {
 
     private final ConcurrentHashMap<String, Role> store = new ConcurrentHashMap<>();
 
+    /** 创建按角色编码索引的空仓储。 */
+    public InMemoryRoleRepository() {
+    }
+
     @Override
     public Role save(Role role) {
         Objects.requireNonNull(role, "role");

@@ -28,4 +28,8 @@ public class GoodsSkuVO {
     private Long updatedBy;
     private LocalDateTime updatedTime;
     private Integer deleted;
+
+    /** 创建待填充报价的商品规格视图。 */
+    public GoodsSkuVO() {
+    }
 }

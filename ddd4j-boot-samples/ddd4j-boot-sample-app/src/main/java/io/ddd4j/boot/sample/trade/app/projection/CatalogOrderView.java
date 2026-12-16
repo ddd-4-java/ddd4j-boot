@@ -4,7 +4,6 @@ import io.ddd4j.core.cqrs.query.QueryHandler;
 import io.ddd4j.core.cqrs.readmodel.ProjectionView;
 import io.ddd4j.boot.sample.trade.domain.trade.model.TradeOrder;
 import io.ddd4j.boot.sample.trade.domain.trade.query.TradeOrderQuery;
-import lombok.RequiredArgsConstructor;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -16,13 +15,21 @@ import java.util.function.Function;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-@RequiredArgsConstructor
 public final class CatalogOrderView
         implements ProjectionView<TradeOrderQuery>, QueryHandler<ProjectedTradeOrderQuery, TradeOrderSnapshot> {
     /**
      * 根据租户和订单号加载已提交订单的查询函数。
      */
     private final Function<TradeOrderQuery, TradeOrder> readCommittedOrder;
+
+    /**
+     * 指定从已提交订单重建视图的读取函数。
+     *
+     * @param readCommittedOrder 按租户和订单号读取已提交的订单
+     */
+    public CatalogOrderView(final Function<TradeOrderQuery, TradeOrder> readCommittedOrder) {
+        this.readCommittedOrder = readCommittedOrder;
+    }
     /**
      * 按租户和订单号分区的订单快照。
      */

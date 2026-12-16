@@ -35,6 +35,12 @@ public final class JpaGoodsSpuRepositoryImpl
         extends BaseRepositoryImpl<GoodsSpu, GoodsSpuEntity, GoodsSpuQuery, Long>
         implements JpaGoodsSpuRepository {
 
+    /**
+     * 创建 JPA 商品聚合仓储，持久化上下文由当前交易会话绑定。
+     */
+    public JpaGoodsSpuRepositoryImpl() {
+    }
+
     private EntityManager manager() {
         return entityManager;
     }

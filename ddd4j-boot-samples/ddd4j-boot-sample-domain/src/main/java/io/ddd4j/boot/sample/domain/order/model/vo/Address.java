@@ -9,14 +9,8 @@ import java.util.Objects;
 /**
  * 地址值对象
  *
- * <p>领域语义：以不可变 record 表达收货地址，省份与城市必填、
+ * <p>领域语义：以不可变对象 表达收货地址，省份与城市必填、
  * 区县与详细地址可缺省；地址只作为值参与比较，不承载身份标识。</p>
- *
- * 组件 province：省份，不能为空
- * 组件 city：城市，不能为空
- * 组件 district：区/县，可为 {@code null}
- * 组件 detail：详细地址（街道、门牌号等），可为 {@code null}
- * 组件 zipCode：邮政编码，可为 {@code null}
  */
 public final class Address {
 
@@ -33,8 +27,13 @@ public final class Address {
     private final String zipCode;
 
     /**
-     * 紧凑构造器，校验地址必填项。
+     * 创建收货地址并校验省份与城市。
      *
+     * @param province 省份，不能为空或纯空白
+     * @param city 城市，不能为空或纯空白
+     * @param district 区县，可为 {@code null}
+     * @param detail 街道和门牌号等详细地址，可为 {@code null}
+     * @param zipCode 邮政编码，可为 {@code null}
      * @throws IllegalArgumentException 省份或城市为空、纯空白时抛出
      */
     @JsonCreator()
@@ -63,26 +62,51 @@ public final class Address {
         return String.format("%s%s%s%s", province, city, district != null ? district : "", detail != null ? detail : "");
     }
 
+    /**
+     * 读取省份。
+     *
+     * @return 省份
+     */
     @JsonProperty("province")
     public String province() {
         return province;
     }
 
+    /**
+     * 读取城市。
+     *
+     * @return 城市
+     */
     @JsonProperty("city")
     public String city() {
         return city;
     }
 
+    /**
+     * 读取区县。
+     *
+     * @return 区县，未填写时为 {@code null}
+     */
     @JsonProperty("district")
     public String district() {
         return district;
     }
 
+    /**
+     * 读取详细地址。
+     *
+     * @return 详细地址，未填写时为 {@code null}
+     */
     @JsonProperty("detail")
     public String detail() {
         return detail;
     }
 
+    /**
+     * 读取邮政编码。
+     *
+     * @return 邮政编码，未填写时为 {@code null}
+     */
     @JsonProperty("zipCode")
     public String zipCode() {
         return zipCode;

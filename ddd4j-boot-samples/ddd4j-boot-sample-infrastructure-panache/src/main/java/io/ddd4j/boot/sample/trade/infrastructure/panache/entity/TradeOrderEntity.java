@@ -25,6 +25,12 @@ import java.util.List;
 public class TradeOrderEntity extends TenantAwareEntity implements CatalogRows.TradeOrderRow {
 
     /**
+     * 创建空的订单主表实体，供持久化提供程序加载数据。
+     */
+    public TradeOrderEntity() {
+    }
+
+    /**
      * 交易订单主键。
      */
     @Id

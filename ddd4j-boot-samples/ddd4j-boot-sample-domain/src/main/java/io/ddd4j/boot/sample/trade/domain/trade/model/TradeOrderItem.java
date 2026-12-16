@@ -74,6 +74,28 @@ public class TradeOrderItem implements Entity<Long> {
      */
     Integer deleted;
 
+    /** 供构建器装配下单时保留的商品名称、数量与单价。 */
+    TradeOrderItem(final Long id, final String tenantId, final Long orderId, final Integer lineNo,
+            final Long skuId, final String productNameSnapshot, final String skuNameSnapshot,
+            final Long quantity, final Long unitPriceCent, final Long createdBy,
+            final LocalDateTime createdTime, final Long updatedBy, final LocalDateTime updatedTime,
+            final Integer deleted) {
+        this.id = id;
+        this.tenantId = tenantId;
+        this.orderId = orderId;
+        this.lineNo = lineNo;
+        this.skuId = skuId;
+        this.productNameSnapshot = productNameSnapshot;
+        this.skuNameSnapshot = skuNameSnapshot;
+        this.quantity = quantity;
+        this.unitPriceCent = unitPriceCent;
+        this.createdBy = createdBy;
+        this.createdTime = createdTime;
+        this.updatedBy = updatedBy;
+        this.updatedTime = updatedTime;
+        this.deleted = deleted;
+    }
+
     /**
      * 从目录报价构造独立的成交快照。
      *

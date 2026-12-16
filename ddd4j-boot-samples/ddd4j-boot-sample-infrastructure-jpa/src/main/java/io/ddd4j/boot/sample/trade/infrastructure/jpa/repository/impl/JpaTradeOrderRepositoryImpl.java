@@ -31,6 +31,12 @@ public final class JpaTradeOrderRepositoryImpl
         extends BaseRepositoryImpl<TradeOrder, TradeOrderEntity, TradeOrderQuery, Long>
         implements JpaTradeOrderRepository {
 
+    /**
+     * 创建 JPA 订单聚合仓储，持久化上下文由当前交易会话绑定。
+     */
+    public JpaTradeOrderRepositoryImpl() {
+    }
+
     private EntityManager manager() {
         return entityManager;
     }

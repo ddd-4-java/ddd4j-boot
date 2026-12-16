@@ -13,4 +13,8 @@ public class SkuInput {
     private String skuCode;
     private String skuName;
     private Long salePriceCent;
+
+    /** 创建待填写编码、名称和报价的规格输入。 */
+    public SkuInput() {
+    }
 }

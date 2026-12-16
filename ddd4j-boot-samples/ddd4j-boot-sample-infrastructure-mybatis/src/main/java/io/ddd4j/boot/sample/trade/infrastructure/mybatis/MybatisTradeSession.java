@@ -29,6 +29,13 @@ import java.util.function.Function;
  * @since 2.0.x
  */
 public final class MybatisTradeSession implements CatalogDatabase.Adapter {
+
+    /**
+     * 创建按交易管理 SqlSession 的 MyBatis 适配器。
+     */
+    public MybatisTradeSession() {
+    }
+
     /**
      * 普通主表 CRUD 与条件查询共同使用的租户参数。
      */

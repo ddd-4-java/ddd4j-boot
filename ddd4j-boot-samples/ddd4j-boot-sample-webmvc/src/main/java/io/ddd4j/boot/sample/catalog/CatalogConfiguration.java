@@ -22,6 +22,10 @@ import org.springframework.web.servlet.handler.MappedInterceptor;
 @Import({CatalogController.class, CatalogManagementController.class, CatalogErrors.class,
         JpaCatalogTransactions.class, MybatisCatalogTransactions.class, MybatisPlusCatalogTransactions.class})
 public class CatalogConfiguration {
+
+    /** 装配 WebMVC 各入口共用的事务、仓储、缓存和审计组件。 */
+    public CatalogConfiguration() {
+    }
     @Bean(destroyMethod = "close")
     CatalogService catalogService(TradeSession.Transactions transactions, DomainEventPublisher publisher) {
         return new CatalogService(transactions, publisher, Clock.systemUTC());

@@ -35,6 +35,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 public class Ddd4jReliableDeliveryAutoConfiguration {
 
     /**
+     * 创建可靠投递配置，供 Spring 在启用可靠投递时装配 JPA 收发组件。
+     */
+    public Ddd4jReliableDeliveryAutoConfiguration() {
+    }
+
+    /**
      * 创建参与业务 Spring 事务的可靠事件写入器。
      *
      * @param entityManagerFactory 业务 JPA 工厂

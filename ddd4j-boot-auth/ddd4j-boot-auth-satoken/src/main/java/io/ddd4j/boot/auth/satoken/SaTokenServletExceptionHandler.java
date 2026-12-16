@@ -20,6 +20,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Order(Ordered.HIGHEST_PRECEDENCE + 100)
 public class SaTokenServletExceptionHandler extends SaTokenExceptionHandler {
 
+    /**
+     * 创建区分会话失效和授权拒绝的 Sa-Token 异常处理器。
+     */
+    public SaTokenServletExceptionHandler() {
+    }
+
     @Override
     @ExceptionHandler(SaTokenException.class)
     public ResponseEntity<R<String>> accessDeniedException(SaTokenException exception) {

@@ -23,6 +23,13 @@ import java.util.NoSuchElementException;
  */
 @RestControllerAdvice
 public class TradeFailureHandler {
+
+    /**
+     * 创建将交易异常映射为 HTTP 响应的处理器。
+     */
+    public TradeFailureHandler() {
+    }
+
     /**
      * 不将 JSON 解析堆栈或 SQL 细节发给客户端。
      *

@@ -33,4 +33,8 @@ public class GoodsSpuVO {
     private LocalDateTime updatedTime;
     private Integer deleted;
     private List<GoodsSkuVO> skus;
+
+    /** 创建待填充商品和规格信息的视图。 */
+    public GoodsSpuVO() {
+    }
 }

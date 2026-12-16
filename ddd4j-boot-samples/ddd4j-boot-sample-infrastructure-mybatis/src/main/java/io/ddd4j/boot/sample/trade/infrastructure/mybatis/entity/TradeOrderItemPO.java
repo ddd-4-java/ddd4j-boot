@@ -16,6 +16,12 @@ import lombok.Setter;
 public class TradeOrderItemPO extends TenantAwareEntity implements CatalogRows.TradeOrderItemRow {
 
     /**
+     * 创建空的订单明细持久化对象，供数据映射时填充字段。
+     */
+    public TradeOrderItemPO() {
+    }
+
+    /**
      * 订单明细主键。
      */
     private Long id;

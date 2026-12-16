@@ -22,4 +22,15 @@ public class TradeOrderQuery extends Query<TradeOrder> {
      * 租户内订单编号。
      */
     String orderNo;
+
+    /**
+     * 按租户和订单号限定查询范围。
+     *
+     * @param tenantId 租户标识
+     * @param orderNo 业务订单号
+     */
+    public TradeOrderQuery(final String tenantId, final String orderNo) {
+        this.tenantId = tenantId;
+        this.orderNo = orderNo;
+    }
 }

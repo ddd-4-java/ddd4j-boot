@@ -11,6 +11,10 @@ import org.springframework.context.annotation.Import;
 @EnableAutoConfiguration(excludeName = "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration")
 @Import({CatalogConfiguration.class, CatalogCqrsConfiguration.class, SessionController.class})
 public class CatalogSaTokenApplication extends CatalogAuthentication {
+
+    /** 创建使用 Sa-Token 会话的 WebMVC 启动配置。 */
+    public CatalogSaTokenApplication() {
+    }
     /**
      * 启动商品交易服务。
      *

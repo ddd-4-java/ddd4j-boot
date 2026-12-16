@@ -14,4 +14,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 @Unremovable
 @ApplicationScoped
 public class TradeOrderRows implements PanacheRepositoryBase<TradeOrderEntity, Long> {
+
+    /**
+     * 创建供 Panache 订单聚合仓储访问订单主表的行仓储。
+     */
+    public TradeOrderRows() {
+    }
 }

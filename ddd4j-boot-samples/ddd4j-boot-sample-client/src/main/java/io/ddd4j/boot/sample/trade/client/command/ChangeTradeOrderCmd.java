@@ -25,6 +25,19 @@ public class ChangeTradeOrderCmd implements Command {
     Action action;
 
     /**
+     * 指定订单及本次状态变更操作。
+     *
+     * @param tenantId 租户标识
+     * @param orderNo 业务订单号
+     * @param action 订单状态变更操作
+     */
+    public ChangeTradeOrderCmd(final String tenantId, final String orderNo, final Action action) {
+        this.tenantId = tenantId;
+        this.orderNo = orderNo;
+        this.action = action;
+    }
+
+    /**
      * 允许执行的订单状态迁移。
      *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>

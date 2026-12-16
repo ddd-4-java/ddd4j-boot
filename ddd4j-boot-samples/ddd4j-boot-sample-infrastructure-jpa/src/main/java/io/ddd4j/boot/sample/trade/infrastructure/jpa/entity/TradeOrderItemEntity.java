@@ -19,6 +19,12 @@ import lombok.Setter;
 public class TradeOrderItemEntity extends AuditEntityBase implements CatalogRows.TradeOrderItemRow {
 
     /**
+     * 创建空的订单明细实体，供持久化提供程序加载数据。
+     */
+    public TradeOrderItemEntity() {
+    }
+
+    /**
      * 订单明细主键。
      */
     @Id

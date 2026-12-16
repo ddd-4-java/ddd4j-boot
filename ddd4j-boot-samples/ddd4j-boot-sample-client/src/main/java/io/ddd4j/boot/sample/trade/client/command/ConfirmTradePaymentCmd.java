@@ -29,4 +29,20 @@ public class ConfirmTradePaymentCmd implements Command {
      */
     @ToString.Exclude
     String idempotencyKey;
+
+    /**
+     * 记录收款金额及支付确认的幂等键。
+     *
+     * @param tenantId 租户标识
+     * @param orderNo 业务订单号
+     * @param paidAmountCent 实际收款金额，以分为单位
+     * @param idempotencyKey 区分支付确认请求的幂等键
+     */
+    public ConfirmTradePaymentCmd(final String tenantId, final String orderNo, final Long paidAmountCent,
+            final String idempotencyKey) {
+        this.tenantId = tenantId;
+        this.orderNo = orderNo;
+        this.paidAmountCent = paidAmountCent;
+        this.idempotencyKey = idempotencyKey;
+    }
 }

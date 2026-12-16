@@ -31,6 +31,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class SecurityEnhanceAutoConfiguration {
 
     /**
+     * 创建 Spring Security 自动配置，供 Spring 装配密码编码器和主体提供器。
+     */
+    public SecurityEnhanceAutoConfiguration() {
+    }
+
+    /**
      * 密码加密工具（BCrypt，Spring Security 标准）。
      *
      * @return 密码编码器

@@ -25,6 +25,12 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnProperty(name = "ddd4j.enabled", havingValue = "true", matchIfMissing = true)
 public class Ddd4jProjectionMetricsAutoConfiguration {
 
+    /**
+     * 创建投影指标配置，供 Spring 按现有指标后端选择相应的适配器。
+     */
+    public Ddd4jProjectionMetricsAutoConfiguration() {
+    }
+
     private static final String PREFIX = "ddd4j.observability.projection";
 
     /** 隔离可选的 Spring Runtime 和 Micrometer 类型。 */

@@ -22,6 +22,12 @@ import java.time.LocalDateTime;
 public class TradeOrderPO extends TenantAwareEntity implements CatalogRows.TradeOrderRow {
 
     /**
+     * 创建空的订单主表持久化对象，供数据映射时填充字段。
+     */
+    public TradeOrderPO() {
+    }
+
+    /**
      * 交易订单主键。
      */
     @TableId(type = IdType.AUTO)

@@ -2,7 +2,6 @@ package io.ddd4j.boot.sample.trade.app.projection;
 
 import io.ddd4j.core.cqrs.query.QueryHandler;
 import io.ddd4j.boot.sample.trade.app.ReactiveCatalogService;
-import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 
@@ -17,11 +16,19 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-@RequiredArgsConstructor
 public final class ReactiveOrderView implements QueryHandler<ProjectedTradeOrderQuery, TradeOrderSnapshot> {
     private final ReactiveCatalogService service;
     private final ConcurrentHashMap<ProjectedTradeOrderQuery, TradeOrderSnapshot> views = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<ProjectedTradeOrderQuery, Sinks.One<Void>> pending = new ConcurrentHashMap<>();
+
+    /**
+     * 指定刷新订单快照时使用的响应式交易服务。
+     *
+     * @param service 处理该请求的交易服务
+     */
+    public ReactiveOrderView(final ReactiveCatalogService service) {
+        this.service = service;
+    }
 
     /**
      * 即使排队的请求被取消，后续请求也必须等前一笔读完。

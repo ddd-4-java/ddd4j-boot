@@ -20,6 +20,10 @@ import org.springframework.context.annotation.Import;
 @EnableAutoConfiguration(excludeName = "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration")
 @Import({CatalogConfiguration.class, CatalogCqrsConfiguration.class, SessionController.class})
 public class CatalogShiroApplication extends CatalogAuthentication {
+
+    /** 创建使用 Shiro 会话的 WebMVC 启动配置。 */
+    public CatalogShiroApplication() {
+    }
     /**
      * 启动商品交易服务。
      *

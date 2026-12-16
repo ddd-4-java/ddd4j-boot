@@ -23,6 +23,12 @@ public final class CatalogCache implements AutoCloseable {
     private final Cache<String, Object> leases = CacheKit.buildLocalIfAbsent(leaseName, 300L);
 
     /**
+     * 为当前应用创建独立的商品缓存和幂等租约缓存。
+     */
+    public CatalogCache() {
+    }
+
+    /**
      * 使用租户长度区分包含分隔符的业务键。
      *
      * @param tenant 商品所属租户

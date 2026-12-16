@@ -10,7 +10,6 @@ import io.ddd4j.boot.sample.trade.app.rbac.RbacService;
 import io.ddd4j.boot.sample.trade.app.rbac.TradeMember;
 import io.ddd4j.boot.sample.trade.app.rbac.TradeMembership;
 import io.ddd4j.boot.sample.trade.client.vo.LoginVO;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,7 +23,6 @@ import java.util.NoSuchElementException;
 /** 用户身份来自服务端账号，主体由所选 Boot 鉴权适配器提供。 */
 @RestController
 @RequestMapping("/auth")
-@RequiredArgsConstructor
 public class SessionController {
     private final SubjectProvider subjects;
     private final RbacService accounts;
@@ -78,5 +76,18 @@ public class SessionController {
     public R<Void> logout() {
         subjects.getSubject().logout();
         return R.success();
+    }
+
+    /**
+     * 将登录和注销操作连接到当前认证引擎及交易成员服务。
+     *
+     * @param subjects 当前认证引擎的身份提供者
+     * @param accounts 校验登录账号的服务
+     * @param members 查询交易成员和租户关系的服务
+     */
+    public SessionController(final SubjectProvider subjects, final RbacService accounts, final TradeMembership members) {
+        this.subjects = subjects;
+        this.accounts = accounts;
+        this.members = members;
     }
 }

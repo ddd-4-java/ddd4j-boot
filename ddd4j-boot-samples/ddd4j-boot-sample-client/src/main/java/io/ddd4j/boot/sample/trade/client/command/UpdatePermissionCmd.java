@@ -20,4 +20,8 @@ public class UpdatePermissionCmd {
      * 权限的新说明，缺省时保留原说明。
      */
     private String description;
+
+    /** 创建尚未指定变更字段的权限修改请求。 */
+    public UpdatePermissionCmd() {
+    }
 }

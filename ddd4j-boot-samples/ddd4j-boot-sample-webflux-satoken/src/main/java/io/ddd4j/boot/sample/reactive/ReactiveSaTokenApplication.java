@@ -28,6 +28,10 @@ import java.util.Objects;
 @EnableAutoConfiguration
 @Import({ReactiveCatalogConfiguration.class, ReactiveAuthentication.class})
 public class ReactiveSaTokenApplication {
+
+    /** 创建使用 Sa-Token 显式令牌的 WebFlux 启动配置。 */
+    public ReactiveSaTokenApplication() {
+    }
     /**
      * 启动启用原生会话认证的响应式商品交易服务。
      *

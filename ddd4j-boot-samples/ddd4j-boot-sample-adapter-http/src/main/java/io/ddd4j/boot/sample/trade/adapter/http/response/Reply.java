@@ -28,4 +28,15 @@ public class Reply {
     public String getBody() {
         return payload.toString();
     }
+
+    /**
+     * 将 HTTP 状态码与 JSON 正文组合为框架适配层的响应。
+     *
+     * @param status 返回给调用方的 HTTP 状态码
+     * @param payload 待序列化的 JSON 正文
+     */
+    public Reply(final int status, final JsonNode payload) {
+        this.status = status;
+        this.payload = payload;
+    }
 }

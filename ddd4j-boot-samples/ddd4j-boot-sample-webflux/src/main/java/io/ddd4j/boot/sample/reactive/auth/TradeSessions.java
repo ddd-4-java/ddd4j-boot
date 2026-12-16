@@ -1,7 +1,6 @@
 package io.ddd4j.boot.sample.reactive.auth;
 
 import io.ddd4j.core.exception.AuthenticationException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.util.StringUtils;
 
@@ -10,7 +9,6 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 /** 把同步的原生会话限制在单次认证调用内，跨线程时不依赖 ThreadLocal。 */
-@RequiredArgsConstructor
 public abstract class TradeSessions {
     private final String header;
     private final String prefix;
@@ -49,10 +47,33 @@ public abstract class TradeSessions {
     }
 
     /** 每次请求重新解析身份，检查权限和撤销操作均只针对本次会话。 */
-    @RequiredArgsConstructor
     public static final class Session {
         final String loginId;
         final Predicate<String> permitted;
         final Runnable logout;
+
+        /**
+         * 将本次请求的身份与会话操作绑定。
+         *
+         * @param loginId 认证引擎返回的登录标识
+         * @param permitted 检查当前会话是否拥有指定权限
+         * @param logout 撤销当前会话的操作
+         */
+        public Session(final String loginId, final Predicate<String> permitted, final Runnable logout) {
+            this.loginId = loginId;
+            this.permitted = permitted;
+            this.logout = logout;
+        }
+    }
+
+    /**
+     * 指定当前认证引擎从哪个请求头读取令牌。
+     *
+     * @param header 会话令牌所在的请求头
+     * @param prefix 读取令牌时需要移除的前缀
+     */
+    public TradeSessions(final String header, final String prefix) {
+        this.header = header;
+        this.prefix = prefix;
     }
 }

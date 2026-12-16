@@ -36,6 +36,8 @@ public final class SpringAuthDriver {
     private int lastStatus;
 
     /**
+     * 按应用地址、认证头规则和服务端观测队列创建测试客户端。
+     *
      * @param base             应用地址，包含实际部署上下文
      * @param observations     请求完成时服务端外层过滤器采集的上下文
      * @param credentialHeader 原生认证头或 Cookie
@@ -50,6 +52,8 @@ public final class SpringAuthDriver {
     }
 
     /**
+     * 查询最近一次请求的 HTTP 状态。
+     *
      * @return 最近一次真实 HTTP 状态码
      */
     public int lastStatus() {
@@ -57,6 +61,8 @@ public final class SpringAuthDriver {
     }
 
     /**
+     * 等待服务端报告请求退出后线程上残留的身份。
+     *
      * @return 当前工作线程在请求退出后是否残留认证上下文
      */
     public Optional<String> contextPrincipal() {
@@ -69,6 +75,8 @@ public final class SpringAuthDriver {
     }
 
     /**
+     * 提交账号与口令，获取后续请求所需的会话凭据。
+     *
      * @param username 登录名
      * @param password 登录口令
      * @return 后端签发的会话凭据
@@ -85,6 +93,8 @@ public final class SpringAuthDriver {
     }
 
     /**
+     * 使用当前会话查询服务端识别的登录名。
+     *
      * @param token 登录凭据
      * @return 当前会话实际主体
      */
@@ -93,6 +103,8 @@ public final class SpringAuthDriver {
     }
 
     /**
+     * 请求服务端注销当前会话。
+     *
      * @param token 要注销的登录凭据
      */
     public void logout(String token) {
@@ -100,6 +112,8 @@ public final class SpringAuthDriver {
     }
 
     /**
+     * 以当前测试租户的身份发起业务请求。
+     *
      * @param method HTTP 方法
      * @param path   应用相对路径
      * @param token  登录凭据
@@ -111,6 +125,8 @@ public final class SpringAuthDriver {
     }
 
     /**
+     * 指定租户并校验业务响应与 HTTP 状态的一致性。
+     *
      * @param method   HTTP 方法
      * @param path     应用相对路径
      * @param token    登录凭据

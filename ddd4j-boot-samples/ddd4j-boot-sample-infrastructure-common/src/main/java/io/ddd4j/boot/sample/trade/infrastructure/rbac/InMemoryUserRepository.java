@@ -31,6 +31,10 @@ public class InMemoryUserRepository implements UserRepository {
 
     private final ConcurrentHashMap<String, User> store = new ConcurrentHashMap<>();
 
+    /** 创建仅保存当前实例用户信息的空仓储。 */
+    public InMemoryUserRepository() {
+    }
+
     @Override
     public User save(User user) {
         Objects.requireNonNull(user, "user");

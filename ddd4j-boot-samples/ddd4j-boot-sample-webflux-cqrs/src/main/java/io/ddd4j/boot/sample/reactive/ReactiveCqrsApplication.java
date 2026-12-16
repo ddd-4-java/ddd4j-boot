@@ -13,6 +13,10 @@ import org.springframework.context.annotation.Import;
 @EnableAutoConfiguration
 @Import({ReactiveCatalogConfiguration.class, ReactiveCqrsController.class})
 public class ReactiveCqrsApplication {
+
+    /** 创建分离订单读写模型的 WebFlux 启动配置。 */
+    public ReactiveCqrsApplication() {
+    }
     /**
      * 启动支持显式重建订单投影的响应式交易服务。
      *

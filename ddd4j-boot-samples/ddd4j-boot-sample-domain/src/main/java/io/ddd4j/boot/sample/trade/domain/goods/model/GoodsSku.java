@@ -74,6 +74,27 @@ public class GoodsSku implements Entity<Long> {
      */
     Integer deleted;
 
+    /** 供构建器装配规格、报价和库存信息。 */
+    GoodsSku(final Long id, final String tenantId, final Long spuId, final String skuCode,
+            final String skuName, final Long salePriceCent, final Long listPriceCent, final String stockMode,
+            final Long stockLimit, final Long createdBy, final LocalDateTime createdTime, final Long updatedBy,
+            final LocalDateTime updatedTime, final Integer deleted) {
+        this.id = id;
+        this.tenantId = tenantId;
+        this.spuId = spuId;
+        this.skuCode = skuCode;
+        this.skuName = skuName;
+        this.salePriceCent = salePriceCent;
+        this.listPriceCent = listPriceCent;
+        this.stockMode = stockMode;
+        this.stockLimit = stockLimit;
+        this.createdBy = createdBy;
+        this.createdTime = createdTime;
+        this.updatedBy = updatedBy;
+        this.updatedTime = updatedTime;
+        this.deleted = deleted;
+    }
+
     /**
      * 创建不限库存的可售商品规格。
      *

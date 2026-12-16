@@ -14,6 +14,10 @@ import org.springframework.context.annotation.Import;
 @Configuration(proxyBeanMethods = false)
 @Import(ReactiveCatalogTradeController.class)
 public class ReactiveCatalogConfiguration {
+
+    /** 装配 WebFlux 各入口共用的连接、事务和交易服务。 */
+    public ReactiveCatalogConfiguration() {
+    }
     @Bean
     R2dbcTradeSession tradeSession(R2dbcTransactions transactions) {
         return R2dbcTradeSession.managed(transactions);

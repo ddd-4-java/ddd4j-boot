@@ -8,7 +8,6 @@ import io.ddd4j.boot.sample.trade.client.vo.GoodsSpuVO;
 import io.ddd4j.boot.sample.trade.client.vo.TradeOrderVO;
 import io.ddd4j.boot.sample.trade.app.rbac.TradePermission;
 import io.ddd4j.boot.sample.trade.app.rbac.TradeAction;
-import lombok.RequiredArgsConstructor;
 import io.ddd4j.boot.sample.trade.adapter.http.endpoint.CatalogCqrs;
 import io.ddd4j.boot.sample.trade.adapter.http.response.Reply;
 import io.ddd4j.boot.sample.trade.client.command.CreateGoodsSpuCmd;
@@ -27,7 +26,6 @@ import static io.ddd4j.boot.sample.trade.adapter.http.spring.TradeResponses.resp
 /** 通过命令总线处理写入，投影由独立接口推进。 */
 @ApiModule(module = "trade", business = "商品交易")
 @RestController
-@RequiredArgsConstructor
 @RequestMapping(path = "/orders/catalog", produces = "application/json")
 public class CatalogCqrsController {
     private final CatalogCqrs catalog;
@@ -160,5 +158,14 @@ public class CatalogCqrsController {
             @PathVariable("code") String code) {
         Reply reply = catalog.project(tenant, code);
         return respond(reply, TradeOrderVO.class);
+    }
+
+    /**
+     * 通过交易端点提交命令并查询订单投影。
+     *
+     * @param catalog 共享的交易命令与查询端点
+     */
+    public CatalogCqrsController(final CatalogCqrs catalog) {
+        this.catalog = catalog;
     }
 }

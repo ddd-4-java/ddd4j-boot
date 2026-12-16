@@ -1,8 +1,6 @@
 package io.ddd4j.boot.sample.trade.app.projection;
 
 import io.ddd4j.boot.sample.trade.domain.trade.model.TradeOrder;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Value;
 
 import java.time.LocalDateTime;
@@ -15,7 +13,6 @@ import java.util.List;
  * @since 2.0.x
  */
 @Value
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class TradeOrderSnapshot {
     /**
      * 持久化记录主键。
@@ -101,6 +98,37 @@ public class TradeOrderSnapshot {
      * 下单时保留的商品明细快照。
      */
     List<TradeOrderItemSnapshot> items;
+
+    /** 保存已提交订单及其成交明细的查询快照。 */
+    private TradeOrderSnapshot(final Long id, final String tenantId, final String orderNo,
+            final String orderKind, final String fulfillmentMode, final Long shopId, final Long buyerId,
+            final String orderState, final String fulfillmentState, final String refundState,
+            final LocalDateTime placedTime, final LocalDateTime paidTime, final Long grossAmountCent,
+            final Long merchantDiscountCent, final Long paidAmountCent, final Long createdBy,
+            final LocalDateTime createdTime, final Long updatedBy, final LocalDateTime updatedTime,
+            final Integer deleted, final List<TradeOrderItemSnapshot> items) {
+        this.id = id;
+        this.tenantId = tenantId;
+        this.orderNo = orderNo;
+        this.orderKind = orderKind;
+        this.fulfillmentMode = fulfillmentMode;
+        this.shopId = shopId;
+        this.buyerId = buyerId;
+        this.orderState = orderState;
+        this.fulfillmentState = fulfillmentState;
+        this.refundState = refundState;
+        this.placedTime = placedTime;
+        this.paidTime = paidTime;
+        this.grossAmountCent = grossAmountCent;
+        this.merchantDiscountCent = merchantDiscountCent;
+        this.paidAmountCent = paidAmountCent;
+        this.createdBy = createdBy;
+        this.createdTime = createdTime;
+        this.updatedBy = updatedBy;
+        this.updatedTime = updatedTime;
+        this.deleted = deleted;
+        this.items = items;
+    }
 
     /**
      * 将已提交订单及其成交明细复制到订单投影。

@@ -11,12 +11,9 @@ import java.math.BigDecimal;
 /**
  * 金额值对象
  *
- * <p>领域语义：以不可变 record 封装「金额 + 币种」，杜绝裸 {@link BigDecimal}
+ * <p>领域语义：以不可变对象 封装「金额 + 币种」，杜绝裸 {@link BigDecimal}
  * 在各层流转时丢失币种信息；金额不允许为负，四则运算仅在同币种间进行，
  * 跨币种运算直接失败，避免静默产生错误金额。</p>
- *
- * 组件 amount：金额，不能为负数
- * 组件 currency：货币类型（如 CNY），不能为空
  */
 public final class Money {
 
@@ -27,8 +24,10 @@ public final class Money {
     private final String currency;
 
     /**
-     * 紧凑构造器，校验金额与币种。
+     * 创建指定币种的非负金额。
      *
+     * @param amount 金额，不能为空或小于零
+     * @param currency 货币类型，不能为空或纯空白
      * @throws IllegalArgumentException 金额为空或为负、货币类型为空或纯空白时抛出
      */
     @JsonCreator()
@@ -82,11 +81,21 @@ public final class Money {
         return new Money(this.amount.multiply(multiplier), this.currency);
     }
 
+    /**
+     * 读取金额数值。
+     *
+     * @return 金额数值
+     */
     @JsonProperty("amount")
     public BigDecimal amount() {
         return amount;
     }
 
+    /**
+     * 读取货币类型。
+     *
+     * @return 货币类型
+     */
     @JsonProperty("currency")
     public String currency() {
         return currency;

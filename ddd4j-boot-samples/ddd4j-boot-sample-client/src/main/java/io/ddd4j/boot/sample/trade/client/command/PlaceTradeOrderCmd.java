@@ -32,4 +32,8 @@ public class PlaceTradeOrderCmd implements Command {
      * 本次下单请求的规格与购买件数。
      */
     private List<TradeOrderItemCmd> items;
+
+    /** 创建待填写门店和购买明细的下单命令。 */
+    public PlaceTradeOrderCmd() {
+    }
 }

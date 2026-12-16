@@ -98,6 +98,34 @@ public class GoodsSpu extends AggregateRoot<Long> {
      */
     List<GoodsSku> skus;
 
+    /** 供构建器装配商品、可售规格及变更前的快照。 */
+    GoodsSpu(final GoodsSpu original, final Long id, final String tenantId, final String spuCode,
+            final String spuName, final String productKind, final Long categoryId,
+            final List<String> imageUrls, final List<String> applicableShopIds, final String reviewState,
+            final String reviewNote, final Integer isVisible, final Integer isOnSale, final Long createdBy,
+            final LocalDateTime createdTime, final Long updatedBy, final LocalDateTime updatedTime,
+            final Integer deleted, final List<GoodsSku> skus) {
+        this.original = original;
+        this.id = id;
+        this.tenantId = tenantId;
+        this.spuCode = spuCode;
+        this.spuName = spuName;
+        this.productKind = productKind;
+        this.categoryId = categoryId;
+        this.imageUrls = imageUrls;
+        this.applicableShopIds = applicableShopIds;
+        this.reviewState = reviewState;
+        this.reviewNote = reviewNote;
+        this.isVisible = isVisible;
+        this.isOnSale = isOnSale;
+        this.createdBy = createdBy;
+        this.createdTime = createdTime;
+        this.updatedBy = updatedBy;
+        this.updatedTime = updatedTime;
+        this.deleted = deleted;
+        this.skus = skus;
+    }
+
     /**
      * 建立在指定门店可售的不限量套餐。
      *

@@ -31,6 +31,12 @@ import org.springframework.context.annotation.Bean;
 public class ShiroEnhanceAutoConfiguration {
 
     /**
+     * 创建 Shiro 自动配置，供 Spring 装配主体提供器及 Servlet 异常处理器。
+     */
+    public ShiroEnhanceAutoConfiguration() {
+    }
+
+    /**
      * Shiro SubjectProvider（覆盖默认装配）。
      *
      * @return Shiro 主体提供者

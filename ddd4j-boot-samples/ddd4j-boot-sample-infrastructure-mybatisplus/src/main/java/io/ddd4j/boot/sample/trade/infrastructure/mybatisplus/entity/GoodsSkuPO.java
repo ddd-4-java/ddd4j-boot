@@ -20,6 +20,12 @@ import lombok.Setter;
 public class GoodsSkuPO extends TenantAwareEntity implements CatalogRows.GoodsSkuRow {
 
     /**
+     * 创建空的商品规格持久化对象，供数据映射时填充字段。
+     */
+    public GoodsSkuPO() {
+    }
+
+    /**
      * 销售规格主键。
      */
     @TableId(type = IdType.AUTO)

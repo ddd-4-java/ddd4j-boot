@@ -172,6 +172,10 @@ public final class HttpClient {
          */
         private Duration connectTimeout = Duration.ofSeconds(20);
 
+        /** 创建默认连接超时为 20 秒的客户端构建器。 */
+        public Builder() {
+        }
+
         /**
          * 读取<code>this</code> 的当前值。
          *

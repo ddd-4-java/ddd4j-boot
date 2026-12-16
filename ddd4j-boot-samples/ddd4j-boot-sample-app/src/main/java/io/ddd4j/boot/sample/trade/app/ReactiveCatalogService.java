@@ -9,7 +9,6 @@ import io.ddd4j.boot.sample.trade.domain.trade.event.TradeOrderPlaced;
 import io.ddd4j.boot.sample.trade.domain.trade.model.TradeOrder;
 import io.ddd4j.boot.sample.trade.domain.trade.model.TradeOrderItem;
 import io.ddd4j.boot.sample.trade.domain.trade.repository.ReactiveTradeSession;
-import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -25,11 +24,24 @@ import java.util.function.UnaryOperator;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-@RequiredArgsConstructor
 public final class ReactiveCatalogService {
     private final ReactiveTradeSession transactions;
     private final DomainEventPublisher publisher;
     private final Clock clock;
+
+    /**
+     * 配置响应式交易的事务边界、事件发布器与业务时钟。
+     *
+     * @param transactions 在同一连接上执行交易操作的会话
+     * @param publisher 事务成功后使用的领域事件发布器
+     * @param clock 产生交易时间的时钟
+     */
+    public ReactiveCatalogService(final ReactiveTradeSession transactions,
+            final DomainEventPublisher publisher, final Clock clock) {
+        this.transactions = transactions;
+        this.publisher = publisher;
+        this.clock = clock;
+    }
 
     private static <T> Mono<T> missing() {
         return Mono.error(NoSuchElementException::new);

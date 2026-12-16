@@ -38,6 +38,12 @@ import org.springframework.web.servlet.handler.MappedInterceptor;
 @ConditionalOnProperty(prefix = "ddd4j.auth", name = "provider", havingValue = "satoken", matchIfMissing = true)
 public class SaTokenEnhanceAutoConfiguration {
 
+    /**
+     * 创建 Sa-Token 自动配置，供 Spring 按应用设置装配登录与会话组件。
+     */
+    public SaTokenEnhanceAutoConfiguration() {
+    }
+
     private static final String PREFIX = "ddd4j.auth.satoken";
 
     @Configuration(proxyBeanMethods = false)

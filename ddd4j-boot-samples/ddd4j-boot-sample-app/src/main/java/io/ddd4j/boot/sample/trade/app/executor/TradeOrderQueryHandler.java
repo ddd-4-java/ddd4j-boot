@@ -4,7 +4,6 @@ import io.ddd4j.core.cqrs.query.QueryHandler;
 import io.ddd4j.boot.sample.trade.app.CatalogService;
 import io.ddd4j.boot.sample.trade.domain.trade.model.TradeOrder;
 import io.ddd4j.boot.sample.trade.domain.trade.query.TradeOrderQuery;
-import lombok.RequiredArgsConstructor;
 
 /**
  * 处理租户内订单查询。
@@ -12,12 +11,20 @@ import lombok.RequiredArgsConstructor;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2.0.x
  */
-@RequiredArgsConstructor
 public final class TradeOrderQueryHandler implements QueryHandler<TradeOrderQuery, TradeOrder> {
     /**
      * 查询订单聚合的应用服务。
      */
     private final CatalogService service;
+
+    /**
+     * 为订单查询绑定交易读取服务。
+     *
+     * @param service 处理该请求的交易服务
+     */
+    public TradeOrderQueryHandler(final CatalogService service) {
+        this.service = service;
+    }
 
     /**
      * 声明当前查询处理器接受的查询类型。

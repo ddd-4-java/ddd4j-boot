@@ -13,6 +13,10 @@ import org.springframework.context.annotation.Import;
 @Configuration(proxyBeanMethods = false)
 @Import(CatalogCqrsController.class)
 public class CatalogCqrsConfiguration {
+
+    /** 装配交易命令处理和订单投影所需的组件。 */
+    public CatalogCqrsConfiguration() {
+    }
     @Bean
     CatalogCommands catalogCommands(CatalogService service) {
         return new CatalogCommands(service);

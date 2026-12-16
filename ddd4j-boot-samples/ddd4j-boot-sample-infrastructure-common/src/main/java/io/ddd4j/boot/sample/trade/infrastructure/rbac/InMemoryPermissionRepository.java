@@ -34,6 +34,10 @@ public class InMemoryPermissionRepository implements PermissionRepository {
 
     private final ConcurrentHashMap<String, Permission> store = new ConcurrentHashMap<>();
 
+    /** 创建按权限编码索引的空仓储。 */
+    public InMemoryPermissionRepository() {
+    }
+
     @Override
     public Permission save(Permission permission) {
         Objects.requireNonNull(permission, "permission");

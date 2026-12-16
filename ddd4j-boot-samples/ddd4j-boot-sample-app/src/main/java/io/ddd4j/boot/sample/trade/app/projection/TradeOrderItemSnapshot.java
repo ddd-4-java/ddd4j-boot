@@ -1,8 +1,6 @@
 package io.ddd4j.boot.sample.trade.app.projection;
 
 import io.ddd4j.boot.sample.trade.domain.trade.model.TradeOrderItem;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Value;
 
 import java.time.LocalDateTime;
@@ -14,7 +12,6 @@ import java.time.LocalDateTime;
  * @since 2.0.x
  */
 @Value
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class TradeOrderItemSnapshot {
     /**
      * 持久化记录主键。
@@ -72,6 +69,28 @@ public class TradeOrderItemSnapshot {
      * 逻辑删除标记，0 表示有效，1 表示已删除。
      */
     Integer deleted;
+
+    /** 保存下单时的规格、数量、成交价与审计信息。 */
+    private TradeOrderItemSnapshot(final Long id, final String tenantId, final Long orderId,
+            final Integer lineNo, final Long skuId, final String productNameSnapshot,
+            final String skuNameSnapshot, final Long quantity, final Long unitPriceCent, final Long createdBy,
+            final LocalDateTime createdTime, final Long updatedBy, final LocalDateTime updatedTime,
+            final Integer deleted) {
+        this.id = id;
+        this.tenantId = tenantId;
+        this.orderId = orderId;
+        this.lineNo = lineNo;
+        this.skuId = skuId;
+        this.productNameSnapshot = productNameSnapshot;
+        this.skuNameSnapshot = skuNameSnapshot;
+        this.quantity = quantity;
+        this.unitPriceCent = unitPriceCent;
+        this.createdBy = createdBy;
+        this.createdTime = createdTime;
+        this.updatedBy = updatedBy;
+        this.updatedTime = updatedTime;
+        this.deleted = deleted;
+    }
 
     /**
      * 复制成交明细及其审计字段，供订单投影读取。

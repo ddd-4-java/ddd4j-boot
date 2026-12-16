@@ -18,6 +18,8 @@ public final class TradeMembership {
     private final Map<String, TradeMember> members;
 
     /**
+     * 绑定当前应用的账户服务并保留可信成员列表的独立副本。
+     *
      * @param accounts 会话所属应用的用户服务
      * @param members  按登录名索引的可信成员
      */
@@ -27,6 +29,8 @@ public final class TradeMembership {
     }
 
     /**
+     * 校验登录账户仍然可用且具有该应用的成员资格。
+     *
      * @param loginId 会话中的真实登录名
      * @return 已启用的业务成员
      * @throws AuthorizationException 用户已停用或不属于演示应用

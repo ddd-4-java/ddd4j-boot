@@ -14,4 +14,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 @Unremovable
 @ApplicationScoped
 public class GoodsSpuRows implements PanacheRepositoryBase<GoodsSpuEntity, Long> {
+
+    /**
+     * 创建供 Panache 商品聚合仓储访问商品主表的行仓储。
+     */
+    public GoodsSpuRows() {
+    }
 }

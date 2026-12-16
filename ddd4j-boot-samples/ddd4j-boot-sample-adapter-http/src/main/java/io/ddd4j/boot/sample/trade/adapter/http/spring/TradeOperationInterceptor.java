@@ -6,7 +6,6 @@ import io.ddd4j.annotation.api.ApiOperationLog;
 import io.ddd4j.core.context.ThreadContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -23,7 +22,6 @@ import java.util.Objects;
  * @since 2.0.x
  */
 @Slf4j
-@RequiredArgsConstructor
 public final class TradeOperationInterceptor implements HandlerInterceptor {
     private final ApplicationEventPublisher publisher;
 
@@ -56,6 +54,15 @@ public final class TradeOperationInterceptor implements HandlerInterceptor {
     }
 
     /**
+     * 将请求完成时的操作记录发布到当前 Spring 应用。
+     *
+     * @param publisher 接收操作记录的事件发布器
+     */
+    public TradeOperationInterceptor(final ApplicationEventPublisher publisher) {
+        this.publisher = publisher;
+    }
+
+    /**
      * HTTP 操作观察结果。与事务成功后发布的领域事件分开处理。
      *
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
@@ -69,5 +76,25 @@ public final class TradeOperationInterceptor implements HandlerInterceptor {
         String tenantId;
         long operatorId;
         int status;
+
+        /**
+         * 记录一次 HTTP 操作及其最终响应状态。
+         *
+         * @param module 操作所属模块
+         * @param business 操作的业务名称
+         * @param type 操作类型
+         * @param tenantId 请求选择的租户标识
+         * @param operatorId 已校验的操作人标识，未获取时为 0
+         * @param status 最终 HTTP 状态码
+         */
+        public Operation(final String module, final String business, final BusinessType type,
+                         final String tenantId, final long operatorId, final int status) {
+            this.module = module;
+            this.business = business;
+            this.type = type;
+            this.tenantId = tenantId;
+            this.operatorId = operatorId;
+            this.status = status;
+        }
     }
 }

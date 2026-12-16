@@ -18,4 +18,8 @@ public class TradeOrderItemCmd {
      * 购买件数。
      */
     private Long quantity;
+
+    /** 创建待填写规格编码和购买数量的订单明细。 */
+    public TradeOrderItemCmd() {
+    }
 }

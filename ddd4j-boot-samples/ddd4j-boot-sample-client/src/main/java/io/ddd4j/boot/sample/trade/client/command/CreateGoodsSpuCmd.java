@@ -54,4 +54,8 @@ public class CreateGoodsSpuCmd implements Command {
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private List<SkuInput> skus;
+
+    /** 创建待填写的套餐及规格上架命令。 */
+    public CreateGoodsSpuCmd() {
+    }
 }

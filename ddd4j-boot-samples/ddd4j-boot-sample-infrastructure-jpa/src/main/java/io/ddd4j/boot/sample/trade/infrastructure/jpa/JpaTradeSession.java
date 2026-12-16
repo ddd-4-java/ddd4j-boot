@@ -25,6 +25,13 @@ import java.util.function.Function;
  * @since 2.0.x
  */
 public final class JpaTradeSession implements CatalogDatabase.Adapter {
+
+    /**
+     * 创建 JPA 交易入口，绑定数据源时再创建实体管理器工厂。
+     */
+    public JpaTradeSession() {
+    }
+
     @Override
     public TradeSession.Transactions transactions(DataSource source) {
         Configuration configuration = new Configuration();

@@ -20,6 +20,13 @@ import java.util.function.Function;
  * @since 2.0.x
  */
 public final class PanacheTradeSession implements CatalogDatabase.Adapter {
+
+    /**
+     * 创建使用 Quarkus 事务管理器的 Panache 交易入口。
+     */
+    public PanacheTradeSession() {
+    }
+
     @Override
     public TradeSession.Transactions transactions(DataSource source) {
         GoodsSpuRows goods = Arc.container().instance(GoodsSpuRows.class).get();

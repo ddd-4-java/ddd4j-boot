@@ -135,6 +135,42 @@ public class TradeOrder extends AggregateRoot<Long> {
      */
     List<TradeOrderItem> items;
 
+    /** 供构建器装配订单明细、支付审计信息及变更前的快照。 */
+    TradeOrder(final TradeOrder original, final Long id, final String tenantId, final String orderNo,
+            final String orderKind, final String fulfillmentMode, final Long shopId, final Long buyerId,
+            final String orderState, final String fulfillmentState, final String refundState,
+            final LocalDateTime placedTime, final LocalDateTime paidTime, final Long grossAmountCent,
+            final Long merchantDiscountCent, final Long paidAmountCent, final String paymentKeyHash,
+            final Long paymentConfirmedBy, final LocalDateTime paymentConfirmedTime, final Long createdBy,
+            final LocalDateTime createdTime, final Long updatedBy, final LocalDateTime updatedTime,
+            final Integer deleted, final List<TradeOrderItem> items) {
+        this.original = original;
+        this.id = id;
+        this.tenantId = tenantId;
+        this.orderNo = orderNo;
+        this.orderKind = orderKind;
+        this.fulfillmentMode = fulfillmentMode;
+        this.shopId = shopId;
+        this.buyerId = buyerId;
+        this.orderState = orderState;
+        this.fulfillmentState = fulfillmentState;
+        this.refundState = refundState;
+        this.placedTime = placedTime;
+        this.paidTime = paidTime;
+        this.grossAmountCent = grossAmountCent;
+        this.merchantDiscountCent = merchantDiscountCent;
+        this.paidAmountCent = paidAmountCent;
+        this.paymentKeyHash = paymentKeyHash;
+        this.paymentConfirmedBy = paymentConfirmedBy;
+        this.paymentConfirmedTime = paymentConfirmedTime;
+        this.createdBy = createdBy;
+        this.createdTime = createdTime;
+        this.updatedBy = updatedBy;
+        this.updatedTime = updatedTime;
+        this.deleted = deleted;
+        this.items = items;
+    }
+
     /**
      * 下单金额由成交明细计算，状态由交易聚合初始化。
      *
@@ -392,6 +428,8 @@ public class TradeOrder extends AggregateRoot<Long> {
     }
 
     /**
+     * 读取用于识别支付重试的请求摘要。
+     *
      * @return 首次确认请求的 SHA-256 摘要
      */
     public String paymentKeyHash() {
@@ -399,6 +437,8 @@ public class TradeOrder extends AggregateRoot<Long> {
     }
 
     /**
+     * 查询首次确认收款的操作人。
+     *
      * @return 首次确认操作人
      */
     public Long paymentConfirmedBy() {
@@ -406,6 +446,8 @@ public class TradeOrder extends AggregateRoot<Long> {
     }
 
     /**
+     * 查询首次确认收款时记录的更新时间。
+     *
      * @return 首次确认时的更新审计时间
      */
     public LocalDateTime paymentConfirmedTime() {

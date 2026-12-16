@@ -50,6 +50,8 @@ public final class ReactiveCatalogApi implements ReactiveCatalogEndpoints {
     }
 
     /**
+     * 获取普通请求与投影查询共用的交易服务。
+     *
      * @return 当前交易服务，宿主切换到 CQRS 模式时沿用原交易边界
      */
     public ReactiveCatalogService service() {

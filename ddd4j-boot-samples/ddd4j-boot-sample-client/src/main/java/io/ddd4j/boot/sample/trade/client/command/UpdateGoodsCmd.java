@@ -17,4 +17,8 @@ public class UpdateGoodsCmd {
     private Boolean onSale;
     private List<SkuInput> skus;
     private Map<String, Long> prices;
+
+    /** 创建尚未指定变更字段的商品修改请求。 */
+    public UpdateGoodsCmd() {
+    }
 }

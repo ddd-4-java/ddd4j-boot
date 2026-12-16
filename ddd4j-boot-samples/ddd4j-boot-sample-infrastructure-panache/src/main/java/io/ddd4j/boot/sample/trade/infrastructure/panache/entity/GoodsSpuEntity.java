@@ -24,6 +24,12 @@ import java.util.List;
 public class GoodsSpuEntity extends TenantAwareEntity implements CatalogRows.GoodsSpuRow {
 
     /**
+     * 创建空的商品主表实体，供持久化提供程序加载数据。
+     */
+    public GoodsSpuEntity() {
+    }
+
+    /**
      * 商品主键。
      */
     @Id

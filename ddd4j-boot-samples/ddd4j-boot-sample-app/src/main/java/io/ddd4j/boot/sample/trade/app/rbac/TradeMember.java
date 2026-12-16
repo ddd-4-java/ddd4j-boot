@@ -22,4 +22,17 @@ public class TradeMember {
      * 当前账号获准访问的租户标识。
      */
     String tenantId;
+
+    /**
+     * 关联已认证的登录名、业务操作人和授权租户。
+     *
+     * @param loginId 经认证的登录名
+     * @param operatorId 写入业务审计字段的操作人编号
+     * @param tenantId 业务租户标识
+     */
+    public TradeMember(final String loginId, final long operatorId, final String tenantId) {
+        this.loginId = loginId;
+        this.operatorId = operatorId;
+        this.tenantId = tenantId;
+    }
 }

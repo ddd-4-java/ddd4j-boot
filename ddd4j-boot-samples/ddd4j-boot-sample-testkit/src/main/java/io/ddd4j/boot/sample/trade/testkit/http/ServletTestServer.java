@@ -90,6 +90,8 @@ public final class ServletTestServer implements AutoCloseable {
     }
 
     /**
+     * 取得加载业务服务的应用根容器。
+     *
      * @return 持有订单服务的根容器
      */
     public ConfigurableWebApplicationContext context() {
@@ -97,6 +99,8 @@ public final class ServletTestServer implements AutoCloseable {
     }
 
     /**
+     * 取得负责请求分派的 MVC 容器。
+     *
      * @return DispatcherServlet 持有的 MVC 子容器
      */
     public ConfigurableWebApplicationContext mvc() {
@@ -105,6 +109,8 @@ public final class ServletTestServer implements AutoCloseable {
     }
 
     /**
+     * 读取测试服务器启动后分配的端口。
+     *
      * @return 容器实际监听的本地端口
      */
     public int port() {

@@ -15,6 +15,10 @@ import java.math.BigInteger;
 public class PaymentInput {
     private Long paidAmountCent;
 
+    /** 创建支付请求，金额在绑定请求体时校验。 */
+    public PaymentInput() {
+    }
+
     /**
      * 保留旧接口的整数边界检查。
      *

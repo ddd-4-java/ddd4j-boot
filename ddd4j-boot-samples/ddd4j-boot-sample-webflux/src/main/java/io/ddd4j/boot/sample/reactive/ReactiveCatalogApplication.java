@@ -10,6 +10,10 @@ import org.springframework.context.annotation.Import;
 @EnableAutoConfiguration
 @Import(ReactiveCatalogConfiguration.class)
 public class ReactiveCatalogApplication {
+
+    /** 创建使用 R2DBC 访问交易数据的 WebFlux 启动配置。 */
+    public ReactiveCatalogApplication() {
+    }
     /**
      * 启动商品交易服务。
      *

@@ -15,6 +15,10 @@ public class CatalogPageQuery {
     private String name;
     private String state;
 
+    /** 创建默认查询，初始页码为 1，每页 20 条。 */
+    public CatalogPageQuery() {
+    }
+
     /**
      * 对一次请求加载的父记录数和偏移量设置上限。
      */

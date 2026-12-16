@@ -13,7 +13,6 @@ import io.ddd4j.boot.sample.trade.client.query.CatalogPageQuery;
 import io.ddd4j.boot.sample.trade.client.vo.GoodsSpuVO;
 import io.ddd4j.boot.sample.trade.client.vo.TradeOrderVO;
 import io.ddd4j.boot.sample.trade.domain.goods.model.GoodsSpu;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,7 +26,6 @@ import java.util.Objects;
  */
 @RestController
 @RequestMapping("/api")
-@RequiredArgsConstructor
 @ApiModule(module = "catalog", business = "商品管理")
 public class CatalogManagementController {
     private final CatalogService service;
@@ -180,5 +178,16 @@ public class CatalogManagementController {
     private R<GoodsSpuVO> updated(GoodsSpu saved) {
         cache.invalidate(saved.getTenantId(), saved.getSpuCode());
         return R.success(TradeResponses.view(saved, GoodsSpuVO.class));
+    }
+
+    /**
+     * 将后台管理接口连接到交易服务和商品缓存。
+     *
+     * @param service 处理商品维护与订单查询的交易服务
+     * @param cache 商品变更后需要刷新或失效的本地缓存
+     */
+    public CatalogManagementController(final CatalogService service, final CatalogCache cache) {
+        this.service = service;
+        this.cache = cache;
     }
 }

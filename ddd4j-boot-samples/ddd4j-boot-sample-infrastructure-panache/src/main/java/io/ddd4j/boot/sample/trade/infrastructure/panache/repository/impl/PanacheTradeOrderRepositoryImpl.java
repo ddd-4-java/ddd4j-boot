@@ -30,6 +30,12 @@ public final class PanacheTradeOrderRepositoryImpl
         extends BaseRepositoryImpl<TradeOrder, TradeOrderEntity, TradeOrderQuery, Long>
         implements PanacheTradeOrderRepository {
 
+    /**
+     * 创建 Panache 订单聚合仓储，持久化上下文由当前交易会话绑定。
+     */
+    public PanacheTradeOrderRepositoryImpl() {
+    }
+
     private EntityManager manager() {
         return rows.getEntityManager();
     }
