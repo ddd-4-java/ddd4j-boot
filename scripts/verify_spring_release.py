@@ -40,7 +40,9 @@ def check(bom, boot):
             ("org.springframework", {"spring-core", "spring-beans"}))):
         components = [item for item in bom["components"]
                       if isinstance(item, dict) and item.get("group") == group]
-        missing = required.difference(item.get("name") for item in components)
+        included = {item.get("name") for item in components
+                    if item.get("scope", "required") in ("required", "optional")}
+        missing = required.difference(included)
         if missing:
             errors.append(f"{group} 缺少必需组件 {sorted(missing)}")
         versions = sorted({str(item.get("version")) for item in components})
