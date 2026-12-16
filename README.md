@@ -1,6 +1,6 @@
 ## Ddd4j Boot 2.7.x 简介
 
-[商品、下单、支付与履约示例](ddd4j-boot-samples/CATALOG.md) 使用 JDK 8、Python 3.9+ 和 Docker。在仓库根目录运行 `python3 scripts/verify_catalog_baseline.py`，验证 MVC 与 WebFlux 的交易流程。若需先从相邻的 `../ddd4j` 安装匹配的框架构件，请按[构建说明](ddd4j-boot-samples/CATALOG.md#构建和运行)加上 `--upstream`。
+[商品、下单、支付与履约示例](ddd4j-boot-samples/CATALOG.md) 使用 JDK 8、Python 3.9+ 和 Docker。在仓库根目录运行 `python3 scripts/verify_catalog_baseline.py`，验证 WebMVC 与 WebFlux 各自的基础交易、CQRS、Shiro 和 Sa-Token 应用。若需先从相邻的 `../ddd4j` 安装匹配的框架构件，请按[构建说明](ddd4j-boot-samples/CATALOG.md#构建和运行)加上 `--upstream`。
 
 **Ddd4j Boot** 是一个基于 **领域驱动设计（DDD）** 思想的 Java 微服务开发脚手架。采用 Spring Boot 2.7.18
 构建，基于自研 [ddd4j](https://github.com/ddd-4-java/ddd4j) 框架实现领域驱动设计、
@@ -144,9 +144,27 @@
 |------ddd4j-boot-extension-{akka,cola,dubbo,excel,jackson,monitor,qlexpress,qrcode,pf4j}
 |----ddd4j-boot-samples                   #示例服务
 |--------ddd4j-boot-sample-order          #Spring Boot + Postgres + Kafka + Outbox 综合示例
-|--------ddd4j-boot-sample-catalog         #MVC、Spring 事务、CQRS、Shiro、Sa-Token
+|--------ddd4j-boot-sample-client                     #商品和订单命令、查询及响应
+|--------ddd4j-boot-sample-domain                     #商品、规格、订单聚合与仓储接口
+|--------ddd4j-boot-sample-app                        #应用服务、命令执行、投影与可靠投递
+|--------ddd4j-boot-sample-bootstrap                  #业务装配与跨层测试
+|--------ddd4j-boot-sample-adapter-http               #HTTP 契约和 Spring 适配
+|--------ddd4j-boot-sample-infrastructure-common      #四表 SQL 和公共映射
+|--------ddd4j-boot-sample-infrastructure-jpa         #JPA 仓储
+|--------ddd4j-boot-sample-infrastructure-mybatis     #MyBatis 仓储与 Mapper
+|--------ddd4j-boot-sample-infrastructure-mybatisplus #MyBatis-Plus 仓储与 Mapper
+|--------ddd4j-boot-sample-infrastructure-panache     #独立的 Panache 适配与映射验证
+|--------ddd4j-boot-sample-infrastructure-r2dbc       #响应式仓储和事务
+|--------ddd4j-boot-sample-testkit                    #仓储及 HTTP 契约测试工具
+|--------ddd4j-boot-sample-webmvc                     #Spring 同步事务、商品管理、下单和支付
+|--------ddd4j-boot-sample-webmvc-cqrs                #命令总线、订单投影与重建
+|--------ddd4j-boot-sample-webmvc-shiro               #Shiro 会话、交易和投影授权
+|--------ddd4j-boot-sample-webmvc-satoken             #Sa-Token 会话、交易和投影授权
+|--------ddd4j-boot-sample-webflux                    #R2DBC 交易、订阅取消与回滚
+|--------ddd4j-boot-sample-webflux-cqrs               #响应式命令、订单投影与重建
+|--------ddd4j-boot-sample-webflux-shiro              #Shiro 会话与响应式交易授权
+|--------ddd4j-boot-sample-webflux-satoken            #Sa-Token 会话与响应式交易授权
 |--------ddd4j-boot-sample-layered        #分层架构示例
-|--------ddd4j-boot-sample-catalog-webflux #WebFlux、R2DBC、取消回滚
 |--------ddd4j-boot-sample-starter-*      #数据源（Druid/HikariCP）+ MQ（AMQ/Kafka/MQTT/RocketMQ）组合示例
 ```
 
