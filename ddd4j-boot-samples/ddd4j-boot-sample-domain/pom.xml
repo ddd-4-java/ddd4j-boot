@@ -5,12 +5,17 @@
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <!-- 特别注意：真实的业务系统应继承 ddd4j-boot-parent -->
-        <artifactId>ddd4j-boot-samples</artifactId>
+        <artifactId>ddd4j-boot-dependencies</artifactId>
         <version>${revision}</version>
-        <relativePath>../pom.xml</relativePath>
+        <relativePath>../../ddd4j-boot-dependencies/pom.xml</relativePath>
     </parent>
 
     <artifactId>ddd4j-boot-sample-domain</artifactId>
+
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <maven.install.skip>true</maven.install.skip>
+    </properties>
 
     <dependencies>
         <!-- ddd4j-core: 提供聚合根和实体基础类型 -->
@@ -19,18 +24,19 @@
             <artifactId>ddd4j-core</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
-        <!-- For Alibaba Cola -->
         <dependency>
-            <groupId>com.alibaba.cola</groupId>
-            <artifactId>cola-component-domain-starter</artifactId>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.alibaba.cola</groupId>
-            <artifactId>cola-component-extension-starter</artifactId>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-core</artifactId>
+            <optional>true</optional>
         </dependency>
         <dependency>
-            <groupId>com.alibaba.cola</groupId>
-            <artifactId>cola-component-catchlog-starter</artifactId>
+            <groupId>io.ddd4j</groupId>
+            <artifactId>ddd4j-kit</artifactId>
+            <version>${ddd4j.version}</version>
         </dependency>
     </dependencies>
 

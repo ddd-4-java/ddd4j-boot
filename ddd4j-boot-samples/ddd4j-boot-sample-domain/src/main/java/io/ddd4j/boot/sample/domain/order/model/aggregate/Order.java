@@ -18,18 +18,30 @@ import java.util.List;
  */
 public class Order extends AggregateRoot<Long> {
 
+    /** 记录标识。 */
     private Long id;
+    /** 订单号。 */
     private String orderNo;
+    /** 下单用户标识。 */
     private Long userId;
+    /** 订单状态。 */
     private OrderStatus status;
+    /** 订单总金额。 */
     private Money totalAmount;
+    /** 收货地址。 */
     private Address shippingAddress;
+    /** 订单备注。 */
     private String remark;
+    /** 支付时间。 */
     private LocalDateTime paidTime;
+    /** 发货时间。 */
     private LocalDateTime shippedTime;
+    /** 收货时间。 */
     private LocalDateTime deliveredTime;
+    /** 创建时间。 */
     private LocalDateTime createTime;
 
+    /** 订单明细列表。 */
     private List<OrderItem> items = new ArrayList<>();
 
     // 领域事件列表（不持久化）
@@ -40,104 +52,182 @@ public class Order extends AggregateRoot<Long> {
         return id;
     }
 
+    /** @return 订单标识 */
     public Long getId() {
         return id;
     }
 
+    /**
+     * 设置订单标识。
+     *
+     * @param id 订单标识
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /** @return 订单号 */
     public String getOrderNo() {
         return orderNo;
     }
 
+    /**
+     * 设置订单号。
+     *
+     * @param orderNo 订单号
+     */
     public void setOrderNo(String orderNo) {
         this.orderNo = orderNo;
     }
 
+    /** @return 下单用户标识 */
     public Long getUserId() {
         return userId;
     }
 
+    /**
+     * 设置下单用户标识。
+     *
+     * @param userId 下单用户标识
+     */
     public void setUserId(Long userId) {
         this.userId = userId;
     }
 
+    /** @return 订单状态 */
     public OrderStatus getStatus() {
         return status;
     }
 
+    /**
+     * 设置订单状态。
+     *
+     * @param status 订单状态
+     */
     public void setStatus(OrderStatus status) {
         this.status = status;
     }
 
+    /** @return 订单总金额 */
     public Money getTotalAmount() {
         return totalAmount;
     }
 
+    /**
+     * 设置订单总金额。
+     *
+     * @param totalAmount 订单总金额
+     */
     public void setTotalAmount(Money totalAmount) {
         this.totalAmount = totalAmount;
     }
 
+    /** @return 收货地址 */
     public Address getShippingAddress() {
         return shippingAddress;
     }
 
+    /**
+     * 设置收货地址。
+     *
+     * @param shippingAddress 收货地址
+     */
     public void setShippingAddress(Address shippingAddress) {
         this.shippingAddress = shippingAddress;
     }
 
+    /** @return 订单备注 */
     public String getRemark() {
         return remark;
     }
 
+    /**
+     * 设置订单备注。
+     *
+     * @param remark 订单备注
+     */
     public void setRemark(String remark) {
         this.remark = remark;
     }
 
+    /** @return 支付时间 */
     public LocalDateTime getPaidTime() {
         return paidTime;
     }
 
+    /**
+     * 设置支付时间。
+     *
+     * @param paidTime 支付时间
+     */
     public void setPaidTime(LocalDateTime paidTime) {
         this.paidTime = paidTime;
     }
 
+    /** @return 发货时间 */
     public LocalDateTime getShippedTime() {
         return shippedTime;
     }
 
+    /**
+     * 设置发货时间。
+     *
+     * @param shippedTime 发货时间
+     */
     public void setShippedTime(LocalDateTime shippedTime) {
         this.shippedTime = shippedTime;
     }
 
+    /** @return 收货时间 */
     public LocalDateTime getDeliveredTime() {
         return deliveredTime;
     }
 
+    /**
+     * 设置收货时间。
+     *
+     * @param deliveredTime 收货时间
+     */
     public void setDeliveredTime(LocalDateTime deliveredTime) {
         this.deliveredTime = deliveredTime;
     }
 
+    /** @return 创建时间 */
     public LocalDateTime getCreateTime() {
         return createTime;
     }
 
+    /**
+     * 设置创建时间。
+     *
+     * @param createTime 创建时间
+     */
     public void setCreateTime(LocalDateTime createTime) {
         this.createTime = createTime;
     }
 
+    /** @return 订单明细列表 */
     public List<OrderItem> getItems() {
         return items;
     }
 
+    /**
+     * 设置订单明细列表。
+     *
+     * @param items 订单明细列表
+     */
     public void setItems(List<OrderItem> items) {
         this.items = items;
     }
 
     /**
      * 创建订单
+     *
+     * @param orderNo 订单号
+     * @param userId 下单用户标识
+     * @param shippingAddress 收货地址
+     * @param items 订单明细列表
+     * @return 新建的订单聚合
      */
     public static Order create(String orderNo, Long userId, Address shippingAddress, List<OrderItem> items) {
         if (orderNo == null || orderNo.trim().isEmpty()) {
@@ -166,6 +256,8 @@ public class Order extends AggregateRoot<Long> {
 
     /**
      * 添加领域事件
+     *
+     * @param event 订单领域事件
      */
     public void addDomainEvent(DomainEvent event) {
         if (domainEvents == null) {
@@ -176,6 +268,8 @@ public class Order extends AggregateRoot<Long> {
 
     /**
      * 获取所有领域事件
+     *
+     * @return 待发布的领域事件
      */
     public List<DomainEvent> getDomainEvents() {
         return domainEvents != null ? Collections.unmodifiableList(domainEvents) : Collections.emptyList();
@@ -208,6 +302,8 @@ public class Order extends AggregateRoot<Long> {
 
     /**
      * 添加订单项
+     *
+     * @param item 订单明细
      */
     public void addItem(OrderItem item) {
         if (item == null) {
@@ -222,6 +318,8 @@ public class Order extends AggregateRoot<Long> {
 
     /**
      * 移除订单项
+     *
+     * @param itemId 明细标识
      */
     public void removeItem(Long itemId) {
         if (this.status != OrderStatus.PENDING) {
@@ -233,6 +331,8 @@ public class Order extends AggregateRoot<Long> {
 
     /**
      * 支付订单
+     *
+     * @param paymentMethod 支付方式
      */
     public void pay(String paymentMethod) {
         if (this.status != OrderStatus.PENDING) {
@@ -247,6 +347,8 @@ public class Order extends AggregateRoot<Long> {
 
     /**
      * 取消订单
+     *
+     * @param reason 取消原因
      */
     public void cancel(String reason) {
         if (this.status == OrderStatus.COMPLETED || this.status == OrderStatus.CANCELLED) {
@@ -263,6 +365,9 @@ public class Order extends AggregateRoot<Long> {
 
     /**
      * 发货
+     *
+     * @param trackingNumber 物流单号
+     * @param logisticsCompany 物流公司
      */
     public void ship(String trackingNumber, String logisticsCompany) {
         if (this.status != OrderStatus.PAID) {
@@ -298,6 +403,8 @@ public class Order extends AggregateRoot<Long> {
 
     /**
      * 更新收货地址
+     *
+     * @param newAddress 新收货地址
      */
     public void updateShippingAddress(Address newAddress) {
         if (this.status != OrderStatus.PENDING) {

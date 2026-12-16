@@ -1,7 +1,7 @@
 package io.ddd4j.boot.sample.catalog;
 
-import io.ddd4j.sample.domain.trade.repository.TradeSession;
-import io.ddd4j.sample.infrastructure.CatalogDatabase;
+import io.ddd4j.boot.sample.trade.domain.trade.repository.TradeSession;
+import io.ddd4j.boot.sample.trade.infrastructure.CatalogDatabase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;

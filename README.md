@@ -14,7 +14,7 @@
 
 ### 3.5.x 商品交易示例
 
-从[商品交易示例](ddd4j-boot-samples/CATALOG.md)开始。用同一笔订单对照 MVC 与 WebFlux，验证 Spring 事务、租户隔离、支付重试、CQRS 和鉴权。准备好 JDK 17、Python 3、Docker 和相邻的 DDD4J 2.0.x 商品模块源码后，在本目录运行 `python3 scripts/verify_catalog_baseline.py`。已有共享构件的环境可加 `--boot-only`。
+从[商品交易示例](ddd4j-boot-samples/CATALOG.md)开始。用同一笔订单对照 MVC 与 WebFlux，验证 Spring 事务、租户隔离、支付重试、CQRS 和鉴权。使用 JDK 17、Python 3 和 Docker，在本目录运行 `python3 scripts/verify_catalog_baseline.py`。商品源码和 SQL 在本仓库，Maven 只需要能解析匹配的框架和第三方构件。需要从相邻 DDD4J 源码安装框架时可加 `--upstream`。
 
 ### 🎯 核心设计理念
 
@@ -145,6 +145,13 @@
 |----ddd4j-boot-extensions                #扩展装配父模块
 |------ddd4j-boot-extension-{akka,cola,dubbo,excel,jackson,monitor,qlexpress,qrcode,pf4j}
 |----ddd4j-boot-samples                   #示例服务
+|--------ddd4j-boot-sample-client          #商品和订单命令、查询及响应
+|--------ddd4j-boot-sample-domain          #商品、规格、订单聚合与仓储接口
+|--------ddd4j-boot-sample-app             #应用服务、命令执行、投影与可靠投递
+|--------ddd4j-boot-sample-infrastructure-* #四表 SQL、JPA、MyBatis、MyBatis-Plus、R2DBC 与独立 Panache
+|--------ddd4j-boot-sample-adapter-http    #HTTP 契约和 Spring 适配
+|--------ddd4j-boot-sample-bootstrap       #业务装配与跨层测试
+|--------ddd4j-boot-sample-testkit         #仓储及 HTTP 契约测试工具
 |--------ddd4j-boot-sample-catalog         #MVC、Spring 事务、CQRS、Shiro、Sa-Token
 |--------ddd4j-boot-sample-catalog-webflux #WebFlux、R2DBC、取消回滚
 |--------ddd4j-boot-sample-order           #旧版订单、Postgres、Kafka 和 Outbox
