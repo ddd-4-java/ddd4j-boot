@@ -8,6 +8,7 @@ import io.ddd4j.core.ddd.model.Entity;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
+/** 示例实体。 */
 @Data
 @Accessors(chain = true)
 public class DemoEntity implements Entity<Long> {
@@ -19,10 +20,13 @@ public class DemoEntity implements Entity<Long> {
 
     private static final long serialVersionUID = 6189820231775242317L;
 
+    /** 可转换为长整型的记录标识。 */
     private String id;
 
+    /** 记录名称。 */
     private String name;
 
+    /** 记录正文。 */
     private String text;
 
 }

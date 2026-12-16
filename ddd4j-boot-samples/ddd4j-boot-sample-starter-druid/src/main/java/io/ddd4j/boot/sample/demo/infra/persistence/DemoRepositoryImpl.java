@@ -22,6 +22,11 @@ public class DemoRepositoryImpl implements DemoRepository {
     private final DemoMapper demoMapper;
     private final DemoConverter demoConverter;
 
+    /**
+     * 创建示例仓储。
+     * @param demoMapper 示例数据映射器
+     * @param demoConverter 示例对象转换器
+     */
     public DemoRepositoryImpl(DemoMapper demoMapper, DemoConverter demoConverter) {
         this.demoMapper = demoMapper;
         this.demoConverter = demoConverter;

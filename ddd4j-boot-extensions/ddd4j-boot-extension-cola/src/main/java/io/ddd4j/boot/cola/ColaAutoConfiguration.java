@@ -47,6 +47,8 @@ public class ColaAutoConfiguration {
      *
      * <p>让 COLA catchlog 的异常处理输出 ddd4j-boot 的 {@link io.ddd4j.core.api.R} 格式，
      * 而非 COLA 默认的 {@code Response} 格式。
+     *
+     * @return 将异常转换为业务响应的处理器
      */
     @Bean
     @ConditionalOnMissingBean
