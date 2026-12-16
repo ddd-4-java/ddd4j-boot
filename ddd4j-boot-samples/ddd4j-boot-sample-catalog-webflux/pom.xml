@@ -43,14 +43,14 @@
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-bootstrap</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-sample-bootstrap</artifactId>
+            <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-infrastructure-r2dbc</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-sample-infrastructure-r2dbc</artifactId>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.mysql</groupId>
