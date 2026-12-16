@@ -233,6 +233,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 在 Boot 与底座 BOM 前统一 Framework，防止不同模块各自选用旧补丁。 -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Provider Java8 binary verified against the actual Spring5.3.13 consumer. -->
             <dependency>
                 <groupId>io.github.easy4j</groupId>
