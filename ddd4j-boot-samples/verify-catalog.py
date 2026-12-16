@@ -44,7 +44,7 @@ def wait_for_port(process, log):
     raise RuntimeError("等待示例启动超时，请检查 Docker 和 MySQL 8.4 镜像")
 
 
-def stop(process):
+def stop(process, run_id):
     if process.poll() is not None:
         return
     process.terminate()  # 让 run-catalog.sh 的 EXIT 回收 Java 进程、容器和临时卷。
@@ -53,7 +53,17 @@ def stop(process):
     except subprocess.TimeoutExpired:
         os.killpg(process.pid, signal.SIGKILL)
         process.wait()
-        raise RuntimeError("启动脚本清理超时，请检查 Docker 状态") from None
+        # Docker 容器不在本地进程组中。放弃 shell 后只停止这次启动的临时数据库。
+        selector = "label=io.ddd4j.boot.catalog=" + run_id
+        ids = subprocess.check_output(
+            ["docker", "ps", "-q", "--no-trunc", "--filter", selector],
+            text=True, timeout=30).splitlines()
+        if ids:
+            if len(ids) != 1 or not re.fullmatch(r"[0-9a-f]{64}", ids[0]):
+                raise RuntimeError("清理超时，无法唯一确定临时容器") from None
+            subprocess.run(["docker", "stop", "--time", "10", ids[0]],
+                           check=True, timeout=40, stdout=subprocess.DEVNULL)
+        raise RuntimeError("启动脚本清理超时，已检查本次临时容器") from None
 
 
 def check_fields(data, **expected):
@@ -154,6 +164,7 @@ def run(adapter, auth):
     env.update(SERVER_PORT="0", CATALOG_READER_PASSWORD=secrets.token_hex(24),
                CATALOG_WRITER_PASSWORD=secrets.token_hex(24))
     with tempfile.TemporaryDirectory() as work:
+        env.update(TMPDIR=work, CATALOG_RUN_ID=secrets.token_hex(16))
         log = Path(work) / "application.log"
         with log.open("wb") as output:
             process = subprocess.Popen(["bash", str(HERE / "run-catalog.sh"), adapter, auth],
@@ -163,7 +174,7 @@ def run(adapter, auth):
                 verify(process, wait_for_port(process, log), adapter, auth, env)
                 check_running(process)
             finally:
-                stop(process)
+                stop(process, env["CATALOG_RUN_ID"])
 
 
 def main():
@@ -179,7 +190,7 @@ def main():
         except RuntimeError as failure:
             print(f"FAIL {adapter}/{auth} {failure}", file=sys.stderr)
             return 128 + INTERRUPTED if INTERRUPTED else 1
-        except (OSError, http.client.HTTPException, ValueError) as failure:
+        except (OSError, http.client.HTTPException, ValueError, subprocess.SubprocessError) as failure:
             # 请求头和响应内容可能含凭据，只报告异常类型。
             print(f"FAIL {adapter}/{auth} {type(failure).__name__}", file=sys.stderr)
             return 1
