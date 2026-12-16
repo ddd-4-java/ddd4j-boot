@@ -56,3 +56,17 @@ class FullReactorTests(unittest.TestCase):
         self.output.write_text(json.dumps(bom), encoding="utf-8")
         with self.assertRaises(SystemExit):
             SBOM.validate(self.output)
+
+    def test_license_policy_reads_the_metadata_root_and_rejects_dangling_edges(self):
+        spec = importlib.util.spec_from_file_location("policy", Path(__file__).with_name("check-license-policy.py"))
+        policy = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(policy)
+        SBOM.convert(self.root, self.output, full_reactor=True)
+        coordinates = policy.sbom_components(self.output)
+        self.assertIn("io.ddd4j.boot:ddd4j-boot:1", coordinates)
+        self.assertIn("demo:ddd4j-boot-samples-dep:2", coordinates)
+        bom = json.loads(self.output.read_text(encoding="utf-8"))
+        bom["dependencies"][0]["dependsOn"].append("unknown")
+        self.output.write_text(json.dumps(bom), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "disconnected"):
+            policy.sbom_components(self.output)
