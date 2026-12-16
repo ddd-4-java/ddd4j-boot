@@ -19,7 +19,7 @@ def local_name(tag):
     return tag.rsplit("}", 1)[-1]
 
 
-def reactor_modules(root):
+def reactor_modules(root, full_reactor=False):
     visited = set()
     result = []
 
@@ -41,7 +41,7 @@ def reactor_modules(root):
                     relative = child.relative_to(root)
                 except ValueError:
                     fail("Reactor module escapes checkout: " + str(child))
-                if relative.parts and relative.parts[0] == "ddd4j-boot-samples":
+                if not full_reactor and relative.parts and relative.parts[0] == "ddd4j-boot-samples":
                     continue
                 if child in visited:
                     continue
@@ -82,10 +82,16 @@ def effective_scope(node):
     return "required"
 
 
-def convert(root, output):
-    files = sorted(root.rglob("target/ddd4j-dependency-tree.json"))
-    files = [path for path in files
-             if "ddd4j-boot-samples" not in path.relative_to(root).parts]
+def convert(root, output, full_reactor=False):
+    if full_reactor:
+        modules = ["."] + reactor_modules(root, full_reactor=True)
+        files = [root / module / "target/ddd4j-dependency-tree.json" for module in modules]
+        for path in files:
+            if not path.is_file():
+                fail("Missing reactor tree: " + str(path))
+    else:
+        files = sorted(path for path in root.rglob("target/ddd4j-dependency-tree.json")
+                       if "ddd4j-boot-samples" not in path.relative_to(root).parts)
     if not files:
         fail("No resolved Maven dependency trees were generated")
     components = {}
@@ -121,6 +127,10 @@ def convert(root, output):
             tree = json.load(source)
         if not isinstance(tree, dict):
             fail("Invalid Maven dependency tree: " + str(path))
+        if full_reactor:
+            pom = ET.parse(path.parent.parent / "pom.xml")
+            if tree.get("artifactId") != pom.findtext("{*}artifactId") or coordinate(tree) in module_roots:
+                fail("Wrong or duplicate reactor tree: " + str(path))
         module_roots.add(visit(tree))
 
     if not components or not any(not ref.startswith("pkg:maven/io.ddd4j.boot/")
@@ -180,6 +190,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--full-reactor", action="store_true")
     parser.add_argument("--modules", action="store_true")
     parser.add_argument("--validate", type=Path)
     args = parser.parse_args()
@@ -190,11 +201,11 @@ def main():
         parser.error("--root is required")
     root = args.root.resolve()
     if args.modules:
-        print(",".join(reactor_modules(root)))
+        print(",".join(reactor_modules(root, args.full_reactor)))
         return
     if not args.output:
         parser.error("--output is required")
-    convert(root, args.output)
+    convert(root, args.output, args.full_reactor)
 
 
 if __name__ == "__main__":
