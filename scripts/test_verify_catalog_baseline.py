@@ -232,7 +232,9 @@ class CatalogBuildTest(unittest.TestCase):
         self.assertIn("-o", upstream)
         self.assertIn("-o", boot)
         self.assertNotIn("ddd4j-sample-", " ".join(upstream))
-        self.assertIn(":ddd4j-data-panache", upstream[upstream.index("-pl") + 1].split(","))
+        modules = upstream[upstream.index("-pl") + 1].split(",")
+        self.assertIn(":ddd4j-parent", modules)
+        self.assertIn(":ddd4j-data-panache", modules)
 
     def test_required_trade_scenes_cannot_be_skipped_or_replaced(self):
         expected = {
