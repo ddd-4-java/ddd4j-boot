@@ -55,8 +55,8 @@
         <maven-nexus-staging-plugin.version>1.7.0</maven-nexus-staging-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
         <!-- Dependency versions -->
-        <!-- Spring Boot 2.6.15 对应的 Spring Framework 基线。 -->
-        <spring-framework.version>5.3.27</spring-framework.version>
+        <!-- Framework 5.3 同线补丁与当前 DDD4J 底座对齐。 -->
+        <spring-framework.version>5.3.39</spring-framework.version>
     </properties>
 
     <modules>
@@ -145,6 +145,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 在 Boot 与底座 BOM 前统一 Framework，防止不同模块各自选用旧补丁。 -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Spring Boot BOM（不再继承 spring-boot-starter-parent，需显式导入） -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>

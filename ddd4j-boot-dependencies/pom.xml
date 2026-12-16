@@ -232,6 +232,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 在 Boot 与底座 BOM 前统一 Framework，防止不同模块各自选用旧补丁。 -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Verified provider version, independent of the DDD4J branch and remote parent BOM. -->
             <dependency>
                 <groupId>io.github.easy4j</groupId>
