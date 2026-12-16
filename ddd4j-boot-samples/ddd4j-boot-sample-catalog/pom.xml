@@ -47,24 +47,24 @@
             <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-bootstrap</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-sample-bootstrap</artifactId>
+            <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-infrastructure-jpa</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-sample-infrastructure-jpa</artifactId>
+            <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-infrastructure-mybatis</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-sample-infrastructure-mybatis</artifactId>
+            <version>${revision}</version>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-infrastructure-mybatisplus</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-sample-infrastructure-mybatisplus</artifactId>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.mysql</groupId>
@@ -72,9 +72,9 @@
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-testkit</artifactId>
-            <version>${ddd4j.version}</version>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-sample-testkit</artifactId>
+            <version>${revision}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

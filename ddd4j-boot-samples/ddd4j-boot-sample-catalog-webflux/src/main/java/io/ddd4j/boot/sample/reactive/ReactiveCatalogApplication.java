@@ -2,9 +2,9 @@ package io.ddd4j.boot.sample.reactive;
 
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
 import io.ddd4j.data.r2dbc.transaction.R2dbcTransactions;
-import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogApi;
-import io.ddd4j.sample.bootstrap.ReactiveCatalogRuntime;
-import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.boot.sample.trade.adapter.http.endpoint.ReactiveCatalogApi;
+import io.ddd4j.boot.sample.trade.bootstrap.ReactiveCatalogRuntime;
+import io.ddd4j.boot.sample.trade.infrastructure.r2dbc.R2dbcTradeSession;
 import io.ddd4j.web.core.auth.WebAccessPolicy;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -106,12 +106,17 @@ public class OrderQuery implements Serializable {
         return true;
     }
 
+    /**
+     * 创建订单查询条件。
+     */
     public OrderQuery() {
     }
 
     /**
      * 用户ID
      * 查询指定用户的订单列表
+     *
+     * @return 下单用户标识
      */
     public Long getUserId() {
         return this.userId;
@@ -120,6 +125,8 @@ public class OrderQuery implements Serializable {
     /**
      * 订单状态
      * 根据订单状态筛选：PENDING-待支付, PAID-已支付, SHIPPED-已发货, DELIVERED-已送达, COMPLETED-已完成, CANCELLED-已取消
+     *
+     * @return 订单状态
      */
     public OrderStatus getStatus() {
         return this.status;
@@ -128,6 +135,8 @@ public class OrderQuery implements Serializable {
     /**
      * 开始时间
      * 查询创建时间大于等于此时间的订单
+     *
+     * @return 创建时间下界
      */
     public LocalDateTime getStartTime() {
         return this.startTime;
@@ -136,6 +145,8 @@ public class OrderQuery implements Serializable {
     /**
      * 结束时间
      * 查询创建时间小于等于此时间的订单
+     *
+     * @return 创建时间上界
      */
     public LocalDateTime getEndTime() {
         return this.endTime;
@@ -144,6 +155,8 @@ public class OrderQuery implements Serializable {
     /**
      * 最小金额
      * 查询订单总金额大于等于此金额的订单
+     *
+     * @return 订单金额下限
      */
     public java.math.BigDecimal getMinAmount() {
         return this.minAmount;
@@ -152,6 +165,8 @@ public class OrderQuery implements Serializable {
     /**
      * 最大金额
      * 查询订单总金额小于等于此金额的订单
+     *
+     * @return 订单金额上限
      */
     public java.math.BigDecimal getMaxAmount() {
         return this.maxAmount;
@@ -160,6 +175,8 @@ public class OrderQuery implements Serializable {
     /**
      * 订单号（模糊查询）
      * 支持订单号模糊匹配
+     *
+     * @return 订单号
      */
     public String getOrderNo() {
         return this.orderNo;
@@ -168,6 +185,8 @@ public class OrderQuery implements Serializable {
     /**
      * 页码
      * 从1开始，默认为1
+     *
+     * @return 页码
      */
     public Integer getPageNum() {
         return this.pageNum;
@@ -176,6 +195,8 @@ public class OrderQuery implements Serializable {
     /**
      * 每页大小
      * 默认每页10条记录，最大不超过100
+     *
+     * @return 每页记录数
      */
     public Integer getPageSize() {
         return this.pageSize;
@@ -184,6 +205,8 @@ public class OrderQuery implements Serializable {
     /**
      * 排序字段
      * 可选值：createTime（创建时间）、totalAmount（订单金额）
+     *
+     * @return 排序字段
      */
     public String getSortField() {
         return this.sortField;
@@ -192,6 +215,8 @@ public class OrderQuery implements Serializable {
     /**
      * 排序方向
      * ASC-升序，DESC-降序，默认为降序
+     *
+     * @return 排序方向
      */
     public String getSortDirection() {
         return this.sortDirection;
@@ -200,6 +225,8 @@ public class OrderQuery implements Serializable {
     /**
      * 用户ID
      * 查询指定用户的订单列表
+     *
+     * @param userId 下单用户标识
      */
     public void setUserId(final Long userId) {
         this.userId = userId;
@@ -208,6 +235,8 @@ public class OrderQuery implements Serializable {
     /**
      * 订单状态
      * 根据订单状态筛选：PENDING-待支付, PAID-已支付, SHIPPED-已发货, DELIVERED-已送达, COMPLETED-已完成, CANCELLED-已取消
+     *
+     * @param status 订单状态
      */
     public void setStatus(final OrderStatus status) {
         this.status = status;
@@ -216,6 +245,8 @@ public class OrderQuery implements Serializable {
     /**
      * 开始时间
      * 查询创建时间大于等于此时间的订单
+     *
+     * @param startTime 创建时间下界
      */
     public void setStartTime(final LocalDateTime startTime) {
         this.startTime = startTime;
@@ -224,6 +255,8 @@ public class OrderQuery implements Serializable {
     /**
      * 结束时间
      * 查询创建时间小于等于此时间的订单
+     *
+     * @param endTime 创建时间上界
      */
     public void setEndTime(final LocalDateTime endTime) {
         this.endTime = endTime;
@@ -232,6 +265,8 @@ public class OrderQuery implements Serializable {
     /**
      * 最小金额
      * 查询订单总金额大于等于此金额的订单
+     *
+     * @param minAmount 订单金额下限
      */
     public void setMinAmount(final java.math.BigDecimal minAmount) {
         this.minAmount = minAmount;
@@ -240,6 +275,8 @@ public class OrderQuery implements Serializable {
     /**
      * 最大金额
      * 查询订单总金额小于等于此金额的订单
+     *
+     * @param maxAmount 订单金额上限
      */
     public void setMaxAmount(final java.math.BigDecimal maxAmount) {
         this.maxAmount = maxAmount;
@@ -248,6 +285,8 @@ public class OrderQuery implements Serializable {
     /**
      * 订单号（模糊查询）
      * 支持订单号模糊匹配
+     *
+     * @param orderNo 订单号
      */
     public void setOrderNo(final String orderNo) {
         this.orderNo = orderNo;
@@ -256,6 +295,8 @@ public class OrderQuery implements Serializable {
     /**
      * 页码
      * 从1开始，默认为1
+     *
+     * @param pageNum 页码
      */
     public void setPageNum(final Integer pageNum) {
         this.pageNum = pageNum;
@@ -264,6 +305,8 @@ public class OrderQuery implements Serializable {
     /**
      * 每页大小
      * 默认每页10条记录，最大不超过100
+     *
+     * @param pageSize 每页记录数
      */
     public void setPageSize(final Integer pageSize) {
         this.pageSize = pageSize;
@@ -272,6 +315,8 @@ public class OrderQuery implements Serializable {
     /**
      * 排序字段
      * 可选值：createTime（创建时间）、totalAmount（订单金额）
+     *
+     * @param sortField 排序字段
      */
     public void setSortField(final String sortField) {
         this.sortField = sortField;
@@ -280,6 +325,8 @@ public class OrderQuery implements Serializable {
     /**
      * 排序方向
      * ASC-升序，DESC-降序，默认为降序
+     *
+     * @param sortDirection 排序方向
      */
     public void setSortDirection(final String sortDirection) {
         this.sortDirection = sortDirection;
@@ -328,6 +375,12 @@ public class OrderQuery implements Serializable {
         return true;
     }
 
+    /**
+     * 检查相等性比较的类型兼容性。
+     *
+     * @param other 参与比较的对象
+     * @return 该对象是否可与当前类型比较
+     */
     protected boolean canEqual(final java.lang.Object other) {
         return other instanceof OrderQuery;
     }

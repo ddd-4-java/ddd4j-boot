@@ -37,7 +37,16 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
-unzip -p "$jar" 'BOOT-INF/lib/ddd4j-sample-infrastructure-common-*.jar' >"$scratch/common.jar"
+# unzip -p 的通配符会拼接多个匹配文件，必须先确认只有一个本地 SQL 包。
+if ! common_entry=$(unzip -Z1 "$jar" | awk '
+  /^BOOT-INF\/lib\/ddd4j-sample-/ { legacy = 1 }
+  /^BOOT-INF\/lib\/ddd4j-boot-sample-infrastructure-common-[[:alnum:]_.+-]+\.jar$/ { entry = $0; count++ }
+  END { if (legacy || count != 1) exit 1; print entry }
+'); then
+  echo "商品示例必须只包含一个本地 infrastructure-common 构件，且不能混入旧的底座示例" >&2
+  exit 1
+fi
+unzip -p "$jar" "$common_entry" >"$scratch/common.jar"
 unzip -p "$scratch/common.jar" 'db/catalog-trade/V1_0_0__catalog_trade.sql' >"$scratch/catalog.sql"
 printf '\n' >>"$scratch/catalog.sql"
 unzip -p "$scratch/common.jar" 'db/catalog-trade/V1_0_1__trade_order_payment_receipt.sql' >>"$scratch/catalog.sql"
@@ -45,7 +54,8 @@ export MYSQL_DATABASE=catalog MYSQL_USER=catalog
 MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
 MYSQL_PASSWORD=$(openssl rand -hex 24)
 export MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
-container=$(docker run --rm -d -p 127.0.0.1::3306 \
+# 本次演示只使用临时数据库，限制数据目录大小并减少 Docker 虚拟磁盘写入。
+container=$(docker run --rm -d --tmpfs /var/lib/mysql:rw,nosuid,size=512m -p 127.0.0.1::3306 \
   -e MYSQL_DATABASE -e MYSQL_USER -e MYSQL_PASSWORD -e MYSQL_ROOT_PASSWORD \
   -v "$scratch/catalog.sql:/docker-entrypoint-initdb.d/catalog.sql:ro" mysql:8.4)
 unset MYSQL_ROOT_PASSWORD

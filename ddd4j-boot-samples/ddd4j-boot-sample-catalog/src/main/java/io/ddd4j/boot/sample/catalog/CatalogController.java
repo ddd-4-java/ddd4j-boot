@@ -1,8 +1,8 @@
 package io.ddd4j.boot.sample.catalog;
 
-import io.ddd4j.sample.adapter.http.spring.CatalogCache;
-import io.ddd4j.sample.adapter.http.spring.SpringCatalogController;
-import io.ddd4j.sample.app.CatalogService;
+import io.ddd4j.boot.sample.trade.adapter.http.spring.CatalogCache;
+import io.ddd4j.boot.sample.trade.adapter.http.spring.SpringCatalogController;
+import io.ddd4j.boot.sample.trade.app.CatalogService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
