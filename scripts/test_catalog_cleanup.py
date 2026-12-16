@@ -2,6 +2,7 @@
 import runpy
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -30,6 +31,18 @@ class CatalogCleanupTest(unittest.TestCase):
                 patch("subprocess.run") as stop, self.assertRaisesRegex(RuntimeError, "无法唯一"):
             self.catalog["stop"](self.process, "d" * 32)
         stop.assert_not_called()
+
+    def test_shell_creates_sql_under_the_owned_directory(self):
+        script = (self.scripts / "run-catalog.sh").read_text()
+        command = next(line for line in script.splitlines() if line.startswith("scratch="))
+        with tempfile.TemporaryDirectory() as root:
+            result = subprocess.check_output(
+                ["bash", "-c", command + '\nprintf "%s" "$scratch"'], env={"TMPDIR": root}, text=True)
+            directory = Path(result)
+            try:
+                self.assertEqual(Path(root).resolve(), directory.parent.resolve())
+            finally:
+                directory.rmdir()
 
     def test_normal_shutdown_does_not_query_containers(self):
         self.process.wait.return_value = 0

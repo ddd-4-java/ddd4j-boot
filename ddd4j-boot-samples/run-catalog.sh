@@ -21,7 +21,7 @@ if [[ ! -r $jar ]]; then
   exit 1
 fi
 
-scratch=$(mktemp -d)
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/ddd4j-catalog.XXXXXXXX")
 container=
 app=
 cleanup() {
