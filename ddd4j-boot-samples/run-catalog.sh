@@ -55,7 +55,7 @@ MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)
 MYSQL_PASSWORD=$(openssl rand -hex 24)
 export MYSQL_ROOT_PASSWORD MYSQL_PASSWORD
 # 本次演示只使用临时数据库，限制数据目录大小并减少 Docker 虚拟磁盘写入。
-container=$(docker run --rm -d --tmpfs /var/lib/mysql:rw,nosuid,size=512m -p 127.0.0.1::3306 \
+container=$(docker run --rm -d --label "io.ddd4j.boot.catalog=${CATALOG_RUN_ID:-manual}" --tmpfs /var/lib/mysql:rw,nosuid,size=512m -p 127.0.0.1::3306 \
   -e MYSQL_DATABASE -e MYSQL_USER -e MYSQL_PASSWORD -e MYSQL_ROOT_PASSWORD \
   -v "$scratch/catalog.sql:/docker-entrypoint-initdb.d/catalog.sql:ro" mysql:8.4)
 unset MYSQL_ROOT_PASSWORD
