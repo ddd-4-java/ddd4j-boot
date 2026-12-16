@@ -25,12 +25,19 @@ public class DemoController {
 
     private final DemoApplicationService demoApplicationService;
 
+    /**
+     * 创建业务接口。
+     * @param demoApplicationService 示例应用服务
+     */
     public DemoController(DemoApplicationService demoApplicationService) {
         this.demoApplicationService = demoApplicationService;
     }
 
     /**
      * 创建Demo
+     *
+     * @param command 用例命令
+     * @return 新增示例记录的结果
      */
     @Operation(summary = "创建Demo", description = "创建新的Demo记录")
     @PostMapping
@@ -41,6 +48,10 @@ public class DemoController {
 
     /**
      * 更新Demo
+     *
+     * @param id 实体标识
+     * @param command 用例命令
+     * @return 修改示例记录的结果
      */
     @Operation(summary = "更新Demo", description = "更新指定Demo的信息")
     @PutMapping("/{id}")
@@ -55,6 +66,9 @@ public class DemoController {
 
     /**
      * 根据ID查询Demo
+     *
+     * @param id 实体标识
+     * @return 指定标识的示例数据
      */
     @Operation(summary = "根据ID查询Demo", description = "根据Demo ID查询详细信息")
     @GetMapping("/{id}")
@@ -67,6 +81,8 @@ public class DemoController {
 
     /**
      * 查询所有Demo
+     *
+     * @return 全部示例数据
      */
     @Operation(summary = "查询所有Demo", description = "查询所有Demo记录列表")
     @GetMapping
@@ -77,6 +93,9 @@ public class DemoController {
 
     /**
      * 删除Demo
+     *
+     * @param id 实体标识
+     * @return 删除指定记录的结果
      */
     @Operation(summary = "删除Demo", description = "根据ID删除指定Demo")
     @DeleteMapping("/{id}")
@@ -89,6 +108,9 @@ public class DemoController {
 
     /**
      * 批量删除Demo
+     *
+     * @param ids 实体标识集合
+     * @return 批量删除结果
      */
     @Operation(summary = "批量删除Demo", description = "根据ID列表批量删除Demo")
     @DeleteMapping("/batch")

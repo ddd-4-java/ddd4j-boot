@@ -17,22 +17,12 @@
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-application</artifactId>
+            <artifactId>ddd4j-core</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-jdbc</artifactId>
-            <version>${ddd4j.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-kafka</artifactId>
-            <version>${ddd4j.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.ddd4j</groupId>
-            <artifactId>ddd4j-sample-order-redis</artifactId>
+            <artifactId>ddd4j-kit</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
         <dependency>

@@ -22,18 +22,28 @@ public class AkkaProperties {
      */
     private boolean enabled = true;
 
+    /** @return 名称 */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称。
+     * @param name 参与者系统名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /** @return 启用标志 */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /**
+     * 设置启用标志。
+     * @param enabled 启用标志
+     */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }

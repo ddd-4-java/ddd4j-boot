@@ -175,6 +175,14 @@ public class OrderRepositoryImpl implements OrderRepository {
         orderMapper.deleteById(id);
     }
 
+    /**
+     * 创建订单仓储。
+     * @param orderMapper 订单映射器
+     * @param orderItemMapper 订单明细映射器
+     * @param orderItemRepository 订单明细仓储
+     * @param orderConverter 订单对象转换器
+     * @param domainEventPublisher 领域事件发布器
+     */
     public OrderRepositoryImpl(final OrderMapper orderMapper, final OrderItemMapper orderItemMapper, final OrderItemRepository orderItemRepository, final OrderConverter orderConverter, final OrderDomainEventPublisher domainEventPublisher) {
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;

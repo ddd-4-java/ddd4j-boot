@@ -24,6 +24,10 @@ import org.springframework.core.io.ResourceLoader;
 @EnableConfigurationProperties(QrCodeProperties.class)
 public class Ddd4jQrCodeBootAutoConfiguration {
 
+    /**
+     * @param properties 已绑定的配置属性
+     * @return 使用当前并发和批量限制的二维码服务
+     */
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean(QrCodeService.class)
     public DefaultQrCodeService qrCodeService(QrCodeProperties properties) {
@@ -31,18 +35,24 @@ public class Ddd4jQrCodeBootAutoConfiguration {
         return new DefaultQrCodeService(properties.getConcurrency(), properties.getMaxBatchSize());
     }
 
+    /** @return 二维码模板注册表 */
     @Bean
     @ConditionalOnMissingBean(QrCodeTemplateRegistry.class)
     public QrCodeTemplateRegistry qrCodeTemplateRegistry() {
         return new InMemoryQrCodeTemplateRegistry();
     }
 
+    /** @return 向模板填充数据的绑定器 */
     @Bean
     @ConditionalOnMissingBean(QrCodeTemplateBinder.class)
     public QrCodeTemplateBinder qrCodeTemplateBinder() {
         return new QrCodeTemplateBinder();
     }
 
+    /**
+     * @param resourceLoader 定位图片的资源加载器
+     * @return 基于Spring资源加载器的图片解析器
+     */
     @Bean
     @ConditionalOnMissingBean(QrCodeResourceResolver.class)
     public QrCodeResourceResolver qrCodeResourceResolver(ResourceLoader resourceLoader) {

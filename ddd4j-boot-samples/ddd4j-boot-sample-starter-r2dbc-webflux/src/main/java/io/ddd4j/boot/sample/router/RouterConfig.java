@@ -14,12 +14,14 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
 import static org.springframework.web.reactive.function.server.RouterFunctions.route;
 
+/** 函数式路由配置。 */
 @Configuration
 public class RouterConfig {
 
     @Autowired
     private TimeHandler timeHandler;
 
+    /** @return 时间查询路由 */
     @Bean
     public RouterFunction<ServerResponse> timerRouter() {
         return route(GET("/time"), req -> timeHandler.getTime(req))
