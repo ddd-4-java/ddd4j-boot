@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 订单服务客户端实现（使用RestTemplate）
@@ -182,13 +183,13 @@ public class OrderServiceClientImpl implements OrderServiceClient {
      * 处理响应结果
      */
     private <T> T handleResponse(R<T> response) {
-        if (response == null) {
+        if (Objects.isNull(response)) {
             throw new RuntimeException("服务调用失败，响应为空");
         }
 
-        if (response.getCode() != 200 && response.getCode() != 0) {
-            String message = response.getMsg() != null ? response.getMsg() : "服务调用失败";
-            throw new RuntimeException(String.format("服务调用失败，错误码: %d, 错误信息: %s", response.getCode(), message));
+        if (!response.isOk()) {
+            String message = Objects.nonNull(response.getMsg()) ? response.getMsg() : "服务调用失败";
+            throw new RuntimeException(String.format("服务调用失败，错误码: %s, 错误信息: %s", response.getCode(), message));
         }
 
         return response.getData();

@@ -120,66 +120,111 @@ public class OrderDTO implements Serializable {
     @Schema(description = "地址信息")
     public static class AddressDTO implements Serializable {
         private static final long serialVersionUID = 1L;
+        /** 省份。 */
         @Schema(description = "省份", example = "广东省")
         private String province;
+        /** 城市。 */
         @Schema(description = "城市", example = "深圳市")
         private String city;
+        /** 区县。 */
         @Schema(description = "区县", example = "南山区")
         private String district;
+        /** 街道和门牌号。 */
         @Schema(description = "详细地址", example = "科技园南区")
         private String detail;
+        /** 邮政编码。 */
         @Schema(description = "邮编", example = "518000")
         private String zipCode;
+        /** 完整收货地址。 */
         @Schema(description = "完整地址", example = "广东省深圳市南山区科技园南区")
         private String fullAddress;
 
+        /**
+         * 创建收货地址视图。
+         */
         public AddressDTO() {
         }
 
+        /** @return 省份 */
         public String getProvince() {
             return this.province;
         }
 
+        /** @return 城市 */
         public String getCity() {
             return this.city;
         }
 
+        /** @return 区县 */
         public String getDistrict() {
             return this.district;
         }
 
+        /** @return 街道和门牌号 */
         public String getDetail() {
             return this.detail;
         }
 
+        /** @return 邮政编码 */
         public String getZipCode() {
             return this.zipCode;
         }
 
+        /** @return 完整收货地址 */
         public String getFullAddress() {
             return this.fullAddress;
         }
 
+        /**
+         * 设置省份。
+         *
+         * @param province 省份
+         */
         public void setProvince(final String province) {
             this.province = province;
         }
 
+        /**
+         * 设置城市。
+         *
+         * @param city 城市
+         */
         public void setCity(final String city) {
             this.city = city;
         }
 
+        /**
+         * 设置区县。
+         *
+         * @param district 区县
+         */
         public void setDistrict(final String district) {
             this.district = district;
         }
 
+        /**
+         * 设置街道和门牌号。
+         *
+         * @param detail 街道和门牌号
+         */
         public void setDetail(final String detail) {
             this.detail = detail;
         }
 
+        /**
+         * 设置邮政编码。
+         *
+         * @param zipCode 邮政编码
+         */
         public void setZipCode(final String zipCode) {
             this.zipCode = zipCode;
         }
 
+        /**
+         * 设置完整收货地址。
+         *
+         * @param fullAddress 完整收货地址
+         */
         public void setFullAddress(final String fullAddress) {
             this.fullAddress = fullAddress;
         }
@@ -212,6 +257,12 @@ public class OrderDTO implements Serializable {
             return true;
         }
 
+        /**
+         * 检查相等性比较的类型兼容性。
+         *
+         * @param other 参与比较的对象
+         * @return 该对象是否可与当前类型比较
+         */
         protected boolean canEqual(final java.lang.Object other) {
             return other instanceof OrderDTO.AddressDTO;
         }
@@ -249,76 +300,128 @@ public class OrderDTO implements Serializable {
     @Schema(description = "订单项信息")
     public static class OrderItemDTO implements Serializable {
         private static final long serialVersionUID = 1L;
+        /** 记录标识。 */
         @Schema(description = "订单项ID", example = "1")
         private Long id;
+        /** 商品标识。 */
         @Schema(description = "商品ID", example = "P001")
         private String productId;
+        /** 商品名称。 */
         @Schema(description = "商品名称", example = "iPhone 15 Pro")
         private String productName;
+        /** 购买数量。 */
         @Schema(description = "数量", example = "1")
         private Integer quantity;
+        /** 商品单价。 */
         @Schema(description = "单价", example = "8999.00")
         private java.math.BigDecimal unitPrice;
+        /** 明细小计。 */
         @Schema(description = "总价", example = "8999.00")
         private java.math.BigDecimal totalPrice;
+        /** 币种。 */
         @Schema(description = "货币类型", example = "CNY")
         private String currency;
 
+        /**
+         * 创建订单明细视图。
+         */
         public OrderItemDTO() {
         }
 
+        /** @return 订单标识 */
         public Long getId() {
             return this.id;
         }
 
+        /** @return 商品标识 */
         public String getProductId() {
             return this.productId;
         }
 
+        /** @return 商品名称 */
         public String getProductName() {
             return this.productName;
         }
 
+        /** @return 购买数量 */
         public Integer getQuantity() {
             return this.quantity;
         }
 
+        /** @return 商品单价 */
         public java.math.BigDecimal getUnitPrice() {
             return this.unitPrice;
         }
 
+        /** @return 明细小计 */
         public java.math.BigDecimal getTotalPrice() {
             return this.totalPrice;
         }
 
+        /** @return 币种 */
         public String getCurrency() {
             return this.currency;
         }
 
+        /**
+         * 设置订单标识。
+         *
+         * @param id 订单标识
+         */
         public void setId(final Long id) {
             this.id = id;
         }
 
+        /**
+         * 设置商品标识。
+         *
+         * @param productId 商品标识
+         */
         public void setProductId(final String productId) {
             this.productId = productId;
         }
 
+        /**
+         * 设置商品名称。
+         *
+         * @param productName 商品名称
+         */
         public void setProductName(final String productName) {
             this.productName = productName;
         }
 
+        /**
+         * 设置购买数量。
+         *
+         * @param quantity 购买数量
+         */
         public void setQuantity(final Integer quantity) {
             this.quantity = quantity;
         }
 
+        /**
+         * 设置商品单价。
+         *
+         * @param unitPrice 商品单价
+         */
         public void setUnitPrice(final java.math.BigDecimal unitPrice) {
             this.unitPrice = unitPrice;
         }
 
+        /**
+         * 设置明细小计。
+         *
+         * @param totalPrice 明细小计
+         */
         public void setTotalPrice(final java.math.BigDecimal totalPrice) {
             this.totalPrice = totalPrice;
         }
 
+        /**
+         * 设置币种。
+         *
+         * @param currency 币种
+         */
         public void setCurrency(final String currency) {
             this.currency = currency;
         }
@@ -357,6 +460,12 @@ public class OrderDTO implements Serializable {
             return true;
         }
 
+        /**
+         * 检查相等性比较的类型兼容性。
+         *
+         * @param other 参与比较的对象
+         * @return 该对象是否可与当前类型比较
+         */
         protected boolean canEqual(final java.lang.Object other) {
             return other instanceof OrderDTO.OrderItemDTO;
         }
@@ -388,12 +497,17 @@ public class OrderDTO implements Serializable {
         }
     }
 
+    /**
+     * 创建订单详情。
+     */
     public OrderDTO() {
     }
 
     /**
      * 订单ID
      * 数据库主键，唯一标识一个订单
+     *
+     * @return 订单标识
      */
     public Long getId() {
         return this.id;
@@ -402,6 +516,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单号
      * 业务唯一标识，格式：ORD + 日期时间 + 随机数
+     *
+     * @return 订单号
      */
     public String getOrderNo() {
         return this.orderNo;
@@ -410,6 +526,8 @@ public class OrderDTO implements Serializable {
     /**
      * 用户ID
      * 订单所属用户的ID
+     *
+     * @return 下单用户标识
      */
     public Long getUserId() {
         return this.userId;
@@ -418,6 +536,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单状态
      * PENDING-待支付, PAID-已支付, SHIPPED-已发货, DELIVERED-已送达, COMPLETED-已完成, CANCELLED-已取消
+     *
+     * @return 订单状态
      */
     public OrderStatus getStatus() {
         return this.status;
@@ -426,6 +546,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单状态描述
      * 订单状态的中文描述，用于前端展示
+     *
+     * @return 订单状态说明
      */
     public String getStatusDescription() {
         return this.statusDescription;
@@ -434,6 +556,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单总金额
      * 订单所有商品的总金额，单位：元
+     *
+     * @return 订单总金额
      */
     public java.math.BigDecimal getTotalAmount() {
         return this.totalAmount;
@@ -442,6 +566,8 @@ public class OrderDTO implements Serializable {
     /**
      * 货币类型
      * 订单金额的货币类型，默认：CNY（人民币）
+     *
+     * @return 币种
      */
     public String getCurrency() {
         return this.currency;
@@ -450,6 +576,8 @@ public class OrderDTO implements Serializable {
     /**
      * 收货地址
      * 订单的收货地址信息
+     *
+     * @return 收货地址
      */
     public AddressDTO getShippingAddress() {
         return this.shippingAddress;
@@ -458,6 +586,8 @@ public class OrderDTO implements Serializable {
     /**
      * 备注
      * 用户下单时的备注信息
+     *
+     * @return 订单备注
      */
     public String getRemark() {
         return this.remark;
@@ -466,6 +596,8 @@ public class OrderDTO implements Serializable {
     /**
      * 支付时间
      * 订单支付完成的时间
+     *
+     * @return 支付时间
      */
     public LocalDateTime getPaidTime() {
         return this.paidTime;
@@ -474,6 +606,8 @@ public class OrderDTO implements Serializable {
     /**
      * 发货时间
      * 订单发货的时间
+     *
+     * @return 发货时间
      */
     public LocalDateTime getShippedTime() {
         return this.shippedTime;
@@ -482,6 +616,8 @@ public class OrderDTO implements Serializable {
     /**
      * 送达时间
      * 订单送达的时间
+     *
+     * @return 收货时间
      */
     public LocalDateTime getDeliveredTime() {
         return this.deliveredTime;
@@ -490,6 +626,8 @@ public class OrderDTO implements Serializable {
     /**
      * 创建时间
      * 订单创建的时间
+     *
+     * @return 创建时间
      */
     public LocalDateTime getCreatedAt() {
         return this.createdAt;
@@ -498,6 +636,8 @@ public class OrderDTO implements Serializable {
     /**
      * 更新时间
      * 订单最后更新的时间
+     *
+     * @return 更新时间
      */
     public LocalDateTime getUpdatedAt() {
         return this.updatedAt;
@@ -506,6 +646,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单项列表
      * 订单包含的所有商品项
+     *
+     * @return 订单明细列表
      */
     public List<OrderItemDTO> getItems() {
         return this.items;
@@ -514,6 +656,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单ID
      * 数据库主键，唯一标识一个订单
+     *
+     * @param id 订单标识
      */
     public void setId(final Long id) {
         this.id = id;
@@ -522,6 +666,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单号
      * 业务唯一标识，格式：ORD + 日期时间 + 随机数
+     *
+     * @param orderNo 订单号
      */
     public void setOrderNo(final String orderNo) {
         this.orderNo = orderNo;
@@ -530,6 +676,8 @@ public class OrderDTO implements Serializable {
     /**
      * 用户ID
      * 订单所属用户的ID
+     *
+     * @param userId 下单用户标识
      */
     public void setUserId(final Long userId) {
         this.userId = userId;
@@ -538,6 +686,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单状态
      * PENDING-待支付, PAID-已支付, SHIPPED-已发货, DELIVERED-已送达, COMPLETED-已完成, CANCELLED-已取消
+     *
+     * @param status 订单状态
      */
     public void setStatus(final OrderStatus status) {
         this.status = status;
@@ -546,6 +696,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单状态描述
      * 订单状态的中文描述，用于前端展示
+     *
+     * @param statusDescription 订单状态说明
      */
     public void setStatusDescription(final String statusDescription) {
         this.statusDescription = statusDescription;
@@ -554,6 +706,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单总金额
      * 订单所有商品的总金额，单位：元
+     *
+     * @param totalAmount 订单总金额
      */
     public void setTotalAmount(final java.math.BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
@@ -562,6 +716,8 @@ public class OrderDTO implements Serializable {
     /**
      * 货币类型
      * 订单金额的货币类型，默认：CNY（人民币）
+     *
+     * @param currency 币种
      */
     public void setCurrency(final String currency) {
         this.currency = currency;
@@ -570,6 +726,8 @@ public class OrderDTO implements Serializable {
     /**
      * 收货地址
      * 订单的收货地址信息
+     *
+     * @param shippingAddress 收货地址
      */
     public void setShippingAddress(final AddressDTO shippingAddress) {
         this.shippingAddress = shippingAddress;
@@ -578,6 +736,8 @@ public class OrderDTO implements Serializable {
     /**
      * 备注
      * 用户下单时的备注信息
+     *
+     * @param remark 订单备注
      */
     public void setRemark(final String remark) {
         this.remark = remark;
@@ -586,6 +746,8 @@ public class OrderDTO implements Serializable {
     /**
      * 支付时间
      * 订单支付完成的时间
+     *
+     * @param paidTime 支付时间
      */
     public void setPaidTime(final LocalDateTime paidTime) {
         this.paidTime = paidTime;
@@ -594,6 +756,8 @@ public class OrderDTO implements Serializable {
     /**
      * 发货时间
      * 订单发货的时间
+     *
+     * @param shippedTime 发货时间
      */
     public void setShippedTime(final LocalDateTime shippedTime) {
         this.shippedTime = shippedTime;
@@ -602,6 +766,8 @@ public class OrderDTO implements Serializable {
     /**
      * 送达时间
      * 订单送达的时间
+     *
+     * @param deliveredTime 收货时间
      */
     public void setDeliveredTime(final LocalDateTime deliveredTime) {
         this.deliveredTime = deliveredTime;
@@ -610,6 +776,8 @@ public class OrderDTO implements Serializable {
     /**
      * 创建时间
      * 订单创建的时间
+     *
+     * @param createdAt 创建时间
      */
     public void setCreatedAt(final LocalDateTime createdAt) {
         this.createdAt = createdAt;
@@ -618,6 +786,8 @@ public class OrderDTO implements Serializable {
     /**
      * 更新时间
      * 订单最后更新的时间
+     *
+     * @param updatedAt 更新时间
      */
     public void setUpdatedAt(final LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
@@ -626,6 +796,8 @@ public class OrderDTO implements Serializable {
     /**
      * 订单项列表
      * 订单包含的所有商品项
+     *
+     * @param items 订单明细列表
      */
     public void setItems(final List<OrderItemDTO> items) {
         this.items = items;
@@ -690,6 +862,12 @@ public class OrderDTO implements Serializable {
         return true;
     }
 
+    /**
+     * 检查相等性比较的类型兼容性。
+     *
+     * @param other 参与比较的对象
+     * @return 该对象是否可与当前类型比较
+     */
     protected boolean canEqual(final java.lang.Object other) {
         return other instanceof OrderDTO;
     }

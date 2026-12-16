@@ -74,6 +74,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 订单列表数据
+     *
+     * @return 当前页的订单列表
      */
     public List<OrderDTO> getRecords() {
         return this.records;
@@ -81,6 +83,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 总记录数
+     *
+     * @return 订单总数
      */
     public Long getTotal() {
         return this.total;
@@ -89,6 +93,8 @@ public class OrderPageResponse implements Serializable {
     /**
      * 当前页码
      * 从1开始
+     *
+     * @return 页码
      */
     public Integer getPageNum() {
         return this.pageNum;
@@ -96,6 +102,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 每页大小
+     *
+     * @return 每页记录数
      */
     public Integer getPageSize() {
         return this.pageSize;
@@ -104,6 +112,8 @@ public class OrderPageResponse implements Serializable {
     /**
      * 总页数
      * 根据总记录数和每页大小计算得出
+     *
+     * @return 总页数
      */
     public Integer getTotalPages() {
         return this.totalPages;
@@ -111,6 +121,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 是否有上一页
+     *
+     * @return 是否有上一页
      */
     public Boolean getHasPrevious() {
         return this.hasPrevious;
@@ -118,6 +130,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 是否有下一页
+     *
+     * @return 是否有下一页
      */
     public Boolean getHasNext() {
         return this.hasNext;
@@ -125,6 +139,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 订单列表数据
+     *
+     * @param records 当前页的订单列表
      */
     public void setRecords(final List<OrderDTO> records) {
         this.records = records;
@@ -132,6 +148,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 总记录数
+     *
+     * @param total 订单总数
      */
     public void setTotal(final Long total) {
         this.total = total;
@@ -140,6 +158,8 @@ public class OrderPageResponse implements Serializable {
     /**
      * 当前页码
      * 从1开始
+     *
+     * @param pageNum 页码
      */
     public void setPageNum(final Integer pageNum) {
         this.pageNum = pageNum;
@@ -147,6 +167,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 每页大小
+     *
+     * @param pageSize 每页记录数
      */
     public void setPageSize(final Integer pageSize) {
         this.pageSize = pageSize;
@@ -155,6 +177,8 @@ public class OrderPageResponse implements Serializable {
     /**
      * 总页数
      * 根据总记录数和每页大小计算得出
+     *
+     * @param totalPages 总页数
      */
     public void setTotalPages(final Integer totalPages) {
         this.totalPages = totalPages;
@@ -162,6 +186,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 是否有上一页
+     *
+     * @param hasPrevious 是否有上一页
      */
     public void setHasPrevious(final Boolean hasPrevious) {
         this.hasPrevious = hasPrevious;
@@ -169,6 +195,8 @@ public class OrderPageResponse implements Serializable {
 
     /**
      * 是否有下一页
+     *
+     * @param hasNext 是否有下一页
      */
     public void setHasNext(final Boolean hasNext) {
         this.hasNext = hasNext;
@@ -206,6 +234,12 @@ public class OrderPageResponse implements Serializable {
         return true;
     }
 
+    /**
+     * 检查相等性比较的类型兼容性。
+     *
+     * @param other 参与比较的对象
+     * @return 该对象是否可与当前类型比较
+     */
     protected boolean canEqual(final java.lang.Object other) {
         return other instanceof OrderPageResponse;
     }
@@ -236,6 +270,9 @@ public class OrderPageResponse implements Serializable {
         return "OrderPageResponse(records=" + this.getRecords() + ", total=" + this.getTotal() + ", pageNum=" + this.getPageNum() + ", pageSize=" + this.getPageSize() + ", totalPages=" + this.getTotalPages() + ", hasPrevious=" + this.getHasPrevious() + ", hasNext=" + this.getHasNext() + ")";
     }
 
+    /**
+     * 创建订单分页结果。
+     */
     public OrderPageResponse() {
     }
 
