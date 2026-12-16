@@ -60,6 +60,9 @@ def sbom_components(path):
     graph = bom.get("dependencies") or []
     if bom.get("bomFormat") != "CycloneDX" or not components or not graph:
         raise ValueError("Release SBOM is empty or lacks a dependency graph")
+    root = (bom.get("metadata") or {}).get("component") or {}
+    if root.get("bom-ref"):
+        components = [root] + components
     result = set()
     refs = set()
     for component in components:
