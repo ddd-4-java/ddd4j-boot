@@ -1,9 +1,9 @@
 package io.ddd4j.boot.sample.reactive;
 
-import io.ddd4j.sample.domain.goods.model.GoodsSku;
-import io.ddd4j.sample.domain.goods.model.GoodsSpu;
-import io.ddd4j.sample.domain.trade.event.TradeOrderPaymentConfirmed;
-import io.ddd4j.sample.infrastructure.r2dbc.R2dbcTradeSession;
+import io.ddd4j.boot.sample.trade.domain.goods.model.GoodsSku;
+import io.ddd4j.boot.sample.trade.domain.goods.model.GoodsSpu;
+import io.ddd4j.boot.sample.trade.domain.trade.event.TradeOrderPaymentConfirmed;
+import io.ddd4j.boot.sample.trade.infrastructure.r2dbc.R2dbcTradeSession;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -17,6 +17,7 @@ import org.testcontainers.containers.MySQLContainer;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -28,6 +29,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 
 class ReactiveCatalogTest {
     private static final MySQLContainer<?> DATABASE = new MySQLContainer<>("mysql:8.4")
+            .withTmpFs(Map.of("/var/lib/mysql", "rw,size=512m"))
             .withInitScripts("db/catalog-trade/V1_0_0__catalog_trade.sql",
                     "db/catalog-trade/V1_0_1__trade_order_payment_receipt.sql");
     private static ConfigurableApplicationContext context;

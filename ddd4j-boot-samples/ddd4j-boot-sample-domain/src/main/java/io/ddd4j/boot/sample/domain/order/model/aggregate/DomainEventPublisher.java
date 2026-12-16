@@ -14,6 +14,8 @@ public class DomainEventPublisher {
 
     /**
      * 发布领域事件
+     *
+     * @param event 订单领域事件
      */
     public void publish(DomainEvent event) {
         if (event != null) {
@@ -23,6 +25,8 @@ public class DomainEventPublisher {
 
     /**
      * 获取所有领域事件
+     *
+     * @return 待发布的领域事件
      */
     public List<DomainEvent> getDomainEvents() {
         return new ArrayList<>(domainEvents);
