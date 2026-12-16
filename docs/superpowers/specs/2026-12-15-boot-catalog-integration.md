@@ -26,9 +26,9 @@ flowchart LR
 ## Boot 3.x 可直接修改的交易示例
 
 - 在 ddd4j-boot-samples 中提供 ddd4j-boot-sample-client、domain、app、bootstrap、infrastructure-common、infrastructure-jpa、infrastructure-mybatis、infrastructure-mybatisplus、infrastructure-r2dbc、infrastructure-panache 十个同前缀的源码模块。合并到已存在的三个分层模块时保留原有订单 API 和调用方。
-- HTTP 适配与测试工具分别落在本地 adapter-http、testkit。使用独立的 io.ddd4j.boot.sample.trade 包，包含 Mapper XML、SPI、校验和测试。禁止两个宿主直接或间接依赖外部 ddd4j-sample-* 构件。框架能力继续来自 DDD4J 和 Boot Starter。
+- HTTP 适配与测试工具分别落在本地 adapter-http、testkit。使用独立的 io.ddd4j.boot.sample.trade 包，包含 Mapper XML、SPI、校验和测试。禁止八个入口直接或间接依赖外部 ddd4j-sample-* 构件。框架能力继续来自 DDD4J 和 Boot Starter。
 - 从只有框架依赖的 Maven 仓库构建两种宿主和独立的 Panache 模块，校验测试与最终 JAR 的代码来源。验证 Panache 的实体索引和 SPI，避免将 Quarkus 运行时带到 Spring 应用。测试工具只用于测试。
-- 通过本地示例说明从请求、命令、聚合、事务、SQL 到响应的修改入口和失败路径。可在没有相邻示例源码的环境完成打包和四组 HTTP 验收。
+- 通过本地示例说明从请求、命令、聚合、事务、SQL 到响应的修改入口和失败路径。可在没有相邻示例源码的环境完成打包和八组 HTTP 验收。
 
 ## 3.2.x 与 3.4.x 参考基线对齐
 
@@ -36,7 +36,7 @@ flowchart LR
 
 - 使用对应版本的 DDD4J 框架构件。交易业务代码完全由本次 Boot reactor 构建。MVC 由 Spring 管理同步事务、Mapper 代理和实体管理器，失败回滚，不得让事件早于事务提交。WebFlux 的订阅取消必须回滚主表及子表写入并释放连接。
 - 验证 MVC 三种仓储、两种鉴权和响应式交易的实际执行报告，缺少、失败、跳过或重复的必需场景均不能算作通过。比较测试类路径、本地模块产物和可执行 JAR 内嵌构件的 SHA-256，拒绝同版本旧内容。
-- 直接从最终 JAR 启动 MyBatis、JPA 配 Shiro、MyBatis-Plus 配 Sa-Token、R2DBC 四组演示，校验租户、支付冲突、重放、履约及 MVC 投影读写。只使用脚本本次创建的临时 MySQL，完成、异常或中断后回收资源。
+- 直接从最终 JAR 启动 两栈各四种演示，校验租户、支付冲突、重放、履约及 MVC 投影读写。只使用脚本本次创建的临时 MySQL，完成、异常或中断后回收资源。
 
 ## 共享构件与许可验收
 
@@ -48,3 +48,10 @@ flowchart LR
 - 以实际解析的 Spring Framework 组件为准，检查已知安全补丁下限及混用版本。企业补丁必须由已授权的 Maven 仓库提供，禁止用本地重命名构件或跨代替换通过验收。
 - Javalin 的直接和传递依赖必须收敛，真实本地 HTTP 请求应能通过自动装配的路由并正常关闭。日志实现调整须验证启动和许可证双选声明，不能仅依据版本号变更放行。
 - 同时保留全量第三方依赖清单和各成品的分发证据。禁止删除实际运行时依赖、放宽许可规则或把未知许可当作许可通过。
+
+## 八个 Spring Boot 入口（2026-12-16）
+
+- 复用本地十二个共享模块。webmvc 和 webflux 各提供基础交易、cqrs、shiro、satoken 四个独立可执行模块。基础模块的普通 JAR 复用同栈装配，测试辅助类仅进入测试类路径。用户只需选择示例和存储实现。
+- 两个 CQRS 入口都要验证命令写入、投影推进前不可见、更新后可读和跨租户隔离。响应式操作不得在事件循环上等待同步结果，原有取消回滚测试保留。
+- 四个鉴权入口必须实际验证身份、读写权限、租户、退出和撤销，配置与入口不符时拒绝启动。MVC 原有鉴权场景保留对 CQRS 的权限校验。
+- 每个入口以独立启动类、具名测试、构件来源和临时 MySQL 上的最终可执行包 HTTP 请求验收。原有订单和 Starter 示例独立保留。

@@ -29,17 +29,23 @@
         <module>ddd4j-boot-sample-client</module>
         <module>ddd4j-boot-sample-domain</module>
         <module>ddd4j-boot-sample-app</module>
+        <module>ddd4j-boot-sample-bootstrap</module>
         <module>ddd4j-boot-sample-adapter-http</module>
         <module>ddd4j-boot-sample-infrastructure-common</module>
         <module>ddd4j-boot-sample-infrastructure-jpa</module>
         <module>ddd4j-boot-sample-infrastructure-mybatis</module>
         <module>ddd4j-boot-sample-infrastructure-mybatisplus</module>
-        <module>ddd4j-boot-sample-infrastructure-r2dbc</module>
         <module>ddd4j-boot-sample-infrastructure-panache</module>
+        <module>ddd4j-boot-sample-infrastructure-r2dbc</module>
         <module>ddd4j-boot-sample-testkit</module>
-        <module>ddd4j-boot-sample-bootstrap</module>
-        <module>ddd4j-boot-sample-catalog</module>
-        <module>ddd4j-boot-sample-catalog-webflux</module>
+        <module>ddd4j-boot-sample-webmvc</module>
+        <module>ddd4j-boot-sample-webmvc-cqrs</module>
+        <module>ddd4j-boot-sample-webmvc-shiro</module>
+        <module>ddd4j-boot-sample-webmvc-satoken</module>
+        <module>ddd4j-boot-sample-webflux</module>
+        <module>ddd4j-boot-sample-webflux-cqrs</module>
+        <module>ddd4j-boot-sample-webflux-shiro</module>
+        <module>ddd4j-boot-sample-webflux-satoken</module>
         <!-- DDD 分层架构示例（Level 2）：充血 Model + BaseRepository + DDD 注解 -->
         <module>ddd4j-boot-sample-layered</module>
         <module>ddd4j-boot-sample-adapter</module>
