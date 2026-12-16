@@ -1,8 +1,8 @@
 package io.ddd4j.boot.sample.app.order.command;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import javax.validation.constraints.NotBlank;
+
 import java.io.Serializable;
 
 /**
@@ -17,48 +17,79 @@ import java.io.Serializable;
 @Schema(description = "发货订单请求")
 public class ShipOrderCommand implements Serializable {
     private static final long serialVersionUID = 1L;
+    /** 订单标识。 */
     @Schema(description = "订单ID", example = "1")
     private Long orderId;
+    /** 订单号。 */
     @Schema(description = "订单号", example = "ORD1234567890")
     private String orderNo;
+    /** 物流公司。 */
     @Schema(description = "物流公司", example = "顺丰快递", required = true)
     @NotBlank(message = "物流公司不能为空")
     private String logisticsCompany;
+    /** 物流单号。 */
     @Schema(description = "物流单号", example = "SF1234567890", required = true)
     @NotBlank(message = "物流单号不能为空")
     private String trackingNumber;
 
+    /**
+     * 创建发货命令。
+     */
     public ShipOrderCommand() {
     }
 
+    /** @return 订单标识 */
     public Long getOrderId() {
         return this.orderId;
     }
 
+    /** @return 订单号 */
     public String getOrderNo() {
         return this.orderNo;
     }
 
+    /** @return 物流公司 */
     public String getLogisticsCompany() {
         return this.logisticsCompany;
     }
 
+    /** @return 物流单号 */
     public String getTrackingNumber() {
         return this.trackingNumber;
     }
 
+    /**
+     * 设置订单标识。
+     *
+     * @param orderId 订单标识
+     */
     public void setOrderId(final Long orderId) {
         this.orderId = orderId;
     }
 
+    /**
+     * 设置订单号。
+     *
+     * @param orderNo 订单号
+     */
     public void setOrderNo(final String orderNo) {
         this.orderNo = orderNo;
     }
 
+    /**
+     * 设置物流公司。
+     *
+     * @param logisticsCompany 物流公司
+     */
     public void setLogisticsCompany(final String logisticsCompany) {
         this.logisticsCompany = logisticsCompany;
     }
 
+    /**
+     * 设置物流单号。
+     *
+     * @param trackingNumber 物流单号
+     */
     public void setTrackingNumber(final String trackingNumber) {
         this.trackingNumber = trackingNumber;
     }
@@ -86,6 +117,12 @@ public class ShipOrderCommand implements Serializable {
         return true;
     }
 
+    /**
+     * 检查相等性比较的类型兼容性。
+     *
+     * @param other 参与比较的对象
+     * @return 该对象是否可与当前类型比较
+     */
     protected boolean canEqual(final java.lang.Object other) {
         return other instanceof ShipOrderCommand;
     }

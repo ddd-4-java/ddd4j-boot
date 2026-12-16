@@ -21,6 +21,10 @@ public interface OrderMapper {
 
     /**
      * 命令转领域对象
+     *
+     * @param command 下单命令
+     * @param orderNo 分配给新订单的业务编号
+     * @return 待保存的订单聚合
      */
     default Order toDomain(CreateOrderCommand command, String orderNo) {
         List<OrderItem> items = command.getItems().stream()
@@ -47,6 +51,9 @@ public interface OrderMapper {
 
     /**
      * 领域对象转DTO
+     *
+     * @param order 订单聚合
+     * @return 订单详情，输入为空时返回空
      */
     default OrderDTO toDTO(Order order) {
         if (order == null) {
@@ -77,6 +84,9 @@ public interface OrderMapper {
 
     /**
      * 地址转DTO
+     *
+     * @param address 订单收货地址
+     * @return 收货地址详情，输入为空时返回空
      */
     default OrderDTO.AddressDTO toAddressDTO(Address address) {
         if (address == null) {
@@ -94,6 +104,9 @@ public interface OrderMapper {
 
     /**
      * 订单项转DTO
+     *
+     * @param item 订单明细
+     * @return 明细视图，输入为空时返回空
      */
     default OrderDTO.OrderItemDTO toItemDTO(OrderItem item) {
         if (item == null) {
@@ -112,6 +125,9 @@ public interface OrderMapper {
 
     /**
      * 订单列表转DTO列表
+     *
+     * @param orders 待转换的订单列表
+     * @return 按原顺序排列的订单详情
      */
     List<OrderDTO> toDTOList(List<Order> orders);
 }

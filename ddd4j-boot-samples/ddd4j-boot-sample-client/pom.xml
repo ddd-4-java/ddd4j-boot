@@ -5,9 +5,9 @@
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <!-- 特别注意：真实的业务系统应继承 ddd4j-boot-parent -->
-        <artifactId>ddd4j-boot-samples</artifactId>
+        <artifactId>ddd4j-boot-dependencies</artifactId>
         <version>${revision}</version>
-        <relativePath>../pom.xml</relativePath>
+        <relativePath>../../ddd4j-boot-dependencies/pom.xml</relativePath>
     </parent>
 
     <artifactId>ddd4j-boot-sample-client</artifactId>
@@ -16,6 +16,8 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <maven.install.skip>true</maven.install.skip>
     </properties>
 
     <dependencies>
@@ -44,6 +46,10 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
         </dependency>
     </dependencies>
 

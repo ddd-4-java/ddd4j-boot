@@ -87,6 +87,9 @@ public class Ddd4jWebMvcAutoConfiguration implements DisposableBean {
     /**
      * Boot 已提供 RequestContextFilter、LocaleResolver 与 MVC Validator；此处只装配 ddd4j 的
      * 请求生命周期、鉴权和幂等基础设施，避免覆盖 Spring Boot 的同名 Bean。
+     *
+     * @param environment Spring 环境提供当前生效的配置集
+     * @return 随环境读取配置集的管理器
      */
     @Bean
     @ConditionalOnMissingBean
