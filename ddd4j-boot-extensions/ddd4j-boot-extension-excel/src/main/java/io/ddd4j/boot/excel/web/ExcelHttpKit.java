@@ -31,12 +31,12 @@ import java.util.List;
  * }</pre>
  *
  * <h2>Bean 注入（推荐，可与 ExcelProperties 联动）</h2>
- * <pre>{@code
- * @Autowired
+ * <pre><code>
+ * &#64;Autowired
  * private ExcelHttpKit excelHttpKit;
  *
  * excelHttpKit.download(response, "订单.xlsx", bytes);
- * }</pre>
+ * </code></pre>
  *
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  */
