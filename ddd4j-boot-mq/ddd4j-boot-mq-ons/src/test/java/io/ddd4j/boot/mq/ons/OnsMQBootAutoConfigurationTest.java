@@ -1,15 +1,15 @@
 package io.ddd4j.boot.mq.ons;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.aliyun.openservices.ons.api.Producer;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -27,21 +27,21 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class OnsMQBootAutoConfigurationTest {
 
-    private static final AtomicInteger PRODUCER_STARTS = new AtomicInteger();
+    private final AtomicInteger producerStarts = new AtomicInteger();
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(Ddd4jMQAutoConfiguration.class, OnsMQBootAutoConfiguration.class))
-            .withUserConfiguration(TestProducerConfiguration.class)
+            .withInitializer(context -> context.getBeanFactory().addBeanPostProcessor(
+                    onsProducerTestFixture(context.getBeanFactory())))
             .withPropertyValues("ddd4j.mq.enabled=true", "ddd4j.mq.broker=ons");
 
     @Test
     void defaultAssemblyShouldCreateClientAndProperties() {
-        PRODUCER_STARTS.set(0);
         runner.run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context).hasSingleBean(OnsMQClient.class);
             assertThat(context).hasSingleBean(OnsProperties.class);
-            assertThat(PRODUCER_STARTS.get()).isPositive();
+            assertThat(producerStarts.get()).isEqualTo(1);
             assertThat(context.getBean(OnsMQClient.class).startupStatus().snapshot().state())
                     .isEqualTo(MQStartupState.READY);
         });
@@ -86,56 +86,58 @@ class OnsMQBootAutoConfigurationTest {
     @Test
     void customClientShouldTakePrecedence() {
         runner.withUserConfiguration(CustomClientConfiguration.class)
-                .run(context -> assertThat(context.getBean(OnsMQClient.class))
-                        .isSameAs(context.getBean("customOnsMQClient")));
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).hasSingleBean(OnsMQClient.class);
+                    CustomClientConfiguration custom = context.getBean(CustomClientConfiguration.class);
+                    assertThat(context.getBean(OnsMQClient.class)).isSameAs(custom.client);
+                    assertThat(context.getBean("customOnsMQClient")).isSameAs(custom.client);
+                    assertThat(context).doesNotHaveBean("onsMQClient");
+                    assertThat(producerStarts.get()).isZero();
+                    assertThat(custom.starts.get()).isEqualTo(1);
+                    assertThat(custom.client.startupStatus().snapshot().state()).isEqualTo(MQStartupState.READY);
+                });
     }
 
     @Configuration(proxyBeanMethods = false)
     static class CustomClientConfiguration {
 
+        private final AtomicInteger starts = new AtomicInteger();
+        private final OnsMQClient client = new OnsMQClient(producer(starts), new OnsProperties());
+
         @Bean
         OnsMQClient customOnsMQClient() {
-            return new OnsMQClient(TestProducerConfiguration.producer(), new OnsProperties());
+            return client;
         }
     }
 
-    @Configuration(proxyBeanMethods = false)
-    static class TestProducerConfiguration {
-
-        @Bean
-        static BeanPostProcessor onsProducerTestFixture() {
-            return new BeanPostProcessor() {
-                @Override
-                public Object postProcessBeforeInitialization(Object bean, String beanName) {
-                    if (bean instanceof OnsMQClient) {
-                        try {
-                            Field field = OnsMQClient.class.getDeclaredField("producer");
-                            field.setAccessible(true);
-                            field.set(bean, producer());
-                        } catch (ReflectiveOperationException exception) {
-                            throw new IllegalStateException("Cannot inject test ONS producer", exception);
-                        }
-                    }
-                    return bean;
+    private BeanPostProcessor onsProducerTestFixture(BeanFactory beanFactory) {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessBeforeInitialization(Object bean, String beanName) {
+                // 默认 Bean 先由自动配置创建，随后仅为它提供离线生产者。用户实例必须原样保留。
+                if ("onsMQClient".equals(beanName) && bean instanceof OnsMQClient) {
+                    return new OnsMQClient(producer(producerStarts), beanFactory.getBean(OnsProperties.class));
                 }
-            };
-        }
+                return bean;
+            }
+        };
+    }
 
-        static Producer producer() {
-            return (Producer) Proxy.newProxyInstance(Producer.class.getClassLoader(),
-                    new Class<?>[] {Producer.class}, (proxy, method, args) -> {
-                        if ("start".equals(method.getName())) {
-                            PRODUCER_STARTS.incrementAndGet();
-                            return null;
-                        }
-                        if ("isStarted".equals(method.getName())) {
-                            return true;
-                        }
-                        if ("isClosed".equals(method.getName())) {
-                            return false;
-                        }
+    private static Producer producer(AtomicInteger starts) {
+        return (Producer) Proxy.newProxyInstance(Producer.class.getClassLoader(),
+                new Class<?>[] {Producer.class}, (proxy, method, args) -> {
+                    if ("start".equals(method.getName())) {
+                        starts.incrementAndGet();
                         return null;
-                    });
-        }
+                    }
+                    if ("isStarted".equals(method.getName())) {
+                        return true;
+                    }
+                    if ("isClosed".equals(method.getName())) {
+                        return false;
+                    }
+                    return null;
+                });
     }
 }
