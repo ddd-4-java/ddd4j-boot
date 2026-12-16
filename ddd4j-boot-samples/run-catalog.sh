@@ -4,18 +4,30 @@ set -euo pipefail
 
 samples=$(cd "$(dirname "$0")" && pwd)
 adapter=${1:-mybatis}
-auth=${2:-local}
-module=ddd4j-boot-sample-catalog
-case "$adapter/$auth" in
-  r2dbc/local) module+=-webflux ;;
-  jpa/local|jpa/shiro|jpa/satoken|mybatis/local|mybatis/shiro|mybatis/satoken|mybatisplus/local|mybatisplus/shiro|mybatisplus/satoken) ;;
-  *) echo "用法 $0 {jpa|mybatis|mybatisplus|r2dbc} [local|shiro|satoken]，R2DBC 仅支持 local" >&2; exit 2 ;;
+scenario=${2:-local}
+usage() {
+  echo "用法 $0 {jpa|mybatis|mybatisplus|r2dbc} [local|cqrs|shiro|satoken]" >&2
+  exit 2
+}
+[[ $# -le 2 ]] || usage
+case "$adapter" in
+  r2dbc) module=ddd4j-boot-sample-webflux ;;
+  jpa|mybatis|mybatisplus) module=ddd4j-boot-sample-webmvc ;;
+  *) usage ;;
 esac
-if [[ $auth != local ]]; then
-  : "${CATALOG_READER_PASSWORD:?请设置只读账号口令}"
-  : "${CATALOG_WRITER_PASSWORD:?请设置写入账号口令}"
-fi
-jar="$samples/$module/target/$module.jar"
+auth=local
+case "$scenario" in
+  local) ;;
+  cqrs) module+=-cqrs ;;
+  shiro|satoken)
+    : "${CATALOG_READER_PASSWORD:?请设置只读账号口令}"
+    : "${CATALOG_WRITER_PASSWORD:?请设置写入账号口令}"
+    auth=$scenario
+    module+="-$scenario"
+    ;;
+  *) usage ;;
+esac
+jar="$samples/$module/target/$module-exec.jar"
 if [[ ! -r $jar ]]; then
   echo "请先执行 CATALOG.md 中的 Maven package 命令，缺少 $jar" >&2
   exit 1

@@ -18,17 +18,22 @@ PROVIDER = "io.ddd4j.boot.sample.trade.infrastructure.panache.PanacheTradeSessio
 SPI = "META-INF/services/io.ddd4j.boot.sample.trade.infrastructure.CatalogDatabase$Adapter"
 
 
-def component(samples, suffix, resources=None, version=VERSION):
+def component(samples, suffix, resources=None, version=VERSION, tests=False):
     artifact = PREFIX + suffix
     target = samples / artifact / "target"
-    jar = target / f"{artifact}-{VERSION}.jar"
+    if suffix.startswith(("webmvc", "webflux")):
+        jar = target / (artifact + ("-tests.jar" if tests else ".jar"))
+        entry = baseline.SUITES[artifact][0] if tests else baseline.LAUNCHERS[artifact]
+        resources = {entry.replace(".", "/") + ".class": suffix}
+    else:
+        jar = target / f"{artifact}-{VERSION}.jar"
     target.mkdir(parents=True, exist_ok=True)
     with ZipFile(jar, "w") as archive:
         archive.writestr(f"META-INF/maven/io.ddd4j.boot/{artifact}/pom.properties",
                          f"artifactId={artifact}\ngroupId=io.ddd4j.boot\nversion={version}\n")
         archive.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
         for name, data in (resources or {TRADE + "Example.class": suffix}).items():
-            path = target / "classes" / name
+            path = target / ("test-classes" if tests else "classes") / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(data, encoding="utf-8")
             archive.write(path, name)
@@ -45,42 +50,137 @@ class CatalogBaselineTest(unittest.TestCase):
     def host(self, name):
         self.module = self.samples / name
         reports = self.module / "target/surefire-reports"
-        reports.mkdir(parents=True)
+        reports.mkdir(parents=True, exist_ok=True)
         suite, methods, _ = baseline.SUITES[name]
         self.report = reports / ("TEST-" + suite + ".xml")
         self.suite = ET.Element("testsuite", name=suite, tests=str(len(methods)),
                                 skipped="0", failures="0", errors="0")
         for method in methods:
             ET.SubElement(self.suite, "testcase", classname=suite, name=method)
-        adapters = ["jpa", "mybatis", "mybatisplus"] if name == baseline.MVC else ["r2dbc"]
+        mvc = name.startswith(baseline.MVC)
+        adapters = ["jpa", "mybatis", "mybatisplus"] if mvc else ["r2dbc"]
         libs = ["app", "client", "domain", "adapter-http", "bootstrap", "infrastructure-common"]
+        if name not in (baseline.MVC, baseline.FLUX):
+            libs.append("webmvc" if mvc else "webflux")
+        if name in (baseline.MVC + "-shiro", baseline.MVC + "-satoken"):
+            libs.append("webmvc-cqrs")
         self.deps = [component(self.samples, suffix) for suffix in libs + ["infrastructure-" + a for a in adapters]]
+        self.plain = component(self.samples, name[len(PREFIX):])
         self.classpath = [self.module / "target/classes", self.module / "target/test-classes"] + self.deps
-        if name == baseline.MVC:
+        if mvc:
             self.classpath.append(component(self.samples, "testkit"))
+        if name not in (baseline.MVC, baseline.FLUX, baseline.FLUX + "-cqrs"):
+            self.classpath.append(component(self.samples, "webmvc" if mvc else "webflux", tests=True))
         props = ET.SubElement(self.suite, "properties")
         self.property = ET.SubElement(props, "property", name="surefire.test.class.path")
         self.package(self.deps)
 
-    def package(self, libs):
-        with ZipFile(self.module / "target" / (self.module.name + ".jar"), "w") as jar:
+    def package(self, libs, start=None, payload=None):
+        launch = baseline.LAUNCHERS[self.module.name]
+        self.executable = self.module / "target" / (self.module.name + "-exec.jar")
+        with ZipFile(self.executable, "w") as jar:
+            jar.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\r\nStart-Class: {start or launch}\r\n")
+            jar.writestr("BOOT-INF/classes/" + launch.replace(".", "/") + ".class",
+                         payload or self.module.name[len(PREFIX):])
             for dep in libs:
-                jar.write(dep, "BOOT-INF/lib/" + dep.name)
+                library = f"{dep.stem}-{VERSION}.jar" if dep.stem in baseline.SUITES else dep.name
+                jar.write(dep, "BOOT-INF/lib/" + library)
 
     def verify(self):
         self.property.set("value", os.pathsep.join(map(str, self.classpath)))
         ET.ElementTree(self.suite).write(self.report)
         return baseline.verify_module(self.module, VERSION)
 
+    def test_eight_launchers_have_independent_suites_and_reactor_modules(self):
+        expected = [PREFIX + stack + variant for stack in ("webmvc", "webflux")
+                    for variant in ("", "-cqrs", "-shiro", "-satoken")]
+        self.assertEqual(expected, list(baseline.SUITES))
+        self.assertEqual(8, len({suite for suite, _, _ in baseline.SUITES.values()}))
+        reactor = ET.parse(baseline.SAMPLES / "pom.xml")
+        modules = [m.text for path in ("{*}modules/{*}module", "{*}subprojects/{*}subproject")
+                   for m in reactor.findall(path)]
+        for module in expected:
+            pom = ET.parse(baseline.SAMPLES / module / "pom.xml")
+            plugin = pom.find("{*}build/{*}plugins/{*}plugin[{*}artifactId='spring-boot-maven-plugin']")
+            self.assertEqual(baseline.LAUNCHERS[module], plugin.findtext("{*}configuration/{*}mainClass"))
+            self.assertEqual("exec", plugin.findtext("{*}configuration/{*}classifier"))
+        self.assertEqual(expected, [m for m in modules if m in expected])
+        self.assertFalse(set(modules) & {PREFIX + "catalog", PREFIX + "catalog-webflux"})
+
     def test_matching_reports_and_runtime_jars(self):
         self.assertEqual((2, 7), self.verify())
         self.host(baseline.MVC)
-        self.assertEqual((5, 9), self.verify())
+        self.assertEqual((3, 9), self.verify())
         testkit = self.classpath.pop()
         with self.assertRaises(ValueError):
             self.verify()
         self.classpath.append(testkit)
         self.package(self.deps + [testkit])
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_specialists_use_their_own_suites_and_only_their_stack(self):
+        for name, tests, libraries in (
+            (baseline.MVC + "-cqrs", 3, 10), (baseline.FLUX + "-cqrs", 1, 8),
+            (baseline.MVC + "-shiro", 2, 11), (baseline.MVC + "-satoken", 2, 11),
+            (baseline.FLUX + "-shiro", 2, 8), (baseline.FLUX + "-satoken", 2, 8),
+        ):
+            with self.subTest(name=name):
+                self.host(name)
+                self.assertEqual((tests, libraries), self.verify())
+                self.suite.find("testcase").set("name", "unrelatedCase")
+                with self.assertRaises(ValueError):
+                    self.verify()
+
+    def test_classifier_is_required_on_test_path_and_forbidden_in_application(self):
+        self.host(baseline.MVC + "-shiro")
+        fixture = self.classpath.pop()
+        with self.assertRaises(ValueError):
+            self.verify()
+        self.classpath.append(fixture.parent / "test-classes")
+        self.assertEqual((2, 11), self.verify())
+        self.package(self.deps + [fixture])
+        with self.assertRaises(ValueError):
+            self.verify()
+        self.package(self.deps)
+        (fixture.parent / "test-classes" / "stale.class").write_bytes(b"old")
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_wrong_start_class_or_stale_host_payload_cannot_pass(self):
+        self.package(self.deps, start=baseline.LAUNCHERS[baseline.MVC])
+        with self.assertRaises(ValueError):
+            self.verify()
+        self.package(self.deps, payload="older")
+        with self.assertRaises(ValueError):
+            self.verify()
+        self.package(self.deps)
+        (self.plain.parent / "classes" / "application.properties").write_bytes(b"new")
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_surefire_additional_test_directory_is_not_another_runtime_library(self):
+        self.classpath.append(self.module / "target/test-classes")
+        self.assertEqual((2, 7), self.verify())
+        self.classpath.append(self.module / "target/test-classes")
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_missing_or_duplicated_host_directory_fails(self):
+        classes = self.classpath.pop(0)
+        with self.assertRaises(ValueError):
+            self.verify()
+        self.classpath.extend([classes, classes])
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_nested_specialist_dependencies_use_maven_coordinates(self):
+        self.host(baseline.MVC + "-satoken")
+        with ZipFile(self.executable) as jar:
+            self.assertIn("BOOT-INF/lib/" + baseline.MVC + "-cqrs-" + VERSION + ".jar", jar.namelist())
+        self.assertEqual((2, 11), self.verify())
+        with ZipFile(self.executable, "a") as jar:
+            jar.writestr("BOOT-INF/lib/" + baseline.MVC + ".jar", b"stale")
         with self.assertRaises(ValueError):
             self.verify()
 
@@ -209,14 +309,16 @@ class CatalogBuildTest(unittest.TestCase):
                 patch("sys.argv", ["verify_catalog_baseline.py", *args]), patch("builtins.print"), patch("subprocess.run") as run, \
                 patch.object(baseline, "verify_module", return_value=(2, 7)) as verify:
             baseline.main()
-            verify.assert_any_call(self.samples / baseline.FLUX, VERSION)
+            self.assertEqual(8, verify.call_count)
+            for module in baseline.SUITES:
+                verify.assert_any_call(self.samples / module, VERSION)
             return [call.args[0] for call in run.call_args_list]
 
     def test_boot_build_is_independent_and_includes_panache(self):
         for args in ([], ["--boot-only"]):
             build, http = self.commands(*args)
             self.assertEqual([str(self.root / "mvnw"), "-B", "-ntp", "-pl",
-                              f":{baseline.MVC},:{baseline.FLUX},:{PREFIX}infrastructure-panache",
+                              ",".join(":" + name for name in [*baseline.SUITES, baseline.PANACHE]),
                               "-am", "clean", "package"], build)
             self.assertEqual(str(self.samples / "verify-catalog.py"), http[-1])
 
