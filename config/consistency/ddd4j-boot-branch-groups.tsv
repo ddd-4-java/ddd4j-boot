@@ -12,3 +12,4 @@ branch	jdk_group	boot_line	ddd4j_line	registration_mode
 3.5.x	jdk17	3.5.x	2.0.x	imports
 4.0.x	jdk21	4.0.x	3.0.x	imports
 4.1.x	jdk21	4.1.x	3.0.x	imports
+4.2.x	jdk21	4.2.x	3.0.x	imports
