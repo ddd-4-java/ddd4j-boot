@@ -2,10 +2,10 @@ package io.ddd4j.boot.sample.catalog;
 
 import io.ddd4j.core.constant.ContextConstants;
 import io.ddd4j.core.context.ThreadContext;
-import io.ddd4j.sample.domain.goods.model.GoodsSku;
-import io.ddd4j.sample.domain.goods.model.GoodsSpu;
-import io.ddd4j.sample.domain.trade.repository.TradeSession;
-import io.ddd4j.sample.testkit.CatalogPersistenceAssertions;
+import io.ddd4j.boot.sample.trade.domain.goods.model.GoodsSku;
+import io.ddd4j.boot.sample.trade.domain.goods.model.GoodsSpu;
+import io.ddd4j.boot.sample.trade.domain.trade.repository.TradeSession;
+import io.ddd4j.boot.sample.trade.testkit.CatalogPersistenceAssertions;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,6 +21,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.MySQLContainer;
 
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CatalogApplicationTest {
     private static final MySQLContainer<?> DATABASE = new MySQLContainer<>("mysql:8.4")
+            .withTmpFs(Map.of("/var/lib/mysql", "rw,size=512m"))
             .withInitScripts("db/catalog-trade/V1_0_0__catalog_trade.sql",
                     "db/catalog-trade/V1_0_1__trade_order_payment_receipt.sql");
 

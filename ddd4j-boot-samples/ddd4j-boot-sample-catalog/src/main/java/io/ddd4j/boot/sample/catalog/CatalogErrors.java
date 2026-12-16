@@ -3,7 +3,7 @@ package io.ddd4j.boot.sample.catalog;
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.exception.AuthenticationException;
 import io.ddd4j.core.exception.AuthorizationException;
-import io.ddd4j.sample.adapter.http.spring.TradeFailureHandler;
+import io.ddd4j.boot.sample.trade.adapter.http.spring.TradeFailureHandler;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;

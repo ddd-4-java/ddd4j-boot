@@ -4,15 +4,15 @@ import io.ddd4j.annotation.api.ApiOperationLog;
 import io.ddd4j.annotation.api.ApiModule;
 import io.ddd4j.annotation.BusinessType;
 import io.ddd4j.core.api.R;
-import io.ddd4j.sample.client.vo.GoodsSpuVO;
-import io.ddd4j.sample.client.vo.TradeOrderVO;
-import io.ddd4j.sample.app.rbac.TradePermission;
-import io.ddd4j.sample.app.rbac.TradeAction;
+import io.ddd4j.boot.sample.trade.client.vo.GoodsSpuVO;
+import io.ddd4j.boot.sample.trade.client.vo.TradeOrderVO;
+import io.ddd4j.boot.sample.trade.app.rbac.TradePermission;
+import io.ddd4j.boot.sample.trade.app.rbac.TradeAction;
 import lombok.RequiredArgsConstructor;
-import io.ddd4j.sample.adapter.http.endpoint.CatalogCqrs;
-import io.ddd4j.sample.adapter.http.response.Reply;
-import io.ddd4j.sample.client.command.CreateGoodsSpuCmd;
-import io.ddd4j.sample.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.boot.sample.trade.adapter.http.endpoint.CatalogCqrs;
+import io.ddd4j.boot.sample.trade.adapter.http.response.Reply;
+import io.ddd4j.boot.sample.trade.client.command.CreateGoodsSpuCmd;
+import io.ddd4j.boot.sample.trade.client.command.PlaceTradeOrderCmd;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import static io.ddd4j.sample.adapter.http.spring.TradeResponses.respond;
+import static io.ddd4j.boot.sample.trade.adapter.http.spring.TradeResponses.respond;
 
 /** 通过命令总线处理写入，投影由独立接口推进。 */
 @ApiModule(module = "trade", business = "商品交易")

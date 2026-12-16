@@ -2,10 +2,10 @@ package io.ddd4j.boot.sample.reactive;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import io.ddd4j.annotation.api.RawResponse;
-import io.ddd4j.sample.adapter.http.endpoint.ReactiveCatalogApi;
-import io.ddd4j.sample.adapter.http.response.Reply;
-import io.ddd4j.sample.client.command.CreateGoodsSpuCmd;
-import io.ddd4j.sample.client.command.PlaceTradeOrderCmd;
+import io.ddd4j.boot.sample.trade.adapter.http.endpoint.ReactiveCatalogApi;
+import io.ddd4j.boot.sample.trade.adapter.http.response.Reply;
+import io.ddd4j.boot.sample.trade.client.command.CreateGoodsSpuCmd;
+import io.ddd4j.boot.sample.trade.client.command.PlaceTradeOrderCmd;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
