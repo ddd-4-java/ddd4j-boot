@@ -1,8 +1,8 @@
 package io.ddd4j.boot.sample.order;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.subject.memory.InMemorySubject;
+import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import io.ddd4j.sample.order.application.OrderApplicationService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -10,12 +10,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 仅负责将共享业务内核连接到 Boot 示例的本地适配器。
+ * 将本模块的订单应用服务连接到内存适配器。
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(OrderSampleProperties.class)
 public class OrderSampleConfiguration {
 
+    /**
+     * 为每个应用上下文创建一组内存端口。
+     *
+     * @return 内存订单适配器
+     */
     @Bean
     @ConditionalOnProperty(prefix = "ddd4j.sample.order", name = "infrastructure", havingValue = "in-memory",
             matchIfMissing = true)
@@ -23,6 +28,12 @@ public class OrderSampleConfiguration {
         return new InMemoryOrderAdapters();
     }
 
+    /**
+     * 使用本地适配器装配订单服务。
+     *
+     * @param adapters 实现订单所需端口的内存适配器
+     * @return 内存订单服务
+     */
     @Bean
     @ConditionalOnProperty(prefix = "ddd4j.sample.order", name = "infrastructure", havingValue = "in-memory",
             matchIfMissing = true)
@@ -32,6 +43,8 @@ public class OrderSampleConfiguration {
 
     /**
      * 本地示例的 Bearer Subject。生产应用应由 Sa-Token、Spring Security 或企业认证实现替换。
+     *
+     * @return 本地示例的身份提供者
      */
     @Bean
     public SubjectProvider subjectProvider() {

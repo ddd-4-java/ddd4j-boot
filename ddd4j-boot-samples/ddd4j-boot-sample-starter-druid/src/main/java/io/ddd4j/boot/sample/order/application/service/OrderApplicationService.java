@@ -34,6 +34,11 @@ public class OrderApplicationService {
     private final OrderDomainService orderDomainService;
     private final OrderMapper orderMapper = OrderMapper.INSTANCE;
 
+    /**
+     * 创建订单应用服务。
+     * @param orderRepository 订单仓储
+     * @param orderDomainService 订单领域服务
+     */
     public OrderApplicationService(OrderRepository orderRepository, OrderDomainService orderDomainService) {
         this.orderRepository = orderRepository;
         this.orderDomainService = orderDomainService;
@@ -41,6 +46,9 @@ public class OrderApplicationService {
 
     /**
      * 创建订单
+     *
+     * @param command 用例命令
+     * @return 新订单信息
      */
     @Transactional(rollbackFor = Exception.class)
     public OrderDTO createOrder(CreateOrderCommand command) {
@@ -62,6 +70,9 @@ public class OrderApplicationService {
 
     /**
      * 支付订单
+     *
+     * @param command 用例命令
+     * @return 支付后的订单信息
      */
     @Transactional(rollbackFor = Exception.class)
     public OrderDTO payOrder(PayOrderCommand command) {
@@ -86,6 +97,9 @@ public class OrderApplicationService {
 
     /**
      * 发货
+     *
+     * @param command 用例命令
+     * @return 发货后的订单信息
      */
     @Transactional(rollbackFor = Exception.class)
     public OrderDTO shipOrder(ShipOrderCommand command) {
@@ -105,6 +119,10 @@ public class OrderApplicationService {
 
     /**
      * 确认收货
+     *
+     * @param orderId 订单标识
+     * @param orderNo 订单号
+     * @return 确认收货后的订单信息
      */
     @Transactional(rollbackFor = Exception.class)
     public OrderDTO confirmDelivery(Long orderId, String orderNo) {
@@ -124,6 +142,10 @@ public class OrderApplicationService {
 
     /**
      * 完成订单
+     *
+     * @param orderId 订单标识
+     * @param orderNo 订单号
+     * @return 完成后的订单信息
      */
     @Transactional(rollbackFor = Exception.class)
     public OrderDTO completeOrder(Long orderId, String orderNo) {
@@ -143,6 +165,9 @@ public class OrderApplicationService {
 
     /**
      * 取消订单
+     *
+     * @param command 用例命令
+     * @return 取消后的订单信息
      */
     @Transactional(rollbackFor = Exception.class)
     public OrderDTO cancelOrder(CancelOrderCommand command) {
@@ -167,6 +192,9 @@ public class OrderApplicationService {
 
     /**
      * 根据ID查询订单
+     *
+     * @param id 实体标识
+     * @return 根据标识查询到的订单
      */
     public OrderDTO getOrderById(Long id) {
         return orderRepository.findById(id)
@@ -176,6 +204,9 @@ public class OrderApplicationService {
 
     /**
      * 根据订单号查询订单
+     *
+     * @param orderNo 订单号
+     * @return 根据订单号查询到的订单
      */
     public OrderDTO getOrderByOrderNo(String orderNo) {
         return orderRepository.findByOrderNo(orderNo)
@@ -185,6 +216,9 @@ public class OrderApplicationService {
 
     /**
      * 根据用户ID查询订单列表
+     *
+     * @param userId 用户标识
+     * @return 指定用户的订单列表
      */
     public List<OrderDTO> getOrdersByUserId(Long userId) {
         return orderRepository.findByUserId(userId).stream()

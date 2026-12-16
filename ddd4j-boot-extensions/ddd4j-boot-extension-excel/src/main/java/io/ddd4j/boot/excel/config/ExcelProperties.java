@@ -57,46 +57,72 @@ public class ExcelProperties {
      */
     private Style style = new Style();
 
+    /** @return 启用标志 */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /**
+     * 设置启用标志。
+     * @param enabled 启用标志
+     */
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
 
+    /** @return 每批处理的行数 */
     public int getBatchSize() {
         return batchSize;
     }
 
+    /**
+     * 设置每批处理的行数。
+     * @param batchSize 每批处理的行数
+     */
     public void setBatchSize(int batchSize) {
         this.batchSize = batchSize;
     }
 
+    /** @return 上传文件的大小上限（MB） */
     public int getMaxUploadMB() {
         return maxUploadMB;
     }
 
+    /**
+     * 设置上传文件的大小上限（MB）。
+     * @param maxUploadMB 上传文件的大小上限（MB）
+     */
     public void setMaxUploadMB(int maxUploadMB) {
         this.maxUploadMB = maxUploadMB;
     }
 
+    /** @return 字符编码 */
     public String getCharset() {
         return charset;
     }
 
+    /**
+     * 设置字符编码。
+     * @param charset 字符编码
+     */
     public void setCharset(String charset) {
         this.charset = charset;
     }
 
+    /** @return 工作表样式配置 */
     public Style getStyle() {
         return style;
     }
 
+    /**
+     * 设置工作表样式配置。
+     * @param style 工作表样式配置
+     */
     public void setStyle(Style style) {
         this.style = style;
     }
 
+    /** 设置工作表的边框、列宽和表头。 */
     public static class Style {
 
         /**
@@ -115,26 +141,41 @@ public class ExcelProperties {
          */
         private short headerRowHeight = 600;
 
+        /** @return 默认边框开关 */
         public boolean isDefaultBorder() {
             return defaultBorder;
         }
 
+        /**
+         * 设置默认边框开关。
+         * @param defaultBorder 默认边框开关
+         */
         public void setDefaultBorder(boolean defaultBorder) {
             this.defaultBorder = defaultBorder;
         }
 
+        /** @return 列宽自适应开关 */
         public boolean isAutoSizeColumn() {
             return autoSizeColumn;
         }
 
+        /**
+         * 设置列宽自适应开关。
+         * @param autoSizeColumn 列宽自适应开关
+         */
         public void setAutoSizeColumn(boolean autoSizeColumn) {
             this.autoSizeColumn = autoSizeColumn;
         }
 
+        /** @return 表头行高 */
         public short getHeaderRowHeight() {
             return headerRowHeight;
         }
 
+        /**
+         * 设置表头行高。
+         * @param headerRowHeight 表头行高
+         */
         public void setHeaderRowHeight(short headerRowHeight) {
             this.headerRowHeight = headerRowHeight;
         }

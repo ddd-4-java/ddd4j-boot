@@ -19,6 +19,8 @@ public class Ddd4jMicaMqttSubscribeGuardAutoConfiguration {
 
     /**
      * 注册 no-op 检测器，优先于 mica {@code MqttClientConfiguration}，避免全局扫描 {@code @MqttClientSubscribe}。
+     * @param applicationContext Spring应用上下文
+     * @return 避免重复扫描的检测器
      */
     @Bean
     public MqttClientSubscribeDetector ddd4jMicaMqttSubscribeDetectorGuard(ApplicationContext applicationContext) {
