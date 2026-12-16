@@ -23,8 +23,13 @@ public class ReactiveCatalogApplication {
     }
 
     @Bean
-    ReactiveCatalogApi reactiveCatalogApi(R2dbcTransactions transactions, DomainEventPublisher publisher) {
-        return ReactiveCatalogRuntime.start(R2dbcTradeSession.managed(transactions), publisher);
+    R2dbcTradeSession tradeSession(R2dbcTransactions transactions) {
+        return R2dbcTradeSession.managed(transactions);
+    }
+
+    @Bean
+    ReactiveCatalogApi reactiveCatalogApi(R2dbcTradeSession session, DomainEventPublisher publisher) {
+        return ReactiveCatalogRuntime.start(session, publisher);
     }
 
     /** 仅供本机演示，身份鉴权示例见 MVC 模块。 */

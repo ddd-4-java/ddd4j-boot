@@ -1,16 +1,20 @@
 ## Ddd4j Boot 3.x 简介
 
-**Ddd4j Boot** 是一个基于 **领域驱动设计（DDD）** 思想的 Java 微服务开发脚手架。采用 Spring Boot 3.4.13
+**Ddd4j Boot** 是一个基于 **领域驱动设计（DDD）** 思想的 Java 微服务开发脚手架。采用 Spring Boot 3.0.13
 构建，基于自研 [ddd4j](https://github.com/ddd-4-java/ddd4j)（feature/2.0.x）框架实现领域驱动设计、
 命令查询职责分离（CQRS）和事件驱动架构。
 
-> **版本基线**：Spring Boot `3.4.13` · Spring Framework `6.2.19` · Java 17（强制基线，21 兼容）·
-> ddd4j `2.0.x.20260630-SNAPSHOT` · ddd4j-boot `3.4.x.20260630-SNAPSHOT`
+> **版本基线**：Spring Boot `3.0.13` · Spring Framework `6.2.19` · Java 17（强制基线，21 兼容）·
+> ddd4j `2.0.x.20260630-SNAPSHOT` · ddd4j-boot `3.0.x.20260630-SNAPSHOT`
 >
 > 📖 从旧版本迁移请阅读 **[迁移指南（3.4.x ↔ 2.0.x）](./docs/migration-3.4x-2.0x.md)**
 
 本项目遵循 **Eric Evans** 和 **Vaughn Vernon** 的 DDD 经典理论，不依赖特殊框架，仅使用标准的 JEE/Spring
 规范，帮助开发者构建可维护、可扩展的复杂业务系统。
+
+### 3.0.x 商品交易示例
+
+从[商品交易示例](ddd4j-boot-samples/CATALOG.md)开始。用同一笔订单对照 MVC 与 WebFlux，验证 Spring 事务、租户隔离、支付重试、CQRS 和鉴权。准备好 JDK 17、Python 3、Docker 和相邻的 DDD4J 2.0.x 商品模块源码后，在本目录运行 `python3 scripts/verify_catalog_baseline.py`。已有共享构件的环境可加 `--boot-only`。
 
 ### 🎯 核心设计理念
 
@@ -47,7 +51,7 @@
   框架（纯契约/核心模型 → 能力 SPI → 技术适配器 → runtime 容器桥），无需引入重量级框架，保持代码简洁
 
 - **3. 技术栈集成**：基于 Spring Boot
-  3.4.13（详见 [Spring Boot 官方文档](https://docs.spring.io/spring-boot/docs/3.4.x/reference/html/features.html#features.spring-application)
+  3.0.13（详见 [Spring Boot 官方文档](https://docs.spring.io/spring-boot/docs/3.0.x/reference/html/features.html#features.spring-application)
   ），集成 [MyBatis Plus](https://baomidou.com/introduce/)、Jackson、Guava、Swagger、SaToken 等常用组件，统一版本管理
 
 - **4. 双栈支持**：同时支持 WebMVC（传统 Servlet）和 WebFlux（响应式）两种编程模型
@@ -66,8 +70,7 @@
 
 - **[DDD 思维导图](./docs/DDD%20思维导图.md)**：涵盖战略设计（限界上下文、子域划分、统一语言）和战术设计（实体、值对象、聚合、领域服务、仓储、领域事件）的完整知识体系
 - **[CQRS 思维导图](./docs/CQRS%20思维导图.md)**：深入理解命令查询职责分离、事件处理、一致性模型等核心概念
-- **参考示例**：本仓库 `ddd4j-boot-samples/ddd4j-boot-sample-order`（订单 + Outbox + Kafka）与
-  `ddd4j-boot-sample-cqrs-person-*`（CQRS 读写分离）
+- [商品订单的命令和读模型](ddd4j-boot-samples/CATALOG.md#mvc-管理和-cqrs)演示写入后按租户推进投影。[其他示例](ddd4j-boot-samples/README.md)保留旧订单和分层工程的接入说明。
 
 **CQRS 架构概览图**：
 
@@ -142,10 +145,10 @@
 |----ddd4j-boot-extensions                #扩展装配父模块
 |------ddd4j-boot-extension-{akka,cola,dubbo,excel,jackson,monitor,qlexpress,qrcode,pf4j}
 |----ddd4j-boot-samples                   #示例服务
-|--------ddd4j-boot-sample-order          #Spring Boot + Postgres + Kafka + Outbox 综合示例
-|--------ddd4j-boot-sample-rich-model     #充血模型 + MyBatis-Plus 示例
-|--------ddd4j-boot-sample-layered        #分层架构示例
-|--------ddd4j-boot-sample-cqrs-person-*  #CQRS 读写分离示例
+|--------ddd4j-boot-sample-catalog         #MVC、Spring 事务、CQRS、Shiro、Sa-Token
+|--------ddd4j-boot-sample-catalog-webflux #WebFlux、R2DBC、取消回滚
+|--------ddd4j-boot-sample-order           #旧版订单、Postgres、Kafka 和 Outbox
+|--------ddd4j-boot-sample-layered         #分层架构示例
 |--------ddd4j-boot-sample-starter-*      #数据源（Druid/HikariCP）+ MQ（AMQ/Kafka/MQTT/RocketMQ）组合示例
 ```
 
