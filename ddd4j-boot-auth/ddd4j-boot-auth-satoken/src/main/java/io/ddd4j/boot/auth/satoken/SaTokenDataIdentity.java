@@ -17,6 +17,11 @@ public final class SaTokenDataIdentity {
         userId = identity.getUserId();
     }
 
+    /**
+     * 从底座的可信上下文读取当前身份。
+     *
+     * @return 兼容原有调用方的身份视图，当前没有身份时返回 {@code null}
+     */
     public static SaTokenDataIdentity current() {
         io.ddd4j.auth.satoken.subject.SaTokenDataIdentity identity =
                 io.ddd4j.auth.satoken.subject.SaTokenDataIdentity.current();
