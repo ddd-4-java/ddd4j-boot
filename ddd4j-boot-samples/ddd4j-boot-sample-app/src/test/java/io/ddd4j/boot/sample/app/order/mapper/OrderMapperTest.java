@@ -15,6 +15,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OrderMapperTest {
 
     @Test
+    void generatedImplementationKeepsItsPublicConstructorAndListContract() throws ReflectiveOperationException {
+        Class<?> implementation = OrderMapper.INSTANCE.getClass();
+        assertThat(implementation.getName()).isEqualTo(OrderMapper.class.getName() + "Impl");
+        OrderMapper mapper = (OrderMapper) implementation.getConstructor().newInstance();
+        assertThat(mapper.toDTOList(null)).isNull();
+        assertThat(mapper.toDTOList(Collections.emptyList())).isEmpty();
+    }
+
+    @Test
     void mapsPaidOrderWithAddressAndItemTotals() {
         CreateOrderCommand.OrderItemCommand item = new CreateOrderCommand.OrderItemCommand();
         item.setProductId("SKU-42");
