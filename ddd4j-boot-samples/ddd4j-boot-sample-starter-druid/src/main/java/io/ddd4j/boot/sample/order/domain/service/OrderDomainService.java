@@ -16,6 +16,9 @@ public class OrderDomainService {
 
     /**
      * 验证订单是否可以取消
+     *
+     * @param order 订单
+     * @return 订单是否允许取消
      */
     public boolean canCancel(Order order) {
         return OrderSpecification.canCancel(order);
@@ -23,6 +26,9 @@ public class OrderDomainService {
 
     /**
      * 验证订单是否可以支付
+     *
+     * @param order 订单
+     * @return 订单是否允许支付
      */
     public boolean canPay(Order order) {
         return OrderSpecification.canPay(order);
@@ -31,6 +37,8 @@ public class OrderDomainService {
     /**
      * 生成订单号
      * 格式：ORD + 日期时间 + 随机数
+     *
+     * @return 生成的订单号
      */
     public String generateOrderNo() {
         String dateTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
@@ -40,6 +48,9 @@ public class OrderDomainService {
 
     /**
      * 验证订单金额是否合理
+     *
+     * @param order 订单
+     * @return 订单金额是否符合要求
      */
     public boolean isAmountValid(Order order) {
         if (order == null || order.getTotalAmount() == null) {

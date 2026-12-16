@@ -21,6 +21,8 @@ public class OrderEventHandler {
 
     /**
      * 处理订单创建事件
+     *
+     * @param event 事件
      */
     @Async
     @EventListener
@@ -34,6 +36,8 @@ public class OrderEventHandler {
 
     /**
      * 处理订单支付事件
+     *
+     * @param event 事件
      */
     @Async
     @EventListener
@@ -47,6 +51,8 @@ public class OrderEventHandler {
 
     /**
      * 处理订单发货事件
+     *
+     * @param event 事件
      */
     @Async
     @EventListener
@@ -60,6 +66,8 @@ public class OrderEventHandler {
 
     /**
      * 处理订单取消事件
+     *
+     * @param event 事件
      */
     @Async
     @EventListener

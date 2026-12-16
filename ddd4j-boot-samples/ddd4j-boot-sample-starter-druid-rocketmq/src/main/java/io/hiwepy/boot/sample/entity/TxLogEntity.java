@@ -18,11 +18,14 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = true)
 public class TxLogEntity extends Model<TxLogEntity> {
 
+    /** 事务日志标识。 */
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String txLogId;
 
+    /** 事务日志内容。 */
     private String content;
 
+    /** 日志记录时间。 */
     private Date date;
 
 }

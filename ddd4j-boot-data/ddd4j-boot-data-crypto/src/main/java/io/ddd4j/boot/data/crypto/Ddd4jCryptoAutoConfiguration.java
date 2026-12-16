@@ -36,6 +36,12 @@ import java.util.stream.Collectors;
 @ConditionalOnProperty(prefix = CryptoProperties.PREFIX, name = "enabled", havingValue = "true", matchIfMissing = true)
 public class Ddd4jCryptoAutoConfiguration {
 
+    /**
+     * 将环境中的加解密设置绑定到一份新的配置对象。
+     *
+     * @param environment 当前应用的属性来源
+     * @return 已绑定的加解密配置，未配置的字段保留默认值
+     */
     @Bean
     @ConditionalOnMissingBean(CryptoProperties.class)
     public CryptoProperties cryptoProperties(Environment environment) {
@@ -44,17 +50,38 @@ public class Ddd4jCryptoAutoConfiguration {
         return properties;
     }
 
+    /**
+     * 收集容器中的加解密策略，交给同一个提供者管理。
+     *
+     * @param cryptoStrategyProvider 应用和自动配置注册的策略集合
+     * @param cryptoProperties 加解密配置
+     * @return 使用上述策略和配置的加解密提供者
+     */
     @Bean
     public DefaultCryptoProvider cryptoProvider(ObjectProvider<CryptoStrategy> cryptoStrategyProvider, CryptoProperties cryptoProperties) {
         return new DefaultCryptoProvider(cryptoStrategyProvider.stream().collect(Collectors.toList()), cryptoProperties);
     }
 
+    /**
+     * 创建无加解密操作的透传策略。未提供对象映射器时使用默认实例。
+     *
+     * @param objectMapperProvider 应用提供的 JSON 对象映射器
+     * @param cryptoProperties 已绑定的加解密配置，作为策略初始化的前置依赖
+     * @return 无加解密操作的透传策略
+     */
     @Bean
     public NoOpCryptoStrategy noOpCryptoStrategy(ObjectProvider<ObjectMapper> objectMapperProvider, CryptoProperties cryptoProperties) {
         ObjectMapper objectMapper = objectMapperProvider.getIfAvailable(ObjectMapper::new);
         return new NoOpCryptoStrategy(objectMapper);
     }
 
+    /**
+     * 创建默认加解密策略。未提供对象映射器时使用默认实例。
+     *
+     * @param objectMapperProvider 应用提供的 JSON 对象映射器
+     * @param cryptoProperties 已绑定的加解密配置，作为策略初始化的前置依赖
+     * @return 默认加解密策略
+     */
     @Bean
     public DefaultCryptoStrategy defaultCryptoStrategy(ObjectProvider<ObjectMapper> objectMapperProvider, CryptoProperties cryptoProperties) {
         ObjectMapper objectMapper = objectMapperProvider.getIfAvailable(ObjectMapper::new);

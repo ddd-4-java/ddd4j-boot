@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+/** 事件读写接口。 */
 @RestController
 @RequestMapping("/events")
 public class MyEventController {
@@ -19,11 +20,16 @@ public class MyEventController {
     @Autowired
     private MyEventRepository myEventRepository;
 
+    /**
+     * @param events 事件流
+     * @return 写入示例事件的完成信号
+     */
     @PostMapping(path = "", consumes = MediaType.APPLICATION_STREAM_JSON_VALUE) // 1
     public Mono<Void> loadEvents(@RequestBody Flux<MyEvent> events) {
         return this.myEventRepository.insert(events).then();    // 2
     }
 
+    /** @return 事件流 */
     @GetMapping(path = "", produces = MediaType.APPLICATION_STREAM_JSON_VALUE)
     public Flux<MyEvent> getEvents() {
         return this.myEventRepository.findBy();
