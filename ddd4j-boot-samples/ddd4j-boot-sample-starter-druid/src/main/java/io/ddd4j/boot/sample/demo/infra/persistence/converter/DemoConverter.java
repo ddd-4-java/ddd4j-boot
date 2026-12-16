@@ -11,6 +11,9 @@ public class DemoConverter {
 
     /**
      * 领域对象转持久化实体
+     *
+     * @param domain 领域对象
+     * @return 由领域对象转换的持久化对象
      */
     public io.ddd4j.boot.sample.demo.infra.persistence.entity.DemoEntity toEntity(DemoEntity domain) {
         if (domain == null) {
@@ -30,6 +33,9 @@ public class DemoConverter {
 
     /**
      * 持久化实体转领域对象
+     *
+     * @param entity 持久化对象
+     * @return 从持久化数据还原的领域对象
      */
     public DemoEntity toDomain(io.ddd4j.boot.sample.demo.infra.persistence.entity.DemoEntity entity) {
         if (entity == null) {

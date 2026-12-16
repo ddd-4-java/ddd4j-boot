@@ -11,10 +11,10 @@ import io.ddd4j.sample.order.application.AddOrderLineCommand;
 import io.ddd4j.sample.order.application.CreateOrderCommand;
 import io.ddd4j.sample.order.application.OrderApplicationService;
 import io.ddd4j.sample.order.application.OrderReadModel;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
+import javax.validation.Valid;
+import javax.validation.constraints.DecimalMin;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,16 +36,34 @@ public class OrderController {
 
     private final OrderApplicationService applicationService;
 
+    /**
+     * 将订单 HTTP 请求交给应用服务处理。
+     *
+     * @param applicationService 订单应用服务
+     */
     public OrderController(OrderApplicationService applicationService) {
         this.applicationService = applicationService;
     }
 
+    /**
+     * 按请求内容创建草稿订单。
+     *
+     * @param request 通过参数校验的请求体
+     * @return 新建订单的查询结果
+     */
     @PostMapping
     public R<OrderReadModel> create(@Valid @RequestBody CreateOrderRequest request) {
         return R.ok(applicationService.find(applicationService.create(
                 new CreateOrderCommand(request.orderNo(), request.buyerId(), request.buyerName())).id()));
     }
 
+    /**
+     * 向订单中增加商品明细。
+     *
+     * @param orderId 订单标识
+     * @param request 通过参数校验的请求体
+     * @return 包含明细更新后的订单读模型的响应
+     */
     @PostMapping("/{orderId}/lines")
     public R<OrderReadModel> addLine(@PathVariable String orderId, @Valid @RequestBody AddOrderLineRequest request) {
         applicationService.addLine(new AddOrderLineCommand(orderId, request.goodsId(), request.goodsName(),
@@ -53,6 +71,13 @@ public class OrderController {
         return R.ok(applicationService.find(orderId));
     }
 
+    /**
+     * 按幂等键提交支付并回查订单。
+     *
+     * @param orderId 订单标识
+     * @param idempotencyKey 支付幂等键，省略时为本次请求生成新键
+     * @return 支付后的订单响应
+     */
     @PostMapping("/{orderId}/pay")
     public R<OrderReadModel> pay(@PathVariable String orderId,
                                  @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
@@ -61,17 +86,30 @@ public class OrderController {
         return R.ok(applicationService.find(orderId));
     }
 
+    /**
+     * 取消指定的订单。
+     *
+     * @param orderId 订单标识
+     * @return 取消后的订单响应
+     */
     @PostMapping("/{orderId}/cancel")
     public R<OrderReadModel> cancel(@PathVariable String orderId) {
         applicationService.cancel(orderId);
         return R.ok(applicationService.find(orderId));
     }
 
+    /**
+     * 按订单标识读取查询模型。
+     *
+     * @param orderId 订单标识
+     * @return 订单详情响应
+     */
     @GetMapping("/{orderId}")
     public R<OrderReadModel> find(@PathVariable String orderId) {
         return R.ok(applicationService.find(orderId));
     }
 
+    /** 创建订单时提交的订单号和买家信息。 */
     public final static class CreateOrderRequest {
 
         private static final long serialVersionUID = 0L;
@@ -85,6 +123,13 @@ public class OrderController {
         @NotBlank
         private final String buyerName;
 
+        /**
+         * 接收订单号和买家信息。
+         *
+         * @param orderNo 订单号
+         * @param buyerId 买家标识
+         * @param buyerName 买家姓名
+         */
         @JsonCreator()
         public CreateOrderRequest(@NotBlank @JsonProperty("orderNo") String orderNo, @NotBlank @JsonProperty("buyerId") String buyerId, @NotBlank @JsonProperty("buyerName") String buyerName) {
             this.orderNo = orderNo;
@@ -92,18 +137,33 @@ public class OrderController {
             this.buyerName = buyerName;
         }
 
+        /**
+         * 读取订单号。
+         *
+         * @return 订单号
+         */
         @NotBlank
         @JsonProperty("orderNo")
         public String orderNo() {
             return orderNo;
         }
 
+        /**
+         * 读取买家标识。
+         *
+         * @return 买家标识
+         */
         @NotBlank
         @JsonProperty("buyerId")
         public String buyerId() {
             return buyerId;
         }
 
+        /**
+         * 读取买家姓名。
+         *
+         * @return 买家姓名
+         */
         @NotBlank
         @JsonProperty("buyerName")
         public String buyerName() {
@@ -137,6 +197,7 @@ public class OrderController {
         }
     }
 
+    /** 新增订单明细所需的商品信息、数量和单价。 */
     public final static class AddOrderLineRequest {
 
         private static final long serialVersionUID = 0L;
@@ -153,6 +214,14 @@ public class OrderController {
         @DecimalMin(value = "0.01")
         private final BigDecimal unitPrice;
 
+        /**
+         * 接收待加入订单的商品和报价。
+         *
+         * @param goodsId 商品标识
+         * @param goodsName 商品名称
+         * @param quantity 购买数量，必须大于零
+         * @param unitPrice 商品单价
+         */
         @JsonCreator()
         public AddOrderLineRequest(@NotBlank @JsonProperty("goodsId") String goodsId, @NotBlank @JsonProperty("goodsName") String goodsName, @Min(1) @JsonProperty("quantity") int quantity, @DecimalMin(value = "0.01") @JsonProperty("unitPrice") BigDecimal unitPrice) {
             this.goodsId = goodsId;
@@ -161,24 +230,44 @@ public class OrderController {
             this.unitPrice = unitPrice;
         }
 
+        /**
+         * 读取商品标识。
+         *
+         * @return 商品标识
+         */
         @NotBlank
         @JsonProperty("goodsId")
         public String goodsId() {
             return goodsId;
         }
 
+        /**
+         * 读取商品名称。
+         *
+         * @return 商品名称
+         */
         @NotBlank
         @JsonProperty("goodsName")
         public String goodsName() {
             return goodsName;
         }
 
+        /**
+         * 读取购买数量。
+         *
+         * @return 购买数量
+         */
         @Min(1)
         @JsonProperty("quantity")
         public int quantity() {
             return quantity;
         }
 
+        /**
+         * 读取商品单价。
+         *
+         * @return 商品单价
+         */
         @DecimalMin(value = "0.01")
         @JsonProperty("unitPrice")
         public BigDecimal unitPrice() {

@@ -6,6 +6,7 @@ package io.hiwepy.boot.sample.exception;
 
 import org.springframework.web.bind.annotation.ControllerAdvice;
 
+/** 业务异常处理器。 */
 @ControllerAdvice
 public class BizExceptionHandler {
 

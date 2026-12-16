@@ -24,6 +24,7 @@ public class WebFluxConfig implements WebFluxConfigurer, ApplicationContextAware
 
     private ApplicationContext applicationContext;
 
+    /** @return 模板资源解析器 */
     @Bean
     public SpringResourceTemplateResolver templateResolver() {
 
@@ -35,6 +36,7 @@ public class WebFluxConfig implements WebFluxConfigurer, ApplicationContextAware
         return templateResolver;
     }
 
+    /** @return 响应式模板引擎 */
     @Bean
     public SpringWebFluxTemplateEngine templateEngine() {
         SpringWebFluxTemplateEngine templateEngine = new SpringWebFluxTemplateEngine();
@@ -42,6 +44,7 @@ public class WebFluxConfig implements WebFluxConfigurer, ApplicationContextAware
         return templateEngine;
     }
 
+    /** @return 响应式视图解析器 */
     @Bean
     public ThymeleafReactiveViewResolver viewResolver() {
         ThymeleafReactiveViewResolver viewResolver = new ThymeleafReactiveViewResolver();

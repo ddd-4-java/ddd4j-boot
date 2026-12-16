@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
+/** 示例服务事件监听器。 */
 @Component
 @RocketMQTransactionListener
 @Slf4j

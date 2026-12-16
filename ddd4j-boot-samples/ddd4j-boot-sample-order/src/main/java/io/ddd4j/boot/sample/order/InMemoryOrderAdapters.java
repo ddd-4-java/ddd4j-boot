@@ -18,6 +18,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.Collections;
+import java.util.stream.Collectors;
 
 /**
  * Boot 示例的本地适配器。
@@ -58,7 +60,7 @@ public final class InMemoryOrderAdapters implements OrderRepository, OutboxPort,
 
     @Override
     public List<Order> findAll(int offset, int limit) {
-        return orders.values().stream().skip(offset).limit(limit).toList();
+        return orders.values().stream().skip(offset).limit(limit).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     @Override
@@ -73,7 +75,7 @@ public final class InMemoryOrderAdapters implements OrderRepository, OutboxPort,
 
     @Override
     public List<OutboxMessage> pending(int limit) {
-        return new ArrayList<>(pendingMessages.values()).stream().limit(limit).toList();
+        return new ArrayList<>(pendingMessages.values()).stream().limit(limit).collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     @Override
@@ -103,7 +105,7 @@ public final class InMemoryOrderAdapters implements OrderRepository, OutboxPort,
                 .filter(order -> Objects.isNull(query.status()) || query.status() == order.status())
                 .skip((long) (query.page() - 1) * query.size())
                 .limit(query.size())
-                .toList();
+                .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
     }
 
     @Override

@@ -51,7 +51,8 @@
         <module>ddd4j-boot-sample-adapter</module>
         <module>ddd4j-boot-sample-infrastructure</module>
         <module>ddd4j-boot-sample-common</module>
-        <!-- ddd4j 1.0.x 的 Order 示例含 Java 17 record，不进入 Boot 2.x/JDK8 reactor。 -->
+        <!-- 旧订单示例自带领域与应用源码，保留 CQRS、Bearer 与幂等用例。 -->
+        <module>ddd4j-boot-sample-order</module>
         <module>ddd4j-boot-sample-starter-druid</module>
         <module>ddd4j-boot-sample-starter-druid-amqp</module>
         <module>ddd4j-boot-sample-starter-druid-kafka</module>
