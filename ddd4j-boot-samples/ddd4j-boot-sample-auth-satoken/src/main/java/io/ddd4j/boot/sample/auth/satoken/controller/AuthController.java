@@ -27,6 +27,9 @@ public class AuthController {
 
     /**
      * 登录：SubjectKit.login(AuthRequest)
+     *
+     * @param userId 用户标识
+     * @return 示例登录结果
      */
     @PostMapping("/login")
     public Map<String, Object> login(String userId) {
@@ -47,6 +50,8 @@ public class AuthController {
 
     /**
      * 登出：SubjectKit.logout()
+     *
+     * @return 退出登录的结果
      */
     @PostMapping("/logout")
     public Map<String, Object> logout() {
@@ -56,6 +61,8 @@ public class AuthController {
 
     /**
      * 当前用户：SubjectKit.getPrincipal()
+     *
+     * @return 当前会话对应的身份信息
      */
     @GetMapping("/me")
     public Map<String, Object> me() {
@@ -73,6 +80,9 @@ public class AuthController {
 
     /**
      * 权限校验：SubjectKit.hasPermission()
+     *
+     * @param permission 待检查的权限
+     * @return 当前身份的权限校验结果
      */
     @GetMapping("/check/permission")
     public Map<String, Object> checkPermission(String permission) {
@@ -85,6 +95,9 @@ public class AuthController {
 
     /**
      * 角色校验：SubjectKit.hasRole()
+     *
+     * @param role 待检查的角色
+     * @return 当前身份的角色校验结果
      */
     @GetMapping("/check/role")
     public Map<String, Object> checkRole(String role) {
@@ -97,6 +110,8 @@ public class AuthController {
 
     /**
      * 登录状态：SubjectKit.isLogin()
+     *
+     * @return 当前认证状态
      */
     @GetMapping("/status")
     public Map<String, Object> status() {

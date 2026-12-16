@@ -10,12 +10,11 @@ import org.springframework.core.env.PropertySource;
 import java.util.Iterator;
 
 /**
- * @author ： <a href="https://github.com/wandl">wandl</a>
+ * 在 Spring Boot 准备好环境、创建应用上下文之前遍历配置源。
+ *
+ * @author <a href="https://github.com/wandl">wandl</a>
  * @version V1.0
- * @className ： ApplicationEnvironmentPreparedEventListener
- * @description ： Spring Boot 配置环境事件监听
- * ApplicationEnvironmentPreparedEvent：Spring Boot 对应Enviroment已经准备完毕，但此时上下文context还没有创建。
- * @date ： 2017年11月10日 下午4:55:22
+ * @since 2017-11-10
  */
 @Slf4j
 public class ApplicationEnvironmentPreparedEventListener implements

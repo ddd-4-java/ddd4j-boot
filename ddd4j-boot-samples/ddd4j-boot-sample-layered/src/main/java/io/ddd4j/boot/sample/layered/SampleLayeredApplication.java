@@ -1,5 +1,7 @@
 package io.ddd4j.boot.sample.layered;
 
+import io.ddd4j.boot.sample.layered.infrastructure.persistence.UserMapper;
+import io.ddd4j.boot.sample.layered.interfaces.UserController;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -11,16 +13,22 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * <ul>
  *   <li>充血 Model（继承即得 save/update/delete）</li>
  *   <li>充血 Query（继承即得 page/list/one/count/exist + 断言）</li>
- *   <li>四泛型 BaseRepositoryImpl（零样板仓储）</li>
+ *   <li>五泛型 BaseRepositoryImpl（零样板仓储）</li>
  *   <li>DDD 注解标注分层角色（@DomainEntity/@DomainRepository）</li>
  * </ul>
  *
  * @author wandl
  */
-@SpringBootApplication
-@MapperScan("io.ddd4j.boot.sample.layered.infrastructure.persistence")
+// 只扫描接口与持久化组件。带 @DomainEntity 的用户由每次注册或回读创建。
+@SpringBootApplication(scanBasePackageClasses = {UserController.class, UserMapper.class})
+@MapperScan(basePackageClasses = UserMapper.class)
 public class SampleLayeredApplication {
 
+    /**
+     * 启动用户分层示例。
+     *
+     * @param args Spring Boot 启动参数
+     */
     public static void main(String[] args) {
         SpringApplication.run(SampleLayeredApplication.class, args);
     }

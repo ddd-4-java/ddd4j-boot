@@ -52,6 +52,11 @@ public class OrderItemRepositoryImpl implements OrderItemRepository {
         orderItemMapper.deleteById(id);
     }
 
+    /**
+     * 创建订单明细仓储。
+     * @param orderItemMapper 订单明细映射器
+     * @param orderConverter 订单对象转换器
+     */
     public OrderItemRepositoryImpl(final OrderItemMapper orderItemMapper, final OrderConverter orderConverter) {
         this.orderItemMapper = orderItemMapper;
         this.orderConverter = orderConverter;

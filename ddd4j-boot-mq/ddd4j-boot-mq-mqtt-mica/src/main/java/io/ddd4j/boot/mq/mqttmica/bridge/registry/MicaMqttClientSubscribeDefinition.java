@@ -44,44 +44,60 @@ public class MicaMqttClientSubscribeDefinition {
         this.classLevelListener = classLevelListener;
     }
 
+    /** @return 订阅目标实例 */
     public Object getBean() {
         return bean;
     }
 
+    /** @return 目标在容器中的名称 */
     public String getBeanName() {
         return beanName;
     }
 
+    /** @return 订阅回调方法 */
     public Method getMethod() {
         return method;
     }
 
+    /** @return 注解中的主题模板 */
     public String[] getTopicTemplates() {
         return topicTemplates;
     }
 
+    /** @return 解析后的主题过滤器 */
     public String[] getTopicFilters() {
         return topicFilters;
     }
 
+    /** @return 订阅服务质量等级 */
     public MqttQoS getQos() {
         return qos;
     }
 
+    /** @return 客户端模板的Bean名称 */
     public String getClientTemplateBean() {
         return clientTemplateBean;
     }
 
+    /** @return 消息反序列化器类型 */
     public Class<? extends MqttDeserializer> getDeserializerType() {
         return deserializerType;
     }
 
+    /** @return 类级监听器标志 */
     public boolean isClassLevelListener() {
         return classLevelListener;
     }
 
     /**
      * 从方法级注解构建定义。
+     *
+     * @param bean 订阅目标实例
+     * @param beanName 目标在容器中的名称
+     * @param method 订阅回调方法
+     * @param subscribe 订阅注解
+     * @param topicFilters 解析后的主题过滤器
+     * @return 方法级回调的订阅定义
      */
     public static MicaMqttClientSubscribeDefinition fromMethod(
             Object bean,
@@ -103,6 +119,12 @@ public class MicaMqttClientSubscribeDefinition {
 
     /**
      * 从类级注解构建定义（{@code IMqttClientMessageListener} 实现类）。
+     *
+     * @param bean 订阅目标实例
+     * @param beanName 目标在容器中的名称
+     * @param subscribe 订阅注解
+     * @param topicFilters 解析后的主题过滤器
+     * @return 类级消息监听器的订阅定义
      */
     public static MicaMqttClientSubscribeDefinition fromClass(
             Object bean,

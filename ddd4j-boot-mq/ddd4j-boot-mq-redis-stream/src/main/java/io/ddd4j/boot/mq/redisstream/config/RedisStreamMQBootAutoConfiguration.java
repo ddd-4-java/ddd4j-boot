@@ -31,6 +31,7 @@ import org.springframework.context.annotation.Import;
 @Import(Ddd4jMQRegistrarConfiguration.class)
 public class RedisStreamMQBootAutoConfiguration {
 
+    /** @return 供 RedisStream 客户端绑定的配置属性 */
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties(prefix = "ddd4j.mq.redis-stream")
@@ -38,6 +39,10 @@ public class RedisStreamMQBootAutoConfiguration {
         return new RedisStreamMQProperties();
     }
 
+    /**
+     * @param properties 已绑定的配置属性
+     * @return 使用当前应用连接配置的 {@code RedisStreamMQClient} 实例
+     */
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean
     public RedisStreamMQClient redisStreamMQClient(RedisStreamMQProperties properties) {

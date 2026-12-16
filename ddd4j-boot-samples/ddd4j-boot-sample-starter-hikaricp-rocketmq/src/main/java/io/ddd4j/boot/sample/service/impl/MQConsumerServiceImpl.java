@@ -9,12 +9,14 @@ import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
+/** 消息消费服务。 */
 @Slf4j
 @Component
 public class MQConsumerServiceImpl {
 
     // topic需要和生产者的topic一致，consumerGroup属性是必须指定的，内容可以随意
     // selectorExpression的意思指的就是tag，默认为“*”，不设置的话会监听所有消息
+    /** 消息接收与转发示例。 */
     @Service
     @RocketMQMessageListener(topic = "RLT_TEST_TOPIC", selectorExpression = "tag1", consumerGroup = "Con_Group_One")
     public class ConsumerSend implements RocketMQListener<MessageDTO> {
@@ -27,6 +29,7 @@ public class MQConsumerServiceImpl {
 
     // 注意：这个ConsumerSend2和上面ConsumerSend在没有添加tag做区分时，不能共存，
     // 不然生产者发送一条消息，这两个都会去消费，如果类型不同会有一个报错，所以实际运用中最好加上tag，写这只是让你看知道就行
+    /** 第二组消息接收与转发示例。 */
     @Service
     @RocketMQMessageListener(topic = "RLT_TEST_TOPIC", consumerGroup = "Con_Group_Two")
     public class ConsumerSend2 implements RocketMQListener<String> {
@@ -37,6 +40,7 @@ public class MQConsumerServiceImpl {
     }
 
     // MessageExt：是一个消息接收通配符，不管发送的是String还是对象，都可接收，当然也可以像上面明确指定类型（我建议还是指定类型较方便）
+    /** 消息消费者。 */
     @Service
     @RocketMQMessageListener(topic = "RLT_TEST_TOPIC", selectorExpression = "tag2", consumerGroup = "Con_Group_Three")
     public class Consumer implements RocketMQListener<MessageExt> {
