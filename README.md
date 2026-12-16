@@ -1,4 +1,6 @@
-## Ddd4j Boot 3.x 简介
+## Ddd4j Boot 4.0.x 简介
+
+[商品、下单、支付与履约示例](ddd4j-boot-samples/CATALOG.md) 以 JDK 21 运行。使用 `python3 scripts/verify_catalog_baseline.py` 验证本仓库的 MVC 与 WebFlux 交易流程。
 
 **Ddd4j Boot** 是一个基于 **领域驱动设计（DDD）** 思想的 Java 微服务开发脚手架。采用 Spring Boot 3.4.13
 构建，基于自研 [ddd4j](https://github.com/ddd-4-java/ddd4j)（feature/2.0.x）框架实现领域驱动设计、
