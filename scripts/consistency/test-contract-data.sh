@@ -28,7 +28,7 @@ assert_fails_contains() {
   fi
 }
 
-sed '/^4\.1\.x\t/d' \
+awk -F '\t' '$1 != "4.2.x"' \
   "${repo_root}/config/consistency/ddd4j-boot-branch-groups.tsv" \
   >"${tmp_dir}/missing-branch.tsv"
 printf 'branch\tcontract_id\tstatus\treason\tmigration_document\tevidence_ref\n2.3.x\tCORE_SPI_REPOSITORY_CQRS\tUNKNOWN\treason\t\tfixture\n' \
@@ -39,7 +39,7 @@ sed 's/\tddd4j-boot-core$/\t/' \
   "${repo_root}/config/consistency/ddd4j-boot-logical-contracts.tsv" \
   >"${tmp_dir}/missing-owner.tsv"
 
-assert_fails_contains missing_branch "must contain exactly 13 maintenance branches" python3 "${validator}" \
+assert_fails_contains missing_branch "must contain exactly 14 maintenance branches" python3 "${validator}" \
   --branches "${tmp_dir}/missing-branch.tsv" \
   --contracts "${repo_root}/config/consistency/ddd4j-boot-logical-contracts.tsv" \
   --exceptions "${repo_root}/config/consistency/ddd4j-boot-contract-exceptions.tsv"
