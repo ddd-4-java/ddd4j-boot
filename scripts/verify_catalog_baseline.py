@@ -21,7 +21,7 @@ TRADE = "io.ddd4j.boot.sample.trade"
 CHECKED_PREFIXES = (PREFIX, "ddd4j-sample-", "ddd4j-data-panache-", "quarkus-",
                     "cola-component-", "swagger-annotations-jakarta-")
 UPSTREAM = (
-    "web-webmvc", "web-webflux", "runtime-spring", "auth-spring", "auth-shiro", "auth-satoken",
+    "parent", "web-webmvc", "web-webflux", "runtime-spring", "auth-spring", "auth-shiro", "auth-satoken",
     "data-event-store-jpa", "data-mq-store-jpa", "mq-core", "data-jpa", "data-mybatis",
     "data-mybatisplus", "data-r2dbc", "data-panache", "ddd-rules-cola", "bom",
 )
