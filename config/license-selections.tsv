@@ -8,3 +8,15 @@ jakarta.websocket:jakarta.websocket-api:2.2.0	Eclipse Public License v. 2.0
 org.glassfish.expressly:expressly:6.0.0	Eclipse Public License v. 2.0
 # Same Maven coordinate and Apache option as ddd4j 2.0.x config/license-selections.tsv.
 net.java.dev.jna:jna:5.19.1	Apache 2.0
+# https://www.rabbitmq.com/client-libraries/java-client#licensing
+com.rabbitmq:amqp-client:5.37.0	AL 2.0
+# https://logback.qos.ch/license.html
+ch.qos.logback:logback-classic:1.6.7	EPL-2.0
+ch.qos.logback:logback-core:1.6.7	EPL-2.0
+# Full reactor dependencies with the same declared options as the 3.4.x inventory.
+jakarta.interceptor:jakarta.interceptor-api:2.2.0	EPL 2.0
+jakarta.jms:jakarta.jms-api:3.1.0	Eclipse Public License 2.0
+net.java.dev.jna:jna-jpms:5.19.1	Apache 2.0
+net.java.dev.jna:jna-platform-jpms:5.19.1	Apache 2.0
+org.apache.rocketmq:rocketmq-rocksdb:1.0.6	Apache License 2.0
+org.javassist:javassist:3.32.0-GA	Apache License 2.0
