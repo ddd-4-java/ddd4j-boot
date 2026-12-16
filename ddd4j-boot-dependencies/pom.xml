@@ -15,7 +15,7 @@
     <description>Ddd4j Boot Dependencies</description>
 
     <properties>
-        <spring-boot-tomcat.version>10.1.42</spring-boot-tomcat.version>
+        <spring-boot-tomcat.version>10.1.62</spring-boot-tomcat.version>
         <!-- Third Party Spring Boot Starter Dependency versions -->
         <spring-boot-admin.version>3.3.6</spring-boot-admin.version>
         <spring-boot-aliyun.version>1.0.0</spring-boot-aliyun.version>
