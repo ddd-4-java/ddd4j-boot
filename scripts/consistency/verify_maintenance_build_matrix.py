@@ -68,8 +68,10 @@ def read_matrix(path: Path) -> list[dict[str, str]]:
         if reader.fieldnames != MATRIX_COLUMNS:
             raise ValueError(f"invalid build matrix header: {path}")
         rows = [{key: value.strip() for key, value in row.items()} for row in reader]
-    if len(rows) != 13:
-        raise ValueError(f"expected 13 maintenance lines, got {len(rows)}")
+    expected = {f"{major}.{minor}.x" for major, first, last in ((2, 3, 7), (3, 0, 5), (4, 0, 2))
+                for minor in range(first, last + 1)}
+    if len(rows) != len(expected) or {row["branch"] for row in rows} != expected:
+        raise ValueError(f"expected {len(expected)} distinct maintenance lines, got {len(rows)}")
     return rows
 
 
