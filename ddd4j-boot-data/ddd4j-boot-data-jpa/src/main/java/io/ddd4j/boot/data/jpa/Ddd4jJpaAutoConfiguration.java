@@ -18,6 +18,12 @@ import org.springframework.orm.jpa.EntityManagerFactoryUtils;
 public class Ddd4jJpaAutoConfiguration {
 
     /**
+     * 供 Spring 在装配条件成立时创建 JPA 仓储配置。
+     */
+    public Ddd4jJpaAutoConfiguration() {
+    }
+
+    /**
      * 提供受 Spring 事务约束的仓储作用域。
      *
      * @param factory 当前持久化单元的实体管理器工厂

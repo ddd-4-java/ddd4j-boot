@@ -25,6 +25,9 @@ public final class Money {
 
     /**
      * 构造金额值对象时校验金额与币种合法。
+     *
+     * @param amount 金额
+     * @param currency 币种
      */
     @JsonCreator()
     public Money(@JsonProperty("amount") BigDecimal amount, @JsonProperty("currency") String currency) {
@@ -74,11 +77,13 @@ public final class Money {
         return new Money(this.amount.multiply(multiplier), this.currency);
     }
 
+    /** @return 金额 */
     @JsonProperty("amount")
     public BigDecimal amount() {
         return amount;
     }
 
+    /** @return 币种 */
     @JsonProperty("currency")
     public String currency() {
         return currency;

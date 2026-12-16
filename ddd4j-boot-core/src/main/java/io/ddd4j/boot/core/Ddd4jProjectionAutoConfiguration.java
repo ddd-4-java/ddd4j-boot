@@ -30,6 +30,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 public class Ddd4jProjectionAutoConfiguration {
 
     /**
+     * 供 Spring 在装配条件成立时创建持久化投影配置。
+     */
+    public Ddd4jProjectionAutoConfiguration() {
+    }
+
+    /**
      * 创建使用真实 Spring 事务的条件提交器。
      *
      * @param entityManagerFactory 投影 JPA 工厂

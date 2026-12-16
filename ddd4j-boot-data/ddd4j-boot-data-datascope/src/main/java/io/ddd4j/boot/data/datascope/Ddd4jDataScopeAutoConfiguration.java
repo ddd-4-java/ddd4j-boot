@@ -21,6 +21,12 @@ import org.springframework.context.annotation.Scope;
 public class Ddd4jDataScopeAutoConfiguration {
 
     /**
+     * 供 Spring 在装配条件成立时创建数据权限校验配置。
+     */
+    public Ddd4jDataScopeAutoConfiguration() {
+    }
+
+    /**
      * 校验器会保存注解的 dataType，不能在不同约束之间共享。
      *
      * @param provider 当前应用的数据权限提供者

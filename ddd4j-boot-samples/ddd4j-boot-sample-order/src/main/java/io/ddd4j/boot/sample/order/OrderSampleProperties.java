@@ -3,7 +3,7 @@ package io.ddd4j.boot.sample.order;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * 共享 Order 示例的运行配置。
+ * 独立订单示例的运行配置。
  *
  * <p>默认使用内存适配器；生产演示通过 {@code infrastructure=postgres} 同时启用 PostgreSQL、Redis、Kafka
  * 和事务 Outbox。

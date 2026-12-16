@@ -20,7 +20,9 @@ public enum OrderStatus {
     /** 已取消（CANCELLED）。 */
     CANCELLED("CANCELLED", "已取消");
 
+    /** 订单状态编码。 */
     private final String code;
+    /** 订单状态描述。 */
     private final String description;
 
     OrderStatus(String code, String description) {

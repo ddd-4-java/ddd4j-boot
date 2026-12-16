@@ -1,8 +1,8 @@
 package io.ddd4j.boot.sample.order;
 
-import io.ddd4j.cache.subject.InMemorySubject;
-import io.ddd4j.cache.subject.InMemorySubjectProvider;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.subject.memory.InMemorySubject;
+import io.ddd4j.core.subject.memory.InMemorySubjectProvider;
 import io.ddd4j.sample.order.application.OrderApplicationService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 仅负责将共享业务内核连接到 Boot 示例的本地适配器。
+ * 将本模块的订单应用服务连接到内存适配器。
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(OrderSampleProperties.class)

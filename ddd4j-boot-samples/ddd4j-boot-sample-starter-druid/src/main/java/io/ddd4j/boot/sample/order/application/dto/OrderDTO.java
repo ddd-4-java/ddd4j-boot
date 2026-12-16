@@ -58,6 +58,7 @@ public class OrderDTO implements Serializable {
      */
     @Schema(description = "订单状态", example = "PENDING", required = true,
             allowableValues = {"PENDING", "PAID", "SHIPPED", "DELIVERED", "COMPLETED", "CANCELLED"})
+    /** 状态。 */
     private OrderStatus status;
 
     /**

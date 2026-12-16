@@ -20,6 +20,12 @@ import org.springframework.context.annotation.Bean;
 public class Ddd4jR2dbcAutoConfiguration {
 
     /**
+     * 供 Spring 在装配条件成立时创建 R2DBC 事务配置。
+     */
+    public Ddd4jR2dbcAutoConfiguration() {
+    }
+
+    /**
      * 为每次订阅提供独立的响应式事务。
      *
      * @param connectionFactory 宿主提供的连接工厂

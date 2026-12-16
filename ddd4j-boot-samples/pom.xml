@@ -50,7 +50,7 @@
         <subproject>ddd4j-boot-sample-adapter</subproject>
         <subproject>ddd4j-boot-sample-infrastructure</subproject>
         <subproject>ddd4j-boot-sample-common</subproject>
-        <!-- 共享 Order 内核的 Boot 接线示例，覆盖 DDD、CQRS、Bearer 与幂等用例。 -->
+        <!-- 旧订单示例自带领域与应用源码，保留 CQRS、Bearer 与幂等用例。 -->
         <subproject>ddd4j-boot-sample-order</subproject>
         <subproject>ddd4j-boot-sample-starter-druid</subproject>
         <subproject>ddd4j-boot-sample-starter-druid-amqp</subproject>

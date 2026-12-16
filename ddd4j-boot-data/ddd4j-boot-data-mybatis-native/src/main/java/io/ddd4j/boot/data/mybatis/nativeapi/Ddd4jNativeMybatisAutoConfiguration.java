@@ -27,6 +27,12 @@ import javax.sql.DataSource;
 public class Ddd4jNativeMybatisAutoConfiguration {
 
     /**
+     * 供 Spring 在装配条件成立时创建原生 MyBatis 增强插件配置。
+     */
+    public Ddd4jNativeMybatisAutoConfiguration() {
+    }
+
+    /**
      * 选择用户配置器或使用底座默认策略。
      *
      * @param configurer 原生 MyBatis 可选配置器

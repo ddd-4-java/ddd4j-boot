@@ -127,6 +127,13 @@ public class OrderController {
         @NotBlank
         private final String buyerName;
 
+        /**
+         * 接收订单号和买家信息。
+         *
+         * @param orderNo 订单号
+         * @param buyerId 买家标识
+         * @param buyerName 买家姓名
+         */
         @JsonCreator()
         public CreateOrderRequest(@NotBlank @JsonProperty("orderNo") String orderNo, @NotBlank @JsonProperty("buyerId") String buyerId, @NotBlank @JsonProperty("buyerName") String buyerName) {
             this.orderNo = orderNo;
@@ -134,18 +141,33 @@ public class OrderController {
             this.buyerName = buyerName;
         }
 
+        /**
+         * 读取订单号。
+         *
+         * @return 订单号
+         */
         @NotBlank
         @JsonProperty("orderNo")
         public String orderNo() {
             return orderNo;
         }
 
+        /**
+         * 读取买家标识。
+         *
+         * @return 买家标识
+         */
         @NotBlank
         @JsonProperty("buyerId")
         public String buyerId() {
             return buyerId;
         }
 
+        /**
+         * 读取买家姓名。
+         *
+         * @return 买家姓名
+         */
         @NotBlank
         @JsonProperty("buyerName")
         public String buyerName() {
@@ -203,6 +225,14 @@ public class OrderController {
         @DecimalMin(value = "0.01")
         private final BigDecimal unitPrice;
 
+        /**
+         * 接收待加入订单的商品和报价。
+         *
+         * @param goodsId 商品标识
+         * @param goodsName 商品名称
+         * @param quantity 购买数量，必须大于零
+         * @param unitPrice 商品单价
+         */
         @JsonCreator()
         public AddOrderLineRequest(@NotBlank @JsonProperty("goodsId") String goodsId, @NotBlank @JsonProperty("goodsName") String goodsName, @Min(1) @JsonProperty("quantity") int quantity, @DecimalMin(value = "0.01") @JsonProperty("unitPrice") BigDecimal unitPrice) {
             this.goodsId = goodsId;
@@ -211,24 +241,44 @@ public class OrderController {
             this.unitPrice = unitPrice;
         }
 
+        /**
+         * 读取商品标识。
+         *
+         * @return 商品标识
+         */
         @NotBlank
         @JsonProperty("goodsId")
         public String goodsId() {
             return goodsId;
         }
 
+        /**
+         * 读取商品名称。
+         *
+         * @return 商品名称
+         */
         @NotBlank
         @JsonProperty("goodsName")
         public String goodsName() {
             return goodsName;
         }
 
+        /**
+         * 读取购买数量。
+         *
+         * @return 购买数量
+         */
         @Min(1)
         @JsonProperty("quantity")
         public int quantity() {
             return quantity;
         }
 
+        /**
+         * 读取商品单价。
+         *
+         * @return 商品单价
+         */
         @DecimalMin(value = "0.01")
         @JsonProperty("unitPrice")
         public BigDecimal unitPrice() {
