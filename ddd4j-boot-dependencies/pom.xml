@@ -256,6 +256,13 @@
             </dependency>
             <!-- 导入上游 ddd4j-dependencies BOM（基础组件版本统一管理） -->
             <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-dependencies</artifactId>
                 <version>${ddd4j.version}</version>

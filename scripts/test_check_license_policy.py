@@ -74,5 +74,40 @@ class LicensePolicyTest(unittest.TestCase):
             POLICY.check(self.report, self.sbom, self.selections, self.exclusions)
 
 
+    def test_exact_apache_2_license_aliases_are_valid_selections(self):
+        coordinate = "example:dual-licensed:1"
+        for name in ("AL 2.0", "Apache License 2.0", "Apache License v2.0"):
+            with self.subTest(name=name):
+                self.report.write_text(
+                    f"    LGPL:\n        * Dual ({coordinate} - example)\n"
+                    f"    {name}:\n        * Dual ({coordinate} - example)\n",
+                    encoding="utf-8",
+                )
+                self._write_sbom([coordinate])
+                self.selections.write_text(f"{coordinate}\t{name}\n", encoding="utf-8")
+                self.assertEqual([], POLICY.check(
+                    self.report, self.sbom, self.selections, self.exclusions)[1])
+
+        self.report.write_text(
+            f"    LGPL:\n        * Dual ({coordinate} - example)\n"
+            f"    Apache License 2.1:\n        * Dual ({coordinate} - example)\n",
+            encoding="utf-8",
+        )
+        self.selections.write_text(f"{coordinate}\tApache License 2.1\n", encoding="utf-8")
+        self.assertEqual(1, len(POLICY.check(
+            self.report, self.sbom, self.selections, self.exclusions)[1]))
+
+
+    def test_missing_metadata_does_not_turn_apache_1_1_into_an_approval(self):
+        self.report.write_text(
+            "    Apache-2.0:\n        * Regexp (jakarta-regexp:jakarta-regexp:1.4 - example)\n"
+            "    Apache-1.1:\n        * ORO (oro:oro:2.0.8 - example)\n",
+            encoding="utf-8",
+        )
+        self._write_sbom(["jakarta-regexp:jakarta-regexp:1.4", "oro:oro:2.0.8"])
+        errors = POLICY.check(self.report, self.sbom, self.selections, self.exclusions)[1]
+        self.assertEqual(["oro:oro:2.0.8: Apache-1.1"], errors)
+
+
 if __name__ == "__main__":
     unittest.main()
