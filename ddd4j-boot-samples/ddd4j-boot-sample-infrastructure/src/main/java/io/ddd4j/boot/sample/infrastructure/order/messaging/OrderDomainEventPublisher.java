@@ -18,6 +18,8 @@ public class OrderDomainEventPublisher {
 
     /**
      * 发布领域事件
+     *
+     * @param event 事件
      */
     public void publish(DomainEvent event) {
         if (event != null) {
@@ -28,6 +30,8 @@ public class OrderDomainEventPublisher {
 
     /**
      * 批量发布领域事件
+     *
+     * @param events 事件流
      */
     public void publishAll(List<DomainEvent> events) {
         if (events != null && !events.isEmpty()) {
@@ -35,6 +39,10 @@ public class OrderDomainEventPublisher {
         }
     }
 
+    /**
+     * 创建订单领域事件发布器。
+     * @param applicationEventPublisher Spring事件发布器
+     */
     public OrderDomainEventPublisher(final ApplicationEventPublisher applicationEventPublisher) {
         this.applicationEventPublisher = applicationEventPublisher;
     }

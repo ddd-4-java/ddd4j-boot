@@ -17,6 +17,10 @@ public class IndexController {
 
     /**
      * 登录成功后的默认重定向地址：可重写返回的路径进行业务系统定制
+     *
+     * @param request 请求参数
+     * @param model 视图模型
+     * @return 首页视图
      */
     @RequestMapping("/index")
     public String index(HttpServletRequest request, Model model) {

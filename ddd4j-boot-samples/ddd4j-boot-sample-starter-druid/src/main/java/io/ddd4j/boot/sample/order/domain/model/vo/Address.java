@@ -23,6 +23,14 @@ public final class Address {
 
     private final String zipCode;
 
+    /**
+     * 创建收货地址。
+     * @param province 省份
+     * @param city 城市
+     * @param district 区县
+     * @param detail 详细地址
+     * @param zipCode 邮政编码
+     */
     @JsonCreator()
     public Address(@JsonProperty("province") String province, @JsonProperty("city") String city, @JsonProperty("district") String district, @JsonProperty("detail") String detail, @JsonProperty("zipCode") String zipCode) {
         if (province == null || province.trim().isEmpty()) {
@@ -38,30 +46,36 @@ public final class Address {
         this.zipCode = zipCode;
     }
 
+    /** {@return 完整地址} */
     public String getFullAddress() {
         return String.format("%s%s%s%s", province, city, district != null ? district : "", detail != null ? detail : "");
     }
 
+    /** {@return 省份} */
     @JsonProperty("province")
     public String province() {
         return province;
     }
 
+    /** {@return 城市} */
     @JsonProperty("city")
     public String city() {
         return city;
     }
 
+    /** {@return 区县} */
     @JsonProperty("district")
     public String district() {
         return district;
     }
 
+    /** {@return 详细地址} */
     @JsonProperty("detail")
     public String detail() {
         return detail;
     }
 
+    /** {@return 邮政编码} */
     @JsonProperty("zipCode")
     public String zipCode() {
         return zipCode;

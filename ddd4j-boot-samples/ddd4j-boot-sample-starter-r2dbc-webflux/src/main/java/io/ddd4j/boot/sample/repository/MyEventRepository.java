@@ -14,6 +14,7 @@ import reactor.core.publisher.Flux;
  */
 public interface MyEventRepository extends ReactiveMongoRepository<MyEvent, Long> { // 1
 
+    /** {@return 按条件查询得到的事件流} */
     @Tailable
         // 1
     Flux<MyEvent> findBy(); // 2

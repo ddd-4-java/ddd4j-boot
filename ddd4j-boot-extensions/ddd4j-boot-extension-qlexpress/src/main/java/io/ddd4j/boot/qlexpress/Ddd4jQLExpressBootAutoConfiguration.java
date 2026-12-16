@@ -34,6 +34,11 @@ import java.util.Objects;
 @EnableConfigurationProperties(QLExpressProperties.class)
 public class Ddd4jQLExpressBootAutoConfiguration {
 
+    /**
+     * {@return 采用当前选项和自定义函数的表达式引擎}
+     * @param properties 已绑定的配置属性
+     * @param functionProvider 可用的自定义函数来源
+     */
     @Bean
     @ConditionalOnMissingBean(QLExpressEngine.class)
     public QLExpressEngine qlExpressEngine(QLExpressProperties properties,
@@ -56,6 +61,7 @@ public class Ddd4jQLExpressBootAutoConfiguration {
         return builder.build();
     }
 
+    /** {@return 默认的规则仓储} */
     @Bean
     @ConditionalOnMissingBean(RuleRepository.class)
     @ConditionalOnProperty(prefix = QLExpressProperties.PREFIX + ".rules", name = "enabled",
@@ -64,6 +70,11 @@ public class Ddd4jQLExpressBootAutoConfiguration {
         return new InMemoryRuleRepository();
     }
 
+    /**
+     * {@return 按应用配置选择的规则缓存}
+     * @param properties 已绑定的配置属性
+     * @param cacheManagerProvider 可选的缓存管理器来源
+     */
     @Bean
     @ConditionalOnMissingBean(RuleCache.class)
     @ConditionalOnProperty(prefix = QLExpressProperties.PREFIX + ".rules", name = "enabled",
@@ -80,6 +91,13 @@ public class Ddd4jQLExpressBootAutoConfiguration {
         return new InMemoryRuleCache();
     }
 
+    /**
+     * {@return 负责校验、存储和执行规则的服务}
+     * @param repository 规则持久化仓储
+     * @param cache 存放规则定义的缓存
+     * @param engine 表达式校验与执行引擎
+     * @param eventPublisher 规则变更事件发布器
+     */
     @Bean
     @ConditionalOnMissingBean(RuleService.class)
     @ConditionalOnProperty(prefix = QLExpressProperties.PREFIX + ".rules", name = "enabled",

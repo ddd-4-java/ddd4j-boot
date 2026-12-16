@@ -40,6 +40,11 @@ public class DemoController extends BaseController {
     @Autowired
     private IDemoService demoService;
 
+    /**
+     * 创建业务接口。
+     * @param messageSource 国际化消息源
+     * @param beanMapper 对象映射器
+     */
     @Autowired
     public DemoController(NestedMessageSource messageSource, com.github.dozermapper.core.Mapper beanMapper) {
         super(messageSource, beanMapper);
@@ -47,6 +52,9 @@ public class DemoController extends BaseController {
 
     /**
      * 增加逻辑实现
+     *
+     * @param dto 传输对象
+     * @return 新增记录的结果
      */
     @Operation(summary = "创建xxx信息", description = "根据DemoVo创建xxx")
     @Parameter(name = "demoVo", description = "xxx数据传输对象", required = true)
@@ -73,6 +81,10 @@ public class DemoController extends BaseController {
 
     /**
      * 修改逻辑实现
+     *
+     * @param demoVo 请求模型
+     * @return 更新记录的结果
+     * @throws Exception 启动或执行示例时发生错误
      */
     @Operation(summary = "修改xxx信息", description = "修改xxx")
     @Parameter(name = "demoVo", description = "xxx数据传输对象", required = true)
@@ -99,6 +111,11 @@ public class DemoController extends BaseController {
 
     /**
      * 删除逻辑实现
+     *
+     * @param ids 实体标识集合
+     * @param request 请求参数
+     * @return 删除指定记录。
+     * @throws Exception 启动或执行示例时发生错误
      */
     @Operation(summary = "删除xxx信息", description = "根据ID删除xxx")
     @Parameter(name = "ids", description = "ID集合，多个使用,拼接", required = true)
@@ -121,10 +138,15 @@ public class DemoController extends BaseController {
     }
 
 
+    /** {@return 示例服务} */
     public IDemoService getDemoService() {
         return demoService;
     }
 
+    /**
+     * 设置示例服务。
+     * @param demoService 示例服务
+     */
     public void setDemoService(IDemoService demoService) {
         this.demoService = demoService;
     }

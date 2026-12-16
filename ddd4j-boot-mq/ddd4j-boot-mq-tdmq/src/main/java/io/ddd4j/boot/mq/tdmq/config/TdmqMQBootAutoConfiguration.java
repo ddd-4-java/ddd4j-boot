@@ -33,6 +33,7 @@ import org.springframework.context.annotation.Import;
 @Import(Ddd4jMQRegistrarConfiguration.class)
 public class TdmqMQBootAutoConfiguration {
 
+    /** {@return 供 Tdmq 客户端绑定的配置属性} */
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties(prefix = "ddd4j.mq.tdmq")
@@ -40,6 +41,10 @@ public class TdmqMQBootAutoConfiguration {
         return new TdmqProperties();
     }
 
+    /**
+     * {@return 使用当前应用连接配置的 {@code TdmqMQClient} 实例}
+     * @param properties 已绑定的配置属性
+     */
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean
     public TdmqMQClient tdmqMQClient(TdmqProperties properties) {

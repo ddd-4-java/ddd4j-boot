@@ -33,6 +33,7 @@ import org.springframework.context.annotation.Import;
 @Import(Ddd4jMQRegistrarConfiguration.class)
 public class KafkaMQBootAutoConfiguration {
 
+    /** {@return 供 Kafka 客户端绑定的配置属性} */
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties(prefix = "ddd4j.mq.kafka")
@@ -40,6 +41,10 @@ public class KafkaMQBootAutoConfiguration {
         return new KafkaMQProperties();
     }
 
+    /**
+     * {@return 使用当前应用连接配置的 {@code KafkaMQClient} 实例}
+     * @param properties 已绑定的配置属性
+     */
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean
     public KafkaMQClient kafkaMQClient(KafkaMQProperties properties) {

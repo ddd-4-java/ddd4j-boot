@@ -15,12 +15,14 @@ import org.springframework.integration.mqtt.support.DefaultPahoMessageConverter;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageHandler;
 
+/** MQTT通道与客户端配置。 */
 @Configuration
 public class MqttConfig {
 
     //客户端ID
     private String clientId = "mqtt_client";
 
+    /** {@return MQTT客户端工厂} */
     @Bean
     public MqttPahoClientFactory mqttClientFactory() {
         DefaultMqttPahoClientFactory factory = new DefaultMqttPahoClientFactory();
@@ -54,11 +56,13 @@ public class MqttConfig {
         return factory;
     }
 
+    /** {@return 接收入站消息的通道} */
     @Bean
     public MessageChannel mqttInputChannel() {
         return new DirectChannel();
     }
 
+    /** {@return 订阅消息的入站通道适配器} */
     @Bean
     public MqttPahoMessageDrivenChannelAdapter mqttInbound() {
         MqttPahoMessageDrivenChannelAdapter adapter = new MqttPahoMessageDrivenChannelAdapter(
@@ -70,6 +74,7 @@ public class MqttConfig {
         return adapter;
     }
 
+    /** {@return 处理入站消息的回调} */
     @Bean
     @ServiceActivator(inputChannel = "mqttInputChannel")
     public MessageHandler mqttMessageHandler() {

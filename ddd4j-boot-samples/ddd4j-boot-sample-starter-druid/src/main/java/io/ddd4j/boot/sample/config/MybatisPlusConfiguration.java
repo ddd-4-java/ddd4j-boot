@@ -14,12 +14,15 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** MyBatis-Plus拦截器配置。 */
 @Configuration
 @MapperScan({"io.ddd4j.boot.sample.**.mapper", "io.ddd4j.boot.sample.**.infrastructure.persistence.mapper"})
 public class MybatisPlusConfiguration {
 
     /**
      * 乐观锁插件
+     *
+     * @return 乐观锁拦截器
      */
     @Bean
     public OptimisticLockerInnerInterceptor optimisticLockerInterceptor() {
@@ -29,6 +32,8 @@ public class MybatisPlusConfiguration {
     /**
      * 新的分页插件,一缓和二缓遵循mybatis的规则,需要设置 MybatisConfiguration#useDeprecatedExecutor =
      * false 避免缓存出现问题(该属性会在旧插件移除后一同移除)
+     *
+     * @return 已装配内部拦截器的插件
      */
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
@@ -41,6 +46,8 @@ public class MybatisPlusConfiguration {
     /**
      * mybatis-plus分页插件<br>
      * 文档：http://mp.baomidou.com<br>
+     *
+     * @return 分页拦截器
      */
     @Bean
     public PaginationInnerInterceptor paginationInterceptor() {
@@ -49,6 +56,7 @@ public class MybatisPlusConfiguration {
         return paginationInterceptor;
     }
 
+    /** {@return 防止无条件更新或删除的拦截器} */
     @Bean
     public BlockAttackInnerInterceptor blockAttackInnerInterceptor() {
         BlockAttackInnerInterceptor sqlExplainInterceptor = new BlockAttackInnerInterceptor();
@@ -57,6 +65,8 @@ public class MybatisPlusConfiguration {
 
     /**
      * 注入sql注入器
+     *
+     * @return 自定义SQL注入器
      */
     @Bean
     public ISqlInjector sqlInjector() {

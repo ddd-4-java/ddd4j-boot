@@ -44,6 +44,12 @@ public class User extends AggregateRoot<String> {
     private Integer status;
 
     /**
+     * 供持久化映射重建用户，保留数据库记录中的状态。
+     */
+    protected User() {
+    }
+
+    /**
      * 注册新用户（领域行为）。
      *
      * @param phone    手机号

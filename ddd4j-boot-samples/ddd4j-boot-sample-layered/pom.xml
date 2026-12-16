@@ -29,7 +29,7 @@
             <artifactId>ddd4j-runtime-spring</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
-        <!-- 数据层（BaseRepositoryImpl 四泛型 + MP 官方插件） -->
+        <!-- 数据层（BaseRepositoryImpl 五泛型 + MP 官方插件） -->
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-mybatisplus</artifactId>
@@ -46,12 +46,12 @@
             <artifactId>ddd4j-web-webmvc</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
-        <!-- MyBatis-Plus 官方 Spring Boot 3 starter（提供 MybatisPlusAutoConfiguration + DataSource 自动装配） -->
+        <!-- MyBatis-Plus 官方 starter（提供 MybatisPlusAutoConfiguration） -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
         </dependency>
-        <!-- MyBatis-Spring 桥接（@MapperScan 来自 mybatis-spring-3.0.5） -->
+        <!-- MyBatis-Spring 桥接（提供 @MapperScan） -->
         <dependency>
             <groupId>org.mybatis</groupId>
             <artifactId>mybatis-spring</artifactId>
@@ -61,10 +61,15 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
-        <!-- Spring Boot Web（含 HikariCP 连接池） -->
+        <!-- Spring Boot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

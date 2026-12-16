@@ -63,6 +63,7 @@ public class DefaultJacksonAutoConfiguration {
     @Value("${spring.jackson.default-null-json-object-serializer:true}")
     private boolean defaultNullJsonObjectSerializer;
 
+    /** {@return 通过应用构建器创建的JSON映射器} */
     @Bean
     @Order(Integer.MIN_VALUE)
     @Primary

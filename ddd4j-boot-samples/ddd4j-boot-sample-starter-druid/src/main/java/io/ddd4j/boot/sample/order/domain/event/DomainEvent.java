@@ -9,10 +9,12 @@ public abstract class DomainEvent {
 
     private final LocalDateTime occurredOn;
 
+    /** 创建领域事件。 */
     protected DomainEvent() {
         this.occurredOn = LocalDateTime.now();
     }
 
+    /** {@return 事件发生时间} */
     public LocalDateTime getOccurredOn() {
         return occurredOn;
     }

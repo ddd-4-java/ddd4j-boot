@@ -32,6 +32,7 @@ import org.springframework.context.annotation.Import;
 @Import(Ddd4jMQRegistrarConfiguration.class)
 public class RabbitMQBootAutoConfiguration {
 
+    /** {@return 供 Rabbit 客户端绑定的配置属性} */
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties(prefix = "ddd4j.mq.rabbitmq")
@@ -39,6 +40,10 @@ public class RabbitMQBootAutoConfiguration {
         return new RabbitMQProperties();
     }
 
+    /**
+     * {@return 使用当前应用连接配置的 {@code RabbitMQClient} 实例}
+     * @param properties 已绑定的配置属性
+     */
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean
     public RabbitMQClient rabbitMQClient(RabbitMQProperties properties) {

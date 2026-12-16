@@ -5,10 +5,12 @@ import org.dromara.mica.mqtt.core.client.MqttClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** MQTT客户端定制配置。 */
 @Configuration(proxyBeanMethods = false)
 @Slf4j
 public class MqttClientCustomizerConfiguration {
 
+    /** {@return 配置连接选项的MQTT客户端定制器} */
     @Bean
     public MqttClientCustomizer mqttClientCustomizer() {
         return creator -> {

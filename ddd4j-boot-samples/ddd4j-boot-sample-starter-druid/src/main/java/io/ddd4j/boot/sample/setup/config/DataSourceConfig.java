@@ -21,6 +21,10 @@ import javax.sql.DataSource;
 public class DataSourceConfig {
 
     //注意: @Qualifier 按名称在IOC容器中找指定名称的bean，
+    /**
+     * {@return 管理指定数据源事务的事务管理器}
+     * @param myDataSource 事务关联的数据源
+     */
     @Bean //或者 @Bean("myTransactionManager")
     public PlatformTransactionManager platformTransactionManager(
             @Qualifier("dataSource") DataSource myDataSource) {

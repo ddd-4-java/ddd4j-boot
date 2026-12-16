@@ -20,6 +20,9 @@ public class OrderConverter {
 
     /**
      * 领域对象转持久化实体
+     *
+     * @param order 订单
+     * @return 由领域对象转换的持久化对象
      */
     public OrderEntity toEntity(Order order) {
         if (order == null) {
@@ -53,6 +56,10 @@ public class OrderConverter {
 
     /**
      * 持久化实体转领域对象
+     *
+     * @param entity 持久化对象
+     * @param items 订单明细集合
+     * @return 从持久化数据还原的领域对象
      */
     public Order toDomain(OrderEntity entity, List<OrderItem> items) {
         if (entity == null) {
@@ -87,6 +94,9 @@ public class OrderConverter {
 
     /**
      * 订单项领域对象转持久化实体
+     *
+     * @param item 订单明细
+     * @return 明细持久化对象
      */
     public OrderItemEntity toItemEntity(OrderItem item) {
         if (item == null) {
@@ -108,6 +118,9 @@ public class OrderConverter {
 
     /**
      * 订单项持久化实体转领域对象
+     *
+     * @param entity 持久化对象
+     * @return 明细领域对象
      */
     public OrderItem toItemDomain(OrderItemEntity entity) {
         if (entity == null) {
@@ -128,6 +141,9 @@ public class OrderConverter {
 
     /**
      * 订单项列表转换
+     *
+     * @param entities 持久化对象列表
+     * @return 明细领域对象列表
      */
     public List<OrderItem> toItemDomainList(List<OrderItemEntity> entities) {
         if (entities == null) {
@@ -138,6 +154,10 @@ public class OrderConverter {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * {@return 转换后的订单明细持久化对象列表}
+     * @param items 订单明细集合
+     */
     public List<OrderItemEntity> toItemEntityList(List<OrderItem> items) {
         if (items == null) {
             return new java.util.ArrayList<>();

@@ -27,6 +27,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class InMemoryOrderAdapters implements OrderRepository, OutboxPort, OrderReadModelPort, IdempotencyPort,
         OrderTransactionPort {
 
+    /** 创建仅在当前进程内保存状态的订单适配器。 */
+    public InMemoryOrderAdapters() {
+    }
+
     private final Map<String, Order> orders = new ConcurrentHashMap<>();
     private final Map<String, OrderReadModel> readModels = new ConcurrentHashMap<>();
     private final Map<String, OutboxMessage> pendingMessages = new ConcurrentHashMap<>();

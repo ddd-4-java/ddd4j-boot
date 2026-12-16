@@ -27,6 +27,10 @@ import org.springframework.core.env.Environment;
 @ConditionalOnClass({LicenseVerify.class})
 public class DefaultLicenseAutoConfiguration {
 
+    /**
+     * {@return 当前应用环境中的许可证校验配置}
+     * @param environment 当前应用环境
+     */
     @Bean
     @ConditionalOnMissingBean(LicenseProperties.class)
     public LicenseProperties licenseProperties(Environment environment) {
@@ -35,6 +39,10 @@ public class DefaultLicenseAutoConfiguration {
         return properties;
     }
 
+    /**
+     * {@return 按当前配置构建的许可证校验器}
+     * @param properties 已绑定的配置属性
+     */
     @Bean(initMethod = "installLicense", destroyMethod = "unInstallLicense")
     public LicenseVerify licenseVerify(LicenseProperties properties) {
         return new LicenseVerify(properties.getSubject(), properties.getPublicAlias(), properties.getStorePass(),

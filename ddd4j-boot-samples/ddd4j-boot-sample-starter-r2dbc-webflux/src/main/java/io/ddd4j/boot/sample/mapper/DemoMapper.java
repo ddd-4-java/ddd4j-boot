@@ -8,6 +8,7 @@ import io.ddd4j.boot.sample.entity.DemoEntity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
+/** 示例实体映射接口。 */
 @Mapper
 public interface DemoMapper extends BaseMapper<DemoEntity> {
 

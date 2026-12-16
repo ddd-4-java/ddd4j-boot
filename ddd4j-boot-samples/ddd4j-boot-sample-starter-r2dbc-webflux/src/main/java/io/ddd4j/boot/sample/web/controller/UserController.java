@@ -14,6 +14,7 @@ import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 
+/** 用户读写接口。 */
 @RestController
 @RequestMapping("/user")
 public class UserController {
@@ -21,21 +22,34 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    /**
+     * {@return 保存后的对象}
+     * @param user 用户
+     */
     @PostMapping("")
     public Mono<User> save(User user) {
         return this.userService.save(user);
     }
 
+    /**
+     * {@return 按用户名删除的记录数}
+     * @param username 用户名
+     */
     @DeleteMapping("/{username}")
     public Mono<Long> deleteByUsername(@PathVariable String username) {
         return this.userService.deleteByUsername(username);
     }
 
+    /**
+     * {@return 匹配指定用户名的用户}
+     * @param username 用户名
+     */
     @GetMapping("/{username}")
     public Mono<User> findByUsername(@PathVariable String username) {
         return this.userService.findByUsername(username);
     }
 
+    /** {@return 全部符合条件的记录} */
     @GetMapping(value = "", produces = MediaType.APPLICATION_NDJSON_VALUE)
     public Flux<User> findAll() {
         return this.userService.findAll().delayElements(Duration.ofSeconds(1));

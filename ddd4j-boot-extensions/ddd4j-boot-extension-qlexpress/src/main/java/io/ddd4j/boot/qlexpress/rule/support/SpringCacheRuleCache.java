@@ -13,6 +13,10 @@ public final class SpringCacheRuleCache implements RuleCache {
 
     private final Cache cache;
 
+    /**
+     * 将规则缓存接入应用的缓存管理器。
+     * @param cache 存放规则定义的缓存
+     */
     public SpringCacheRuleCache(Cache cache) {
         this.cache = Objects.requireNonNull(cache, "cache 不能为空");
     }

@@ -19,6 +19,11 @@ public final class Money {
 
     private final String currency;
 
+    /**
+     * 创建金额。
+     * @param amount 金额
+     * @param currency 币种
+     */
     @JsonCreator()
     public Money(@JsonProperty("amount") BigDecimal amount, @JsonProperty("currency") String currency) {
         if (Objects.isNull(amount) || amount.compareTo(BigDecimal.ZERO) < 0) {
@@ -31,6 +36,10 @@ public final class Money {
         this.currency = currency;
     }
 
+    /**
+     * {@return 两个金额的和}
+     * @param other 参与运算的金额
+     */
     public Money add(Money other) {
         if (!this.currency.equals(other.currency)) {
             throw new IllegalArgumentException("不同货币类型不能相加");
@@ -38,6 +47,10 @@ public final class Money {
         return new Money(this.amount.add(other.amount), this.currency);
     }
 
+    /**
+     * {@return 扣减后的金额}
+     * @param other 参与运算的金额
+     */
     public Money subtract(Money other) {
         if (!this.currency.equals(other.currency)) {
             throw new IllegalArgumentException("不同货币类型不能相减");
@@ -45,15 +58,21 @@ public final class Money {
         return new Money(this.amount.subtract(other.amount), this.currency);
     }
 
+    /**
+     * {@return 乘以指定倍数的金额}
+     * @param multiplier 乘数
+     */
     public Money multiply(BigDecimal multiplier) {
         return new Money(this.amount.multiply(multiplier), this.currency);
     }
 
+    /** {@return 金额} */
     @JsonProperty("amount")
     public BigDecimal amount() {
         return amount;
     }
 
+    /** {@return 币种} */
     @JsonProperty("currency")
     public String currency() {
         return currency;

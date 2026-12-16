@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Configuration
 public class WebMvcSwagger3Configuration {
 
+    /** {@return 公开接口文档分组} */
     @Bean
     public GroupedOpenApi publicApi() {
         return GroupedOpenApi.builder()

@@ -23,6 +23,7 @@ import org.springframework.context.annotation.Import;
 @Import(Ddd4jMQRegistrarConfiguration.class)
 public class MicaMqttMQBootAutoConfiguration {
 
+    /** {@return 供 MicaMqtt 客户端绑定的配置属性} */
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties(prefix = "ddd4j.mq.mqtt-mica")
@@ -30,6 +31,10 @@ public class MicaMqttMQBootAutoConfiguration {
         return new MicaMqttProperties();
     }
 
+    /**
+     * {@return 使用当前应用连接配置的 {@code MicaMqttMQClient} 实例}
+     * @param properties 已绑定的配置属性
+     */
     @Bean
     @ConditionalOnMissingBean
     public MicaMqttMQClient micaMqttMQClient(MicaMqttProperties properties) {
