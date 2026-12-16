@@ -10,6 +10,7 @@ import io.ddd4j.boot.sample.service.IDemoService;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
+/** 示例服务实现。 */
 @Service
 public class DemoServiceImpl extends ServiceImpl<DemoMapper, DemoEntity> implements IDemoService {
 

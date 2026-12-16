@@ -13,8 +13,10 @@ import akka.actor.Props;
  */
 public class SpringExtension extends AbstractExtensionId<SpringExtension.SpringExt> {
 
+    /** 获取参与者系统中Spring扩展的入口。 */
     public static final SpringExtension SPRING_EXTENSION_PROVIDER = new SpringExtension();
 
+    /** 创建参与者系统使用的Spring扩展入口。 */
     public SpringExtension() {
     }
 
@@ -29,6 +31,7 @@ public class SpringExtension extends AbstractExtensionId<SpringExtension.SpringE
      */
     public static class SpringExt implements Extension {
 
+        /** 为当前参与者系统创建扩展实例。 */
         public SpringExt() {
         }
 

@@ -51,7 +51,7 @@
         <module>ddd4j-boot-sample-adapter</module>
         <module>ddd4j-boot-sample-infrastructure</module>
         <module>ddd4j-boot-sample-common</module>
-        <!-- 共享 Order 内核的 Boot 接线示例，覆盖 DDD、CQRS、Bearer 与幂等用例。 -->
+        <!-- 旧订单示例自带领域与应用源码，保留 CQRS、Bearer 与幂等用例。 -->
         <module>ddd4j-boot-sample-order</module>
         <module>ddd4j-boot-sample-starter-druid</module>
         <module>ddd4j-boot-sample-starter-druid-amqp</module>

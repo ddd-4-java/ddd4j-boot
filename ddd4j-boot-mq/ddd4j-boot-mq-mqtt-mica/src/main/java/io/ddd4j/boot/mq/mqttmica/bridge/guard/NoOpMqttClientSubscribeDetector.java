@@ -13,6 +13,10 @@ import org.springframework.context.ApplicationContext;
  */
 public class NoOpMqttClientSubscribeDetector extends MqttClientSubscribeDetector {
 
+    /**
+     * 保留检测器扩展点，由桥接层负责订阅扫描。
+     * @param applicationContext Spring应用上下文
+     */
     public NoOpMqttClientSubscribeDetector(ApplicationContext applicationContext) {
         super(applicationContext);
     }

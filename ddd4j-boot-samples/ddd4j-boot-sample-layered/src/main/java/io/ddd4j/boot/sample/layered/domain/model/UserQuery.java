@@ -42,41 +42,88 @@ public class UserQuery extends Query<User> {
      */
     private Integer status;
 
+    /**
+     * 创建尚未附加用户筛选条件的查询。
+     */
     public UserQuery() {
         super();
     }
 
+    /**
+     * 读取用户标识。
+     *
+     * @return 用户标识
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置用户标识。
+     *
+     * @param id 用户标识
+     * @return 当前查询，可继续添加条件
+     */
     public UserQuery setId(String id) {
         this.id = id;
         return this;
     }
 
+    /**
+     * 读取用户手机号。
+     *
+     * @return 用户手机号
+     */
     public String getPhone() {
         return phone;
     }
 
+    /**
+     * 设置用户手机号。
+     *
+     * @param phone 用户手机号
+     * @return 当前查询，可继续添加条件
+     */
     public UserQuery setPhone(String phone) {
         this.phone = phone;
         return this;
     }
 
+    /**
+     * 读取用户昵称。
+     *
+     * @return 用户昵称
+     */
     public String getNickname() {
         return nickname;
     }
 
+    /**
+     * 设置用户昵称。
+     *
+     * @param nickname 用户昵称
+     * @return 当前查询，可继续添加条件
+     */
     public UserQuery setNickname(String nickname) {
         this.nickname = nickname;
         return this;
     }
 
+    /**
+     * 读取启用状态，1 表示启用，0 表示禁用。
+     *
+     * @return 启用状态，1 表示启用，0 表示禁用
+     */
     public Integer getStatus() {
         return status;
     }
 
+    /**
+     * 设置启用状态，1 表示启用，0 表示禁用。
+     *
+     * @param status 启用状态，1 表示启用，0 表示禁用
+     * @return 当前查询，可继续添加条件
+     */
     public UserQuery setStatus(Integer status) {
         this.status = status;
         return this;

@@ -22,9 +22,20 @@ public class OrderPageResponse implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    /** 创建订单分页结果。 */
     public OrderPageResponse() {
     }
 
+    /**
+     * 创建订单分页结果。
+     * @param records 本页记录
+     * @param total 记录总数
+     * @param pageNum 当前页码
+     * @param pageSize 每页记录数
+     * @param totalPages 总页数
+     * @param hasPrevious 是否有上一页
+     * @param hasNext 是否有下一页
+     */
     public OrderPageResponse(List<OrderDTO> records, Long total, Integer pageNum, Integer pageSize,
                              Integer totalPages, Boolean hasPrevious, Boolean hasNext) {
         this.records = records;

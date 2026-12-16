@@ -25,73 +25,113 @@ public class OrderQuery {
     private Integer pageNum = 1;
     private Integer pageSize = 10;
 
+    /** @return 用户标识 */
     public Long getUserId() {
         return userId;
     }
 
+    /**
+     * @param userId 用户标识
+     * @return 设置用户标识。
+     */
     public OrderQuery setUserId(Long userId) {
         this.userId = userId;
         return this;
     }
 
+    /** @return 状态 */
     public OrderStatus getStatus() {
         return status;
     }
 
+    /**
+     * @param status 状态
+     * @return 设置状态。
+     */
     public OrderQuery setStatus(OrderStatus status) {
         this.status = status;
         return this;
     }
 
+    /** @return 起始时间 */
     public LocalDateTime getStartTime() {
         return startTime;
     }
 
+    /**
+     * @param startTime 起始时间
+     * @return 设置起始时间。
+     */
     public OrderQuery setStartTime(LocalDateTime startTime) {
         this.startTime = startTime;
         return this;
     }
 
+    /** @return 结束时间 */
     public LocalDateTime getEndTime() {
         return endTime;
     }
 
+    /**
+     * @param endTime 结束时间
+     * @return 设置结束时间。
+     */
     public OrderQuery setEndTime(LocalDateTime endTime) {
         this.endTime = endTime;
         return this;
     }
 
+    /** @return 金额下限 */
     public java.math.BigDecimal getMinAmount() {
         return minAmount;
     }
 
+    /**
+     * @param minAmount 金额下限
+     * @return 设置金额下限。
+     */
     public OrderQuery setMinAmount(java.math.BigDecimal minAmount) {
         this.minAmount = minAmount;
         return this;
     }
 
+    /** @return 金额上限 */
     public java.math.BigDecimal getMaxAmount() {
         return maxAmount;
     }
 
+    /**
+     * @param maxAmount 金额上限
+     * @return 设置金额上限。
+     */
     public OrderQuery setMaxAmount(java.math.BigDecimal maxAmount) {
         this.maxAmount = maxAmount;
         return this;
     }
 
+    /** @return 当前页码 */
     public Integer getPageNum() {
         return pageNum;
     }
 
+    /**
+     * @param pageNum 当前页码
+     * @return 设置当前页码。
+     */
     public OrderQuery setPageNum(Integer pageNum) {
         this.pageNum = pageNum;
         return this;
     }
 
+    /** @return 每页记录数 */
     public Integer getPageSize() {
         return pageSize;
     }
 
+    /**
+     * @param pageSize 每页记录数
+     * @return 设置每页记录数。
+     */
     public OrderQuery setPageSize(Integer pageSize) {
         this.pageSize = pageSize;
         return this;
