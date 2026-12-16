@@ -120,90 +120,145 @@ public class OrderQuery implements Serializable {
         return true;
     }
 
+    /** @return 用户标识 */
     public Long getUserId() {
         return userId;
     }
 
+    /**
+     * 设置用户标识。
+     * @param userId 用户标识
+     */
     public void setUserId(Long userId) {
         this.userId = userId;
     }
 
+    /** @return 状态 */
     public OrderStatus getStatus() {
         return status;
     }
 
+    /**
+     * 设置状态。
+     * @param status 状态
+     */
     public void setStatus(OrderStatus status) {
         this.status = status;
     }
 
+    /** @return 起始时间 */
     public LocalDateTime getStartTime() {
         return startTime;
     }
 
+    /**
+     * 设置起始时间。
+     * @param startTime 起始时间
+     */
     public void setStartTime(LocalDateTime startTime) {
         this.startTime = startTime;
     }
 
+    /** @return 结束时间 */
     public LocalDateTime getEndTime() {
         return endTime;
     }
 
+    /**
+     * 设置结束时间。
+     * @param endTime 结束时间
+     */
     public void setEndTime(LocalDateTime endTime) {
         this.endTime = endTime;
     }
 
+    /** @return 金额下限 */
     public java.math.BigDecimal getMinAmount() {
         return minAmount;
     }
 
+    /**
+     * 设置金额下限。
+     * @param minAmount 金额下限
+     */
     public void setMinAmount(java.math.BigDecimal minAmount) {
         this.minAmount = minAmount;
     }
 
+    /** @return 金额上限 */
     public java.math.BigDecimal getMaxAmount() {
         return maxAmount;
     }
 
+    /**
+     * 设置金额上限。
+     * @param maxAmount 金额上限
+     */
     public void setMaxAmount(java.math.BigDecimal maxAmount) {
         this.maxAmount = maxAmount;
     }
 
+    /** @return 订单号 */
     public String getOrderNo() {
         return orderNo;
     }
 
+    /**
+     * 设置订单号。
+     * @param orderNo 订单号
+     */
     public void setOrderNo(String orderNo) {
         this.orderNo = orderNo;
     }
 
+    /** @return 当前页码 */
     public Integer getPageNum() {
         return pageNum;
     }
 
+    /**
+     * 设置当前页码。
+     * @param pageNum 当前页码
+     */
     public void setPageNum(Integer pageNum) {
         this.pageNum = pageNum;
     }
 
+    /** @return 每页记录数 */
     public Integer getPageSize() {
         return pageSize;
     }
 
+    /**
+     * 设置每页记录数。
+     * @param pageSize 每页记录数
+     */
     public void setPageSize(Integer pageSize) {
         this.pageSize = pageSize;
     }
 
+    /** @return 排序字段 */
     public String getSortField() {
         return sortField;
     }
 
+    /**
+     * 设置排序字段。
+     * @param sortField 排序字段
+     */
     public void setSortField(String sortField) {
         this.sortField = sortField;
     }
 
+    /** @return 排序方向 */
     public String getSortDirection() {
         return sortDirection;
     }
 
+    /**
+     * 设置排序方向。
+     * @param sortDirection 排序方向
+     */
     public void setSortDirection(String sortDirection) {
         this.sortDirection = sortDirection;
     }

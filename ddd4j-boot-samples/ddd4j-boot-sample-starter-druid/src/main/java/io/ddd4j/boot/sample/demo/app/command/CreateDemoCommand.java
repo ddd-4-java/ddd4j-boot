@@ -23,18 +23,22 @@ public class CreateDemoCommand {
     @Schema(description = "状态（0:禁用|1:可用）", example = "1")
     private Integer status;
 
+    /** @return 名称 */
     public String getName() {
         return name;
     }
 
+    /** @return 简介 */
     public String getIntro() {
         return intro;
     }
 
+    /** @return 排序条件 */
     public Integer getOrderBy() {
         return orderBy;
     }
 
+    /** @return 状态 */
     public Integer getStatus() {
         return status;
     }

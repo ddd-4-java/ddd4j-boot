@@ -54,26 +54,57 @@ import java.util.Objects;
 public class OrderPostgresInfrastructureConfiguration {
 
 
+    /**
+     * 为订单写入和消息保存提供同一事务。
+     *
+     * @param dataSource 订单数据库连接池
+     * @return 订单事务端口
+     */
     @Bean
     public JdbcOrderTransactionPort orderTransactionPort(DataSource dataSource) {
         return new JdbcOrderTransactionPort(dataSource);
     }
 
+    /**
+     * 使用 JDBC 持久化订单聚合。
+     *
+     * @param transaction 订单与消息共用的 JDBC 事务端口
+     * @return 订单仓储
+     */
     @Bean
     public OrderRepository orderRepository(JdbcOrderTransactionPort transaction) {
         return new JdbcOrderRepository(transaction);
     }
 
+    /**
+     * 将订单事件与业务数据写入同一数据库。
+     *
+     * @param transaction 订单与消息共用的 JDBC 事务端口
+     * @param objectMapper 事件载荷序列化器
+     * @return 待发布消息端口
+     */
     @Bean
     public OutboxPort orderOutboxPort(JdbcOrderTransactionPort transaction, ObjectMapper objectMapper) {
         return new JdbcOutboxPort(transaction, objectMapper);
     }
 
+    /**
+     * 使用独立的查询模型读取订单。
+     *
+     * @param transaction 订单与消息共用的 JDBC 事务端口
+     * @return 订单查询模型端口
+     */
     @Bean
     public OrderReadModelPort orderReadModelPort(JdbcOrderTransactionPort transaction) {
         return new JdbcOrderReadModelPort(transaction);
     }
 
+    /**
+     * 创建订单幂等存储使用的 Redis 客户端。
+     *
+     * @param properties 订单示例配置
+     * @return 可关闭的 Redis 客户端
+     */
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean(UnifiedJedis.class)
     @ConditionalOnProperty(prefix = "ddd4j.sample.order", name = "redis-enabled", havingValue = "true",
@@ -82,6 +113,12 @@ public class OrderPostgresInfrastructureConfiguration {
         return new JedisPooled(properties.getRedisHost(), properties.getRedisPort());
     }
 
+    /**
+     * 装配支付幂等端口，未启用 Redis 时使用单实例缓存。
+     *
+     * @param redisClientProvider 可选的 Redis 客户端
+     * @return 支付幂等端口
+     */
     @Bean
     @ConditionalOnMissingBean(IdempotencyPort.class)
     public IdempotencyPort orderIdempotencyPort(ObjectProvider<UnifiedJedis> redisClientProvider) {
@@ -94,6 +131,12 @@ public class OrderPostgresInfrastructureConfiguration {
         return new ResilientIdempotencyPort(new RedisIdempotencyPort(redisClient), fallback);
     }
 
+    /**
+     * 创建订单事件使用的 Kafka 生产者。
+     *
+     * @param properties 订单示例配置
+     * @return 字符串键值的 Kafka 生产者
+     */
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean(Producer.class)
     @ConditionalOnProperty(prefix = "ddd4j.sample.order", name = "kafka-enabled", havingValue = "true",
@@ -108,6 +151,14 @@ public class OrderPostgresInfrastructureConfiguration {
         ));
     }
 
+    /**
+     * 将订单集成事件序列化后发布到配置的主题。
+     *
+     * @param orderKafkaProducer 订单事件的 Kafka 生产者
+     * @param objectMapper 事件载荷序列化器
+     * @param properties 订单示例配置
+     * @return 订单集成事件发布器
+     */
     @Bean
     @ConditionalOnMissingBean(IntegrationEventPublisher.class)
     @ConditionalOnProperty(prefix = "ddd4j.sample.order", name = "kafka-enabled", havingValue = "true",
@@ -118,6 +169,13 @@ public class OrderPostgresInfrastructureConfiguration {
         return new KafkaIntegrationEventPublisher(orderKafkaProducer, objectMapper, properties.getKafkaTopic());
     }
 
+    /**
+     * 组装订单消息发布器，未启用 Kafka 时保留待发布消息。
+     *
+     * @param orderOutboxPort 订单待发布消息存储
+     * @param publisherProvider 可选的集成事件发布端口
+     * @return 订单消息发布器
+     */
     @Bean
     public OutboxPublisher orderOutboxPublisher(OutboxPort orderOutboxPort,
                                                 ObjectProvider<IntegrationEventPublisher> publisherProvider) {
@@ -130,12 +188,26 @@ public class OrderPostgresInfrastructureConfiguration {
         return new OutboxPublisher(orderOutboxPort, publisher);
     }
 
+    /**
+     * 将投递结果写回纳入数据库事务。
+     *
+     * @param transaction 订单与消息共用的 JDBC 事务端口
+     * @param orderOutboxPublisher 订单消息发布器
+     * @return 事务消息发布器
+     */
     @Bean
     public TransactionalOutboxPublisher transactionalOutboxPublisher(JdbcOrderTransactionPort transaction,
                                                                      OutboxPublisher orderOutboxPublisher) {
         return new TransactionalOutboxPublisher(transaction, orderOutboxPublisher);
     }
 
+    /**
+     * 按批次和间隔调度订单消息投递。
+     *
+     * @param transactionalOutboxPublisher 在事务内更新投递状态的发布器
+     * @param properties 订单示例配置
+     * @return 订单消息调度器
+     */
     @Bean
     @ConditionalOnProperty(prefix = "ddd4j.sample.order", name = "outbox-scheduler-enabled", havingValue = "true",
             matchIfMissing = true)
@@ -144,6 +216,16 @@ public class OrderPostgresInfrastructureConfiguration {
         return new OrderOutboxScheduler(transactionalOutboxPublisher, properties);
     }
 
+    /**
+     * 使用数据库事务装配订单服务。
+     *
+     * @param orderRepository 订单仓储
+     * @param orderOutboxPort 订单待发布消息存储
+     * @param orderReadModelPort 订单查询模型端口
+     * @param orderIdempotencyPort 支付幂等端口
+     * @param orderTransactionPort 订单写入事务端口
+     * @return 持久化订单服务
+     */
     @Bean
     public OrderApplicationService orderApplicationService(OrderRepository orderRepository,
                                                            OutboxPort orderOutboxPort,

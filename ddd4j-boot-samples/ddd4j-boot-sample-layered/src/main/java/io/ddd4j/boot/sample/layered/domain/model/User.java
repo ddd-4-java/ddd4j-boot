@@ -44,6 +44,12 @@ public class User extends AggregateRoot<String> {
     private Integer status;
 
     /**
+     * 供持久化映射重建用户，保留数据库记录中的状态。
+     */
+    protected User() {
+    }
+
+    /**
      * 注册新用户（领域行为）。
      *
      * @param phone    手机号
@@ -64,6 +70,7 @@ public class User extends AggregateRoot<String> {
      * 修改昵称（领域行为）。
      *
      * @param nickname 新昵称
+     * @return 更新昵称后的用户
      */
     public User rename(String nickname) {
         if (!StringUtils.hasText(nickname)) {
@@ -75,6 +82,8 @@ public class User extends AggregateRoot<String> {
 
     /**
      * 禁用用户（领域行为）。
+     *
+     * @return 禁用后的用户
      */
     public User disable() {
         this.status = 0;
@@ -83,40 +92,82 @@ public class User extends AggregateRoot<String> {
 
     /**
      * 启用用户（领域行为）。
+     *
+     * @return 启用后的用户
      */
     public User enable() {
         this.status = 1;
         return this;
     }
 
+    /**
+     * 读取用户标识。
+     *
+     * @return 用户标识
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置用户标识。
+     *
+     * @param id 用户标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
+    /**
+     * 读取用户手机号。
+     *
+     * @return 用户手机号
+     */
     public String getPhone() {
         return phone;
     }
 
+    /**
+     * 设置用户手机号。
+     *
+     * @param phone 用户手机号
+     */
     public void setPhone(String phone) {
         this.phone = phone;
     }
 
+    /**
+     * 读取用户昵称。
+     *
+     * @return 用户昵称
+     */
     public String getNickname() {
         return nickname;
     }
 
+    /**
+     * 设置用户昵称。
+     *
+     * @param nickname 用户昵称
+     */
     public void setNickname(String nickname) {
         this.nickname = nickname;
     }
 
+    /**
+     * 读取启用状态，1 表示启用，0 表示禁用。
+     *
+     * @return 启用状态，1 表示启用，0 表示禁用
+     */
     public Integer getStatus() {
         return status;
     }
 
+    /**
+     * 设置启用状态，1 表示启用，0 表示禁用。
+     *
+     * @param status 启用状态，1 表示启用，0 表示禁用
+     */
     public void setStatus(Integer status) {
         this.status = status;
     }

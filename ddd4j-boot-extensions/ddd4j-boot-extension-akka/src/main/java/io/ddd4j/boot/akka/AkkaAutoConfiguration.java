@@ -15,6 +15,7 @@ import java.util.Objects;
  */
 public class AkkaAutoConfiguration {
 
+    /** 创建参与者系统的自动配置。 */
     public AkkaAutoConfiguration() {
     }
 

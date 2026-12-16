@@ -13,6 +13,12 @@ public class RedisTemplateRegionCache implements RegionCache {
 
     private final StringRedisTemplate stringRedisTemplate;
 
+    /**
+     * 使用指定的字符串模板读写区域缓存。
+     *
+     * @param stringRedisTemplate 负责读取和按给定有效期写入缓存的 Redis 模板
+     * @throws NullPointerException 模板为空时抛出
+     */
     public RedisTemplateRegionCache(StringRedisTemplate stringRedisTemplate) {
         this.stringRedisTemplate = Objects.requireNonNull(
                 stringRedisTemplate, "stringRedisTemplate must not be null");
