@@ -13,6 +13,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.sql.Date;
 
+/** 用户信息。 */
 @Data            // 生成无参构造方法/getter/setter/hashCode/equals/toString
 @AllArgsConstructor // 生成所有参数构造方法
 @NoArgsConstructor

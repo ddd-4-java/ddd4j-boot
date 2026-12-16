@@ -15,12 +15,21 @@ import java.util.Date;
 
 import static org.springframework.web.reactive.function.server.ServerResponse.ok;
 
+/** 时间查询处理器。 */
 @Component
 public class TimeHandler {
+    /**
+     * @param serverRequest 服务端请求
+     * @return 当前时间
+     */
     public Mono<ServerResponse> getTime(ServerRequest serverRequest) {
         return ok().contentType(MediaType.TEXT_PLAIN).body(Mono.just("Now is " + new SimpleDateFormat("HH:mm:ss").format(new Date())), String.class);
     }
 
+    /**
+     * @param serverRequest 服务端请求
+     * @return 当前日期
+     */
     public Mono<ServerResponse> getDate(ServerRequest serverRequest) {
         return ok().contentType(MediaType.TEXT_PLAIN).body(Mono.just("Today is " + new SimpleDateFormat("yyyy-MM-dd").format(new Date())), String.class);
     }

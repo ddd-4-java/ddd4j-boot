@@ -11,12 +11,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
+/** 按消息代理选择装配 OnsMQ 客户端。 */
 @AutoConfiguration
 @ConditionalOnClass(OnsMQClient.class)
 @ConditionalOnProperty(prefix = "ddd4j.mq", name = "broker", havingValue = "ons")
 @Import(Ddd4jMQRegistrarConfiguration.class)
 public class OnsMQBootAutoConfiguration {
 
+    /** @return 供 Ons 客户端绑定的配置属性 */
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties("ddd4j.mq.ons")
@@ -24,6 +26,10 @@ public class OnsMQBootAutoConfiguration {
         return new OnsProperties();
     }
 
+    /**
+     * @param properties 已绑定的配置属性
+     * @return 使用当前应用连接配置的 {@code OnsMQClient} 实例
+     */
     @Bean
     @ConditionalOnMissingBean
     public OnsMQClient onsMQClient(OnsProperties properties) {

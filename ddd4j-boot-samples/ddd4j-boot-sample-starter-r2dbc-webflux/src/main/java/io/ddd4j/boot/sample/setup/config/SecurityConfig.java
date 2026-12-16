@@ -6,6 +6,7 @@ import org.springframework.security.config.annotation.web.reactive.EnableWebFlux
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 
+/** 访问控制配置。 */
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {
