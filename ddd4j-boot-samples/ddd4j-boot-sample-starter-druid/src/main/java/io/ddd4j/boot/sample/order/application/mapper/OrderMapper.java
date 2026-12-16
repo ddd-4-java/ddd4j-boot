@@ -15,11 +15,16 @@ import java.util.Objects;
  */
 public interface OrderMapper {
 
+    /** 订单映射器实例。 */
     OrderMapper INSTANCE = new OrderMapper() {
     };
 
     /**
      * 命令转领域对象
+     *
+     * @param command 用例命令
+     * @param orderNo 订单号
+     * @return 从持久化数据还原的领域对象
      */
     default Order toDomain(CreateOrderCommand command, String orderNo) {
         List<OrderItem> items = command.getItems().stream()
@@ -46,6 +51,9 @@ public interface OrderMapper {
 
     /**
      * 领域对象转DTO
+     *
+     * @param order 订单
+     * @return 订单传输对象
      */
     default OrderDTO toDTO(Order order) {
         if (order == null) {
@@ -76,6 +84,9 @@ public interface OrderMapper {
 
     /**
      * 地址转DTO
+     *
+     * @param address 地址
+     * @return 地址传输对象
      */
     default OrderDTO.AddressDTO toAddressDTO(Address address) {
         if (address == null) {
@@ -93,6 +104,9 @@ public interface OrderMapper {
 
     /**
      * 订单项转DTO
+     *
+     * @param item 订单明细
+     * @return 明细传输对象
      */
     default OrderDTO.OrderItemDTO toItemDTO(OrderItem item) {
         if (item == null) {
@@ -111,6 +125,9 @@ public interface OrderMapper {
 
     /**
      * 订单列表转DTO列表
+     *
+     * @param orders 订单集合
+     * @return 订单传输对象列表
      */
     default List<OrderDTO> toDTOList(List<Order> orders) {
         if (Objects.isNull(orders)) {

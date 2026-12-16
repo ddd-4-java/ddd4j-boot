@@ -35,6 +35,14 @@ public class OrderRepositoryImpl implements OrderRepository {
     private final OrderConverter orderConverter;
     private final OrderDomainEventPublisher domainEventPublisher;
 
+    /**
+     * 创建订单仓储。
+     * @param orderMapper 订单映射器
+     * @param orderItemMapper 订单明细映射器
+     * @param orderItemRepository 订单明细仓储
+     * @param orderConverter 订单对象转换器
+     * @param domainEventPublisher 领域事件发布器
+     */
     public OrderRepositoryImpl(OrderMapper orderMapper,
                                OrderItemMapper orderItemMapper,
                                OrderItemRepository orderItemRepository,

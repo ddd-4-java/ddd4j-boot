@@ -17,11 +17,18 @@ public final class OrderOutboxScheduler {
     private final TransactionalOutboxPublisher publisher;
     private final OrderSampleProperties properties;
 
+    /**
+     * 按示例配置的批次大小和间隔调度消息投递。
+     *
+     * @param publisher 按事务投递订单消息的发布器
+     * @param properties 订单示例配置
+     */
     public OrderOutboxScheduler(TransactionalOutboxPublisher publisher, OrderSampleProperties properties) {
         this.publisher = Objects.requireNonNull(publisher, "publisher must not be null");
         this.properties = Objects.requireNonNull(properties, "properties must not be null");
     }
 
+    /** 按批次尝试投递待发布消息，失败的消息留待后续重试。 */
     @Scheduled(fixedDelayString = "${ddd4j.sample.order.outbox-delay-millis:5000}")
     public void publishPending() {
         OutboxDispatchResult result = publisher.publishPending(properties.getOutboxBatchSize());

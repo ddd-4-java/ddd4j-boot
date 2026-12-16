@@ -72,6 +72,11 @@ public class DemoServiceImpl extends ServiceImpl<DemoMapper, DemoEntity> impleme
     }
 
     // 本地事物
+    /**
+     * 执行示例数据保存操作。
+     * @param txId 事务标识
+     * @param demo 示例对象
+     */
     @Transactional
     public void doSave(String txId, DemoEntity demo) {
         // 本地事物代码

@@ -26,6 +26,11 @@ public class MqttServerMessageListener {
         log.info("topic:{} user:{}", topic, user);
     }
 
+    /**
+     * 处理服务端订阅消息。
+     * @param topic 消息主题
+     * @param message 消息内容
+     */
     @MqttServerFunction("/test/client")
     public void func2(String topic, byte[] message) {
         log.info("topic:{} message:{}", topic, new String(message));

@@ -10,6 +10,7 @@ import javax.validation.constraints.NotBlank;
 
 import lombok.Data;
 
+/** 示例数据传输对象。 */
 @Schema(description = "xxx数据传输对象")
 @Data
 public class DemoDTO {

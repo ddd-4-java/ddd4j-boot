@@ -26,26 +26,35 @@ public class UpdateDemoCommand {
     @Schema(description = "状态（0:禁用|1:可用）", example = "1")
     private Integer status;
 
+    /** @return 实体标识 */
     public Long getId() {
         return id;
     }
 
+    /**
+     * 设置实体标识。
+     * @param id 实体标识
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /** @return 名称 */
     public String getName() {
         return name;
     }
 
+    /** @return 简介 */
     public String getIntro() {
         return intro;
     }
 
+    /** @return 排序条件 */
     public Integer getOrderBy() {
         return orderBy;
     }
 
+    /** @return 状态 */
     public Integer getStatus() {
         return status;
     }

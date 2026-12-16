@@ -13,6 +13,11 @@ import io.ddd4j.boot.sample.entity.DemoEntity;
  */
 public interface IDemoService extends IService<DemoEntity> {
 
+    /**
+     * 执行示例数据保存操作。
+     * @param txId 事务标识
+     * @param demo 示例对象
+     */
     void doSave(String txId, DemoEntity demo);
 
 }

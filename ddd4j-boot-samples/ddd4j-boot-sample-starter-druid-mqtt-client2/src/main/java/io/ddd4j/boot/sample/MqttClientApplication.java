@@ -11,16 +11,26 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
+/** MQTT客户端启动入口。 */
 @EnableCaching(proxyTargetClass = true)
 @EnableScheduling
 @SpringBootApplication
 @Slf4j
 public class MqttClientApplication implements CommandLineRunner {
 
+    /**
+     * 启动示例应用。
+     * @param args 命令行参数
+     * @throws Exception 启动或执行示例时发生错误
+     */
     public static void main(String[] args) throws Exception {
         SpringApplication.run(MqttClientApplication.class, args);
     }
 
+    /**
+     * @param applicationName 应用名称
+     * @return 为应用配置指标的注册表定制器
+     */
     @Bean
     public MeterRegistryCustomizer<MeterRegistry> configurer(
             @Value("${spring.application.name}") String applicationName) {

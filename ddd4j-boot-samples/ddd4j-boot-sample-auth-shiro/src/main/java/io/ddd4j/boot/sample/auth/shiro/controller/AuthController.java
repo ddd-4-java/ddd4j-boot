@@ -25,6 +25,10 @@ import java.util.Map;
 @RequestMapping("/auth")
 public class AuthController {
 
+    /**
+     * @param userId 用户标识
+     * @return 示例登录结果
+     */
     @PostMapping("/login")
     public Map<String, Object> login(String userId) {
         AuthPrincipal principal = new AuthPrincipal()
@@ -42,6 +46,7 @@ public class AuthController {
         return result;
     }
 
+    /** @return 退出登录的结果 */
     @PostMapping("/logout")
     public Map<String, Object> logout() {
         SubjectKit.logout();
@@ -50,6 +55,7 @@ public class AuthController {
         return result;
     }
 
+    /** @return 当前会话对应的身份信息 */
     @GetMapping("/me")
     public Map<String, Object> me() {
         AuthPrincipal principal = SubjectKit.getPrincipal();
@@ -65,6 +71,10 @@ public class AuthController {
         return result;
     }
 
+    /**
+     * @param permission 待检查的权限
+     * @return 当前身份的权限校验结果
+     */
     @GetMapping("/check/permission")
     public Map<String, Object> checkPermission(String permission) {
         boolean has = SubjectKit.hasPermission(permission);
@@ -74,6 +84,10 @@ public class AuthController {
         return result;
     }
 
+    /**
+     * @param role 待检查的角色
+     * @return 当前身份的角色校验结果
+     */
     @GetMapping("/check/role")
     public Map<String, Object> checkRole(String role) {
         boolean has = SubjectKit.hasRole(role);
@@ -83,6 +97,7 @@ public class AuthController {
         return result;
     }
 
+    /** @return 当前认证状态 */
     @GetMapping("/status")
     public Map<String, Object> status() {
         Map<String, Object> result = new HashMap<>();

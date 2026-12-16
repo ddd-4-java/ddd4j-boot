@@ -4,13 +4,14 @@ import com.github.benmanes.caffeine.cache.CacheLoader;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Caffeine本地缓存配置。 */
 @Configuration
 public class CaffeineCacheConfig {
 
     /**
      * 必须要指定这个Bean，refreshAfterWrite=5s这个配置属性才生效
      *
-     * @return
+     * @return 刷新时保留旧值的缓存加载器
      */
     @Bean
     public CacheLoader<Object, Object> cacheLoader() {

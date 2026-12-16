@@ -15,6 +15,10 @@ public class ServerService {
     @Autowired
     private MqttServerTemplate server;
 
+    /**
+     * @param body 消息体
+     * @return 是否成功提交发布请求
+     */
     public boolean publish(String body) {
         server.publishAll("/test/123", body.getBytes(StandardCharsets.UTF_8));
         return true;
