@@ -14,29 +14,35 @@ import com.github.dozermapper.spring.DozerBeanMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/** Dozer类型转换配置。 */
 @Configuration
 public class DozerMapperConfiguration implements DozerBeanMapperBuilderCustomizer {
 
+    /** @return 布尔值与字符串的转换器 */
     @Bean
     public BooleanStringConverter booleanStringConverter() {
         return new BooleanStringConverter();
     }
 
+    /** @return 高精度小数与字符串的转换器 */
     @Bean
     public BigDecimalStringConverter bigDecimalStringConverter() {
         return new BigDecimalStringConverter();
     }
 
+    /** @return 大整数与字符串的转换器 */
     @Bean
     public BigIntegerStringConverter bigIntegerStringConverter() {
         return new BigIntegerStringConverter();
     }
 
+    /** @return JSON数组与字符串的转换器 */
     @Bean
     public JSONArrayStringConverter jsonArrayStringConverter() {
         return new JSONArrayStringConverter();
     }
 
+    /** @return JSON对象与字符串的转换器 */
     @Bean
     public JSONObjectStringConverter jsonObjectStringConverter() {
         return new JSONObjectStringConverter();

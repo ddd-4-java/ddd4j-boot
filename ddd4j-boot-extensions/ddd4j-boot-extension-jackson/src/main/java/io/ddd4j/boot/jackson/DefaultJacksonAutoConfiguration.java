@@ -59,6 +59,7 @@ public class DefaultJacksonAutoConfiguration {
     @Value("${spring.jackson.default-null-json-object-serializer:true}")
     private boolean defaultNullJsonObjectSerializer;
 
+    /** @return 默认的JSON映射配置定制器 */
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer defaultJacksonObjectMapperBuilderCustomizer() {
         return builder -> builder.simpleDateFormat("yyyy-MM-dd HH:mm:ss")
@@ -68,6 +69,10 @@ public class DefaultJacksonAutoConfiguration {
                         MapperFeature.ALLOW_FINAL_FIELDS_AS_MUTATORS);
     }
 
+    /**
+     * @param builder 已应用定制器的映射器构建器
+     * @return 通过应用构建器创建的JSON映射器
+     */
     @Bean
     @Order(Integer.MIN_VALUE)
     @Primary

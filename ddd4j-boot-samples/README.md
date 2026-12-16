@@ -35,18 +35,16 @@ python3 scripts/verify_catalog_baseline.py
 
 ## 其他示例
 
-旧的订单工程需要独立准备 ddd4j-sample-order-application、jdbc、kafka 和 redis 对应的四个构件。
-
 | 示例                        | 方向           | 说明                                                                                                        |
 |-----------------------------|----------------|-------------------------------------------------------------------------------------------------------------|
-| `ddd4j-boot-sample-order`   | DDD / CQRS     | 基于共享 Order 领域与应用内核；默认内存启动，`postgres` profile 演示 PostgreSQL、Redis、Kafka 与事务 Outbox |
-| `ddd4j-boot-sample-layered` | 兼容 CRUD 轨道 | 旧 `Model/Query/BaseRepository` ActiveRecord 风格示例，保留给快速 CRUD 和迁移参考                           |
+| `ddd4j-boot-sample-order`   | DDD / CQRS     | 模块自带订单源码和迁移脚本，默认在内存中运行。`postgres` profile 演示 PostgreSQL、Redis、Kafka 与事务 Outbox |
+| `ddd4j-boot-sample-layered` | 兼容 CRUD 轨道 | [MyBatis-Plus 用户仓储与本地数据库配置](ddd4j-boot-sample-layered/README.md)                           |
 | `ddd4j-boot-sample-auth-*`  | Auth           | 三种鉴权实现接入示例                                                                                        |
 
-验证命令：
+旧订单示例已加入默认构建。领域、应用、JDBC、Redis 和 Kafka 代码及三份迁移脚本位于同一模块，无需另行安装底座示例。可从 Boot 根目录执行下面的测试。
 
 ```bash
-mvn -pl ddd4j-boot-samples/ddd4j-boot-sample-order -am test
+./mvnw -pl ddd4j-boot-samples/ddd4j-boot-sample-order -am test
 ```
 
 `ddd4j-boot-sample-order` 默认使用 `in-memory` profile，便于先验证显式用例路由、Bearer Subject 与业务不变量。切换到

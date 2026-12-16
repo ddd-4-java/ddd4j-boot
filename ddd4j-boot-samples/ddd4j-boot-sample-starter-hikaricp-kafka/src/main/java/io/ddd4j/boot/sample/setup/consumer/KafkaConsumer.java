@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+/** Kafka消息消费者。 */
 @Slf4j
 @Component
 public class KafkaConsumer implements InitializingBean {

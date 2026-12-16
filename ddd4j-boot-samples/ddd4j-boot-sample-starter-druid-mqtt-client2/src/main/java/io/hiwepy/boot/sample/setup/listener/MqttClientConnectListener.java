@@ -20,11 +20,19 @@ public class MqttClientConnectListener {
     @Autowired
     private MqttClientCreator mqttClientCreator;
 
+    /**
+     * 处理客户端连接成功事件。
+     * @param event 事件
+     */
     @EventListener
     public void onConnected(MqttConnectedEvent event) {
         log.info("MqttConnectedEvent:{}", event);
     }
 
+    /**
+     * 处理客户端断开事件。
+     * @param event 事件
+     */
     @EventListener
     public void onDisconnect(MqttDisconnectEvent event) {
         // 离线时更新重连时的密码，适用于类似阿里云 mqtt clientId 连接带时间戳的方式

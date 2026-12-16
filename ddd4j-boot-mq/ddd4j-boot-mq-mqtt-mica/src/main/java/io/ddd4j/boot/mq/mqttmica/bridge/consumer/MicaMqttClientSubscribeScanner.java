@@ -27,6 +27,11 @@ public class MicaMqttClientSubscribeScanner implements BeanPostProcessor, Ordere
     private final MicaMqttClientSubscribeDefinitionRegistry registry;
     private final MicaMqttClientSubscribeRegistrar registrar;
 
+    /**
+     * 将订阅扫描结果交给注册表和注册器。
+     * @param registry 订阅定义注册表
+     * @param registrar 订阅注册器
+     */
     public MicaMqttClientSubscribeScanner(
             MicaMqttClientSubscribeDefinitionRegistry registry,
             MicaMqttClientSubscribeRegistrar registrar) {
@@ -60,6 +65,8 @@ public class MicaMqttClientSubscribeScanner implements BeanPostProcessor, Ordere
 
     /**
      * 返回已扫描到的订阅定义（门面，供测试与诊断使用）。
+     *
+     * @return 当前扫描到的订阅定义
      */
     public java.util.List<MicaMqttClientSubscribeDefinition> scan() {
         return registry.definitions();
