@@ -97,5 +97,39 @@ class LicensePolicyTest(unittest.TestCase):
             self.report, self.sbom, self.selections, self.exclusions)[1]))
 
 
+    def test_catalog_jna_selection_requires_exact_coordinate_and_declaration(self):
+        selected = MODULE.parents[1] / "config/license-selections.tsv"
+        for version, has_apache, allowed in [
+            ("5.19.1", True, True), ("5.19.1", False, False), ("5.19.2", True, False),
+        ]:
+            with self.subTest(version=version, has_apache=has_apache):
+                coordinate = "net.java.dev.jna:jna:" + version
+                component = f"        * JNA ({coordinate} - example)\n"
+                report = "    LGPL-2.1-or-later:\n" + component
+                if has_apache:
+                    report += "    Apache 2.0:\n" + component
+                self.report.write_text(report, encoding="utf-8")
+                self._write_sbom([coordinate])
+                passes, errors = POLICY.check(self.report, self.sbom, selected, self.exclusions)
+                self.assertEqual(allowed, bool(passes))
+                self.assertEqual(not allowed, bool(errors))
+
+    def test_satoken_module_declares_verified_metadata_for_exact_versions(self):
+        module = MODULE.parents[1] / "ddd4j-boot-auth/ddd4j-boot-auth-satoken"
+        rows = (module / "LICENSE-3RD-PARTY.properties").read_text(encoding="utf-8").splitlines()
+        self.assertIn("jakarta-regexp--jakarta-regexp--1.4=Apache-2.0", rows)
+        self.assertIn("oro--oro--2.0.8=Apache-1.1", rows)
+
+    def test_missing_metadata_does_not_turn_apache_1_1_into_an_approval(self):
+        self.report.write_text(
+            "    Apache-2.0:\n        * Regexp (jakarta-regexp:jakarta-regexp:1.4 - example)\n"
+            "    Apache-1.1:\n        * ORO (oro:oro:2.0.8 - example)\n",
+            encoding="utf-8",
+        )
+        self._write_sbom(["jakarta-regexp:jakarta-regexp:1.4", "oro:oro:2.0.8"])
+        errors = POLICY.check(self.report, self.sbom, self.selections, self.exclusions)[1]
+        self.assertEqual(["oro:oro:2.0.8: Apache-1.1"], errors)
+
+
 if __name__ == "__main__":
     unittest.main()

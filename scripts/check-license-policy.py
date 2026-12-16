@@ -10,7 +10,7 @@ from pathlib import Path
 COMPONENT = re.compile(r"^\s*\* .*\(([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[^\s()]+) - ")
 HEADING = re.compile(r"^    (\S.*):\s*$")
 FORBIDDEN = re.compile(
-    r"AFFERO|AGPL|GENERAL PUBLIC LICENSE|\bGPL\b|LGPL|LESSER GENERAL|CDDL|Commercial License|Unknown [Ll]icense",
+    r"Apache-1\.1\b|AFFERO|AGPL|GENERAL PUBLIC LICENSE|\bGPL\b|LGPL|LESSER GENERAL|CDDL|Commercial License|Unknown [Ll]icense",
     re.IGNORECASE,
 )
 ALLOWED = re.compile(

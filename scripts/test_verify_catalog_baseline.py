@@ -1,4 +1,4 @@
-"""3.4.x 示例基线的报告与打包回归。"""
+"""Spring Boot 3.x 示例基线的报告与打包回归。"""
 import os
 import tempfile
 import unittest

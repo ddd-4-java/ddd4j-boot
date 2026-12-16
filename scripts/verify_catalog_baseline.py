@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""构建 3.4.x 商品交易示例，核查实际执行的测试、共享依赖和 JAR 行为。"""
+"""构建 Spring Boot 3.x 商品交易示例，核查实际执行的测试、共享依赖和 JAR 行为。"""
 import argparse
 from collections import Counter
 from hashlib import sha256
