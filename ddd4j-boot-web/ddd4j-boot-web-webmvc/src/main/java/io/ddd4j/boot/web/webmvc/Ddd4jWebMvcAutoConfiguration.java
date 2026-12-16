@@ -65,18 +65,33 @@ public class Ddd4jWebMvcAutoConfiguration implements DisposableBean {
 
     private LocalCasCacheLease lease;
 
+    /**
+     * Creates the base core properties.
+     *
+     * @return the base core properties
+     */
     @Bean
     @ConditionalOnMissingBean
     public BaseCoreProperties baseCoreProperties() {
         return new BaseCoreProperties();
     }
 
+    /**
+     * Creates the local resource properties.
+     *
+     * @return the local resource properties
+     */
     @Bean
     @ConditionalOnMissingBean
     public LocalResourceProperteis localResourceProperteis() {
         return new LocalResourceProperteis();
     }
 
+    /**
+     * Creates the sequence properties.
+     *
+     * @return the sequence properties
+     */
     @Bean
     @ConditionalOnMissingBean
     public SequenceProperties sequenceProperties() {
@@ -87,12 +102,23 @@ public class Ddd4jWebMvcAutoConfiguration implements DisposableBean {
      * Boot 已提供 RequestContextFilter、LocaleResolver 与 MVC Validator；此处只装配 ddd4j 的
      * 请求生命周期、鉴权和幂等基础设施，避免覆盖 Spring Boot 的同名 Bean。
      */
+    /**
+     * Creates the profile manager from the application environment.
+     *
+     * @param environment the application environment
+     * @return the profile manager
+     */
     @Bean
     @ConditionalOnMissingBean
     public ProfileManager profileManager(Environment environment) {
         return new ProfileManager(environment::getActiveProfiles);
     }
 
+    /**
+     * Creates the locale change interceptor.
+     *
+     * @return the locale change interceptor
+     */
     @Bean
     @ConditionalOnMissingBean
     public LocaleChangeInterceptor localeChangeInterceptor() {
@@ -101,12 +127,22 @@ public class Ddd4jWebMvcAutoConfiguration implements DisposableBean {
         return interceptor;
     }
 
+    /**
+     * Creates the bearer subject authenticator.
+     *
+     * @return the bearer subject authenticator
+     */
     @Bean
     @ConditionalOnMissingBean
     public BearerSubjectAuthenticator bearerSubjectAuthenticator() {
         return new BearerSubjectAuthenticator();
     }
 
+    /**
+     * Creates the default web exception translator.
+     *
+     * @return the web exception translator
+     */
     @Bean
     @ConditionalOnMissingBean
     public WebExceptionTranslator webExceptionTranslator() {
@@ -139,6 +175,12 @@ public class Ddd4jWebMvcAutoConfiguration implements DisposableBean {
         return new PathWebAccessPolicy(List.of(publicPaths), AuthenticationMode.REQUIRED);
     }
 
+    /**
+     * Creates the web request context factory.
+     *
+     * @param environment the application environment
+     * @return the web request context factory
+     */
     @Bean
     @ConditionalOnMissingBean
     public WebRequestContextFactory webRequestContextFactory(Environment environment) {
@@ -149,6 +191,13 @@ public class Ddd4jWebMvcAutoConfiguration implements DisposableBean {
         return new WebRequestContextFactory(RequestIdGenerator.uuid(), clientIpResolver);
     }
 
+    /**
+     * Creates the web request lifecycle.
+     *
+     * @param authenticator the bearer subject authenticator
+     * @param accessPolicy the web access policy
+     * @return the web request lifecycle
+     */
     @Bean
     @ConditionalOnMissingBean
     public WebRequestLifecycle webRequestLifecycle(BearerSubjectAuthenticator authenticator,

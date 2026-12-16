@@ -48,18 +48,33 @@ import java.util.Objects;
         GlobalErrorAttributes.class, GlobalErrorWebExceptionHandler.class})
 public class Ddd4jWebFluxAutoConfiguration {
 
+    /**
+     * Creates the JSON object mapper.
+     *
+     * @return the JSON object mapper
+     */
     @Bean
     @ConditionalOnMissingBean
     public ObjectMapper objectMapper() {
         return new ObjectMapper();
     }
 
+    /**
+     * Creates the local resource properties.
+     *
+     * @return the local resource properties
+     */
     @Bean
     @ConditionalOnMissingBean
     public LocalResourceProperteis localResourceProperteis() {
         return new LocalResourceProperteis();
     }
 
+    /**
+     * Creates the sequence properties.
+     *
+     * @return the sequence properties
+     */
     @Bean
     @ConditionalOnMissingBean
     public SequenceProperties sequenceProperties() {

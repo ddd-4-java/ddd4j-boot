@@ -1,0 +1,10 @@
+# Exact versions shared with Boot 3.4.x. The checker also verifies the declared option.
+com.github.jsqlparser:jsqlparser:5.3	The Apache Software License, Version 2.0
+jakarta.annotation:jakarta.annotation-api:3.0.0	EPL 2.0
+jakarta.el:jakarta.el-api:6.0.1	Eclipse Public License v. 2.0
+jakarta.servlet:jakarta.servlet-api:6.1.0	EPL 2.0
+jakarta.transaction:jakarta.transaction-api:2.0.1	EPL 2.0
+jakarta.websocket:jakarta.websocket-api:2.2.0	Eclipse Public License v. 2.0
+org.glassfish.expressly:expressly:6.0.0	Eclipse Public License v. 2.0
+# Same Maven coordinate and Apache option as ddd4j 2.0.x config/license-selections.tsv.
+net.java.dev.jna:jna:5.19.1	Apache 2.0

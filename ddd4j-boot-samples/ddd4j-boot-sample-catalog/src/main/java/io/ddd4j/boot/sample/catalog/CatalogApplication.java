@@ -10,26 +10,25 @@ import io.ddd4j.sample.app.CatalogService;
 import io.ddd4j.sample.app.executor.CatalogCommands;
 import io.ddd4j.sample.bootstrap.CatalogRuntime;
 import io.ddd4j.sample.domain.trade.repository.TradeSession;
-import io.ddd4j.sample.infrastructure.jpa.JpaTradeSession;
-import io.ddd4j.sample.infrastructure.mybatis.MybatisTradeSession;
-import io.ddd4j.sample.infrastructure.mybatisplus.MybatisPlusTradeSession;
 import io.ddd4j.web.core.auth.WebAccessPolicy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.web.servlet.handler.MappedInterceptor;
 
-import javax.sql.DataSource;
 import java.time.Clock;
 
-/** 仅装配宿主。仓储、事务边界、业务命令和 HTTP 契约均由共享模块提供。 */
+/** 宿主为共享仓储提供 Spring 事务和资源，复用底座的业务命令和 HTTP 契约。 */
 @SpringBootConfiguration
-@EnableAutoConfiguration
+// 同一个 JAR 包含三种实现，只有选择 JPA 时才创建实体管理器工厂。
+@EnableAutoConfiguration(exclude = HibernateJpaAutoConfiguration.class)
 @Import({CatalogController.class, CatalogManagementController.class, CatalogCqrsController.class,
+        JpaCatalogTransactions.class, MybatisCatalogTransactions.class, MybatisPlusCatalogTransactions.class,
         CatalogErrors.class, CatalogAuthentication.Shiro.class, CatalogAuthentication.SaToken.class})
 public class CatalogApplication {
     /**
@@ -39,24 +38,6 @@ public class CatalogApplication {
      */
     public static void main(String[] args) {
         SpringApplication.run(CatalogApplication.class, args);
-    }
-
-    enum Persistence { JPA, MYBATIS, MYBATISPLUS }
-
-    /** 由服务关闭唯一的事务资源。直接选适配器，启动不执行示例 DDL。 */
-    @Bean(destroyMethod = "")
-    TradeSession.Transactions transactions(DataSource source,
-            @Value("${catalog.persistence:mybatis}") Persistence persistence) {
-        switch (persistence) {
-            case JPA:
-                return new JpaTradeSession().transactions(source);
-            case MYBATISPLUS:
-                return new MybatisPlusTradeSession().transactions(source);
-            case MYBATIS:
-                return new MybatisTradeSession().transactions(source);
-            default:
-                throw new IllegalArgumentException("未知持久化实现");
-        }
     }
 
     @Bean(destroyMethod = "close")
