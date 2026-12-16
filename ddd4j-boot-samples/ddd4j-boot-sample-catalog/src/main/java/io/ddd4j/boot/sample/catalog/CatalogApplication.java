@@ -2,14 +2,14 @@ package io.ddd4j.boot.sample.catalog;
 
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.ddd.event.DomainEventPublisher;
-import io.ddd4j.sample.adapter.http.endpoint.CatalogCqrs;
-import io.ddd4j.sample.adapter.http.spring.CatalogCache;
-import io.ddd4j.sample.adapter.http.spring.CatalogManagementController;
-import io.ddd4j.sample.adapter.http.spring.TradeOperationInterceptor;
-import io.ddd4j.sample.app.CatalogService;
-import io.ddd4j.sample.app.executor.CatalogCommands;
-import io.ddd4j.sample.bootstrap.CatalogRuntime;
-import io.ddd4j.sample.domain.trade.repository.TradeSession;
+import io.ddd4j.boot.sample.trade.adapter.http.endpoint.CatalogCqrs;
+import io.ddd4j.boot.sample.trade.adapter.http.spring.CatalogCache;
+import io.ddd4j.boot.sample.trade.adapter.http.spring.CatalogManagementController;
+import io.ddd4j.boot.sample.trade.adapter.http.spring.TradeOperationInterceptor;
+import io.ddd4j.boot.sample.trade.app.CatalogService;
+import io.ddd4j.boot.sample.trade.app.executor.CatalogCommands;
+import io.ddd4j.boot.sample.trade.bootstrap.CatalogRuntime;
+import io.ddd4j.boot.sample.trade.domain.trade.repository.TradeSession;
 import io.ddd4j.web.core.auth.WebAccessPolicy;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
@@ -23,7 +23,7 @@ import org.springframework.web.servlet.handler.MappedInterceptor;
 
 import java.time.Clock;
 
-/** 宿主为共享仓储提供 Spring 事务和资源，复用底座的业务命令和 HTTP 契约。 */
+/** 宿主为本地交易仓储提供 Spring 事务和资源，装配命令与 HTTP 端点。 */
 @SpringBootConfiguration
 // 同一个 JAR 包含三种实现，只有选择 JPA 时才创建实体管理器工厂。
 @EnableAutoConfiguration(exclude = HibernateJpaAutoConfiguration.class)

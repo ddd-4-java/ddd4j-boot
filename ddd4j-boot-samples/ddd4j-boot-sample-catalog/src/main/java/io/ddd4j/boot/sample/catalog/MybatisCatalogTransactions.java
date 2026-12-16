@@ -1,14 +1,14 @@
 package io.ddd4j.boot.sample.catalog;
 
 import io.ddd4j.data.mybatis.config.Ddd4jMybatisConfigurer;
-import io.ddd4j.sample.domain.trade.repository.TradeSession;
-import io.ddd4j.sample.infrastructure.CatalogDatabase;
-import io.ddd4j.sample.infrastructure.mybatis.mapper.GoodsSkuMapper;
-import io.ddd4j.sample.infrastructure.mybatis.mapper.GoodsSpuMapper;
-import io.ddd4j.sample.infrastructure.mybatis.mapper.TradeOrderItemMapper;
-import io.ddd4j.sample.infrastructure.mybatis.mapper.TradeOrderMapper;
-import io.ddd4j.sample.infrastructure.mybatis.repository.impl.MybatisGoodsSpuRepositoryImpl;
-import io.ddd4j.sample.infrastructure.mybatis.repository.impl.MybatisTradeOrderRepositoryImpl;
+import io.ddd4j.boot.sample.trade.domain.trade.repository.TradeSession;
+import io.ddd4j.boot.sample.trade.infrastructure.CatalogDatabase;
+import io.ddd4j.boot.sample.trade.infrastructure.mybatis.mapper.GoodsSkuMapper;
+import io.ddd4j.boot.sample.trade.infrastructure.mybatis.mapper.GoodsSpuMapper;
+import io.ddd4j.boot.sample.trade.infrastructure.mybatis.mapper.TradeOrderItemMapper;
+import io.ddd4j.boot.sample.trade.infrastructure.mybatis.mapper.TradeOrderMapper;
+import io.ddd4j.boot.sample.trade.infrastructure.mybatis.repository.impl.MybatisGoodsSpuRepositoryImpl;
+import io.ddd4j.boot.sample.trade.infrastructure.mybatis.repository.impl.MybatisTradeOrderRepositoryImpl;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactoryBuilder;

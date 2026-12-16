@@ -1,11 +1,11 @@
 package io.ddd4j.boot.sample.catalog;
 
 import io.ddd4j.boot.data.jpa.JpaRepositoryScope;
-import io.ddd4j.sample.domain.trade.repository.TradeSession;
-import io.ddd4j.sample.infrastructure.CatalogDatabase;
-import io.ddd4j.sample.infrastructure.jpa.entity.GoodsSpuEntity;
-import io.ddd4j.sample.infrastructure.jpa.repository.impl.JpaGoodsSpuRepositoryImpl;
-import io.ddd4j.sample.infrastructure.jpa.repository.impl.JpaTradeOrderRepositoryImpl;
+import io.ddd4j.boot.sample.trade.domain.trade.repository.TradeSession;
+import io.ddd4j.boot.sample.trade.infrastructure.CatalogDatabase;
+import io.ddd4j.boot.sample.trade.infrastructure.jpa.entity.GoodsSpuEntity;
+import io.ddd4j.boot.sample.trade.infrastructure.jpa.repository.impl.JpaGoodsSpuRepositoryImpl;
+import io.ddd4j.boot.sample.trade.infrastructure.jpa.repository.impl.JpaTradeOrderRepositoryImpl;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
