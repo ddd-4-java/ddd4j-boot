@@ -44,3 +44,15 @@ class SpringReleaseTests(unittest.TestCase):
         data = inventory()
         data["components"].pop(1)
         self.assertTrue(check(data, "4.1.3"))
+
+    def test_test_only_component_cannot_satisfy_runtime_inventory(self):
+        for module in ("spring-boot", "spring-core", "spring-beans"):
+            data = inventory()
+            next(c for c in data["components"] if c["name"] == module)["scope"] = "excluded"
+            self.assertTrue(check(data, "4.1.3"), module)
+
+    def test_excluded_old_patch_is_still_checked(self):
+        data = inventory()
+        data["components"].append({"group": "org.springframework", "name": "spring-test",
+                                   "version": "7.0.9", "scope": "excluded"})
+        self.assertTrue(check(data, "4.1.3"))
