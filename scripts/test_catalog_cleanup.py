@@ -67,3 +67,49 @@ class CatalogCleanupTest(unittest.TestCase):
             for _ in range(2):
                 self.catalog["run"]("jpa", "shiro")
         self.assertEqual(2, len(set(labels)))
+
+    def test_launcher_selects_the_executable_for_every_store_and_scenario(self):
+        with tempfile.TemporaryDirectory() as root:
+            script = Path(root) / "run-catalog.sh"
+            script.write_text((self.scripts / script.name).read_text())
+            for adapter in ("jpa", "mybatis", "mybatisplus", "r2dbc"):
+                stack = "webflux" if adapter == "r2dbc" else "webmvc"
+                for scenario in ("local", "cqrs", "shiro", "satoken"):
+                    with self.subTest(adapter=adapter, scenario=scenario):
+                        env = {}
+                        if scenario in ("shiro", "satoken"):
+                            env.update(CATALOG_READER_PASSWORD="r", CATALOG_WRITER_PASSWORD="w")
+                        suffix = "" if scenario == "local" else "-" + scenario
+                        module = f"ddd4j-boot-sample-{stack}{suffix}"
+                        expected = Path(root) / module / "target" / (module + "-exec.jar")
+                        result = subprocess.run(["bash", str(script), adapter, scenario], text=True,
+                                                env=env, capture_output=True)
+                        self.assertEqual(1, result.returncode)
+                        self.assertIn(str(expected), result.stderr)
+
+    def test_launcher_rejects_unknown_or_extra_arguments_before_accessing_docker(self):
+        with tempfile.TemporaryDirectory() as root:
+            script = Path(root) / "run-catalog.sh"
+            script.write_text((self.scripts / script.name).read_text())
+            for args in (("unknown",), ("r2dbc", "unknown"), ("jpa", "local", "unexpected")):
+                with self.subTest(args=args):
+                    result = subprocess.run(["bash", str(script), *args], env={}, capture_output=True)
+                    self.assertEqual(2, result.returncode)
+
+    def test_verifier_requires_eight_distinct_executables_and_matching_startup_logs(self):
+        cases = self.catalog["CASES"]
+        self.assertEqual(8, len(cases))
+        modules = set()
+        for adapter, scenario in cases:
+            modules.add(self.catalog["module_name"](adapter, scenario))
+            entry = self.catalog["application_name"](adapter, scenario)
+            log = Mock()
+            log.read_bytes.return_value = f"Tomcat started on port(s): 45121\nStarted {entry} in 6s".encode()
+            self.assertEqual(45121, self.catalog["wait_for_port"](self.process, log, entry))
+        self.assertEqual({f"ddd4j-boot-sample-{stack}{suffix}"
+                          for stack in ("webmvc", "webflux")
+                          for suffix in ("", "-cqrs", "-shiro", "-satoken")}, modules)
+        log = Mock()
+        log.read_bytes.return_value = b"Netty started on port 45121\nStarted ReactiveCatalogApplication in 6s"
+        with self.assertRaisesRegex(RuntimeError, "入口"):
+            self.catalog["wait_for_port"](self.process, log, "CatalogApplication")
