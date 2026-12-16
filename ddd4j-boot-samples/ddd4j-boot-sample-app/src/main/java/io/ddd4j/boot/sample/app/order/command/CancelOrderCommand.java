@@ -16,36 +16,60 @@ import java.io.Serializable;
 @Schema(description = "取消订单请求")
 public class CancelOrderCommand implements Serializable {
     private static final long serialVersionUID = 1L;
+    /** 订单标识。 */
     @Schema(description = "订单ID", example = "1")
     private Long orderId;
+    /** 订单号。 */
     @Schema(description = "订单号", example = "ORD1234567890")
     private String orderNo;
+    /** 取消原因。 */
     @Schema(description = "取消原因", example = "不想要了")
     private String reason;
 
+    /**
+     * 创建取消订单命令。
+     */
     public CancelOrderCommand() {
     }
 
+    /** @return 订单标识 */
     public Long getOrderId() {
         return this.orderId;
     }
 
+    /** @return 订单号 */
     public String getOrderNo() {
         return this.orderNo;
     }
 
+    /** @return 取消原因 */
     public String getReason() {
         return this.reason;
     }
 
+    /**
+     * 设置订单标识。
+     *
+     * @param orderId 订单标识
+     */
     public void setOrderId(final Long orderId) {
         this.orderId = orderId;
     }
 
+    /**
+     * 设置订单号。
+     *
+     * @param orderNo 订单号
+     */
     public void setOrderNo(final String orderNo) {
         this.orderNo = orderNo;
     }
 
+    /**
+     * 设置取消原因。
+     *
+     * @param reason 取消原因
+     */
     public void setReason(final String reason) {
         this.reason = reason;
     }
@@ -68,6 +92,12 @@ public class CancelOrderCommand implements Serializable {
         return true;
     }
 
+    /**
+     * 检查相等性比较的类型兼容性。
+     *
+     * @param other 参与比较的对象
+     * @return 该对象是否可与当前类型比较
+     */
     protected boolean canEqual(final java.lang.Object other) {
         return other instanceof CancelOrderCommand;
     }

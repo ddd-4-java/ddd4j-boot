@@ -1,9 +1,32 @@
 # ddd4j-boot 示例工程
 
-本目录放 Spring Boot 运行时关注的示例：自动配置、Spring MVC、MyBatis-Plus、数据源、事务和 Spring 生态接入。通用领域模型优先复用
-`io.ddd4j:ddd4j-sample-*`。
+商品、下单、支付和履约全流程的业务源码、建表脚本和测试都在这里。打开 `io.ddd4j.boot.sample.trade` 包可以从命令一路跟到数据库。原分层示例的 `order` 包和接口独立保留。
 
-## 重点示例
+## 2.4.x 示例参考基线
+
+先读[商品交易示例与请求指南](CATALOG.md)。[MVC 宿主](ddd4j-boot-sample-catalog)使用 Spring 事务管理 JPA、MyBatis 和 MyBatis-Plus，演示 CQRS、Shiro 与 Sa-Token。[WebFlux 宿主](ddd4j-boot-sample-catalog-webflux)演示 R2DBC 订阅、取消回滚和提交后事件。
+
+在 Boot 根目录使用 JDK 8、Python 3 和 Docker 运行以下命令。需要 Maven 可以解析 DDD4J 1.0.x 框架组件。若只有相邻的底座源码，加 `--upstream` 构建框架组件。
+
+```bash
+python3 scripts/verify_catalog_baseline.py
+```
+
+脚本会重新构建选中的模块、核验测试与打包结果并实跑四组 HTTP 场景。只想手工操作时，打包后执行 `./ddd4j-boot-samples/run-catalog.sh mybatis local`。
+
+## 在哪里改业务
+
+| 开发任务 | 可直接修改的模块 |
+| --- | --- |
+| 增加下单字段，维护支付约束和状态转换 | [client](ddd4j-boot-sample-client) → [app](ddd4j-boot-sample-app) → [domain](ddd4j-boot-sample-domain) |
+| 追踪 HTTP、命令处理与权限装配 | [adapter-http](ddd4j-boot-sample-adapter-http) 和 [bootstrap](ddd4j-boot-sample-bootstrap) |
+| 对照四张业务表和同步仓储 | [common 与两份 SQL](ddd4j-boot-sample-infrastructure-common/src/main/resources/db/catalog-trade)、[JPA](ddd4j-boot-sample-infrastructure-jpa)、[MyBatis](ddd4j-boot-sample-infrastructure-mybatis)、[MyBatis-Plus](ddd4j-boot-sample-infrastructure-mybatisplus) |
+| 对照响应式和 Quarkus 持久化边界 | [R2DBC](ddd4j-boot-sample-infrastructure-r2dbc) 供 WebFlux 使用，[Panache](ddd4j-boot-sample-infrastructure-panache) 单独校验 SPI 和 JPA 映射，不进入两个 Spring 可执行包 |
+| 复用存储断言和 HTTP 测试工具 | [testkit](ddd4j-boot-sample-testkit) 只供测试使用 |
+
+## 其他示例
+
+旧的订单工程需要独立准备 ddd4j-sample-order-application、jdbc、kafka 和 redis 对应的四个构件。
 
 | 示例                        | 方向           | 说明                                                                                                        |
 |-----------------------------|----------------|-------------------------------------------------------------------------------------------------------------|
