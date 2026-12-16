@@ -45,3 +45,14 @@ class FullReactorTests(unittest.TestCase):
         self.tree.write_bytes((self.root / "library/target/ddd4j-dependency-tree.json").read_bytes())
         with self.assertRaises(SystemExit):
             SBOM.convert(self.root, self.output, full_reactor=True)
+
+    def test_metadata_root_has_one_identity_and_a_dependency_node(self):
+        SBOM.convert(self.root, self.output, full_reactor=True)
+        bom = json.loads(self.output.read_text(encoding="utf-8"))
+        root = bom["metadata"]["component"]
+        self.assertNotIn(root["bom-ref"], {c["bom-ref"] for c in bom["components"]})
+        self.assertIn(root["bom-ref"], {d["ref"] for d in bom["dependencies"]})
+        bom["components"].append(root)
+        self.output.write_text(json.dumps(bom), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            SBOM.validate(self.output)

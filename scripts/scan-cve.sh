@@ -11,8 +11,34 @@ if [[ -z "${NVD_API_KEY:-}" ]]; then
   echo "[FAIL] NVD_API_KEY is required" >&2
   exit 1
 fi
+# Dependency-Check 12.2.2 要求 Java 11 以上。仅扫描子进程切换 JDK，编译与测试仍使用各维护线的 JDK。
+java_major() {
+  local banner pattern='(openjdk|java)[[:space:]]+version[[:space:]]+"(1\.)?([0-9]+)[."+_-]'
+  banner=$(NVD_API_KEY= "$1" -version 2>&1) || return 1
+  [[ "$banner" =~ $pattern ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[3]}"
+}
+
+if ! major=$(java_major "${JAVA_HOME:+$JAVA_HOME/bin/}java"); then
+  echo "[FAIL] Cannot determine the active Java version" >&2
+  exit 1
+fi
+if [[ "$major" == 8 ]]; then
+  scan_home="${DDD4J_CVE_JAVA_HOME:-${JAVA_HOME_17_X64:-}}"
+  if [[ ! -x "$scan_home/bin/java" || -z "$scan_home" ]] || ! major=$(java_major "$scan_home/bin/java"); then
+    echo "[FAIL] Java 8 requires a scanner JDK via DDD4J_CVE_JAVA_HOME or JAVA_HOME_17_X64" >&2
+    exit 1
+  fi
+  export JAVA_HOME="$scan_home"
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
+if (( major < 11 )); then
+  echo "[FAIL] Dependency-Check 12.2.2 requires Java 11 or later" >&2
+  exit 1
+fi
 rm -rf "${CVE_DIR}" && mkdir -p "${CVE_DIR}"
-./mvnw -B -ntp -DskipTests org.owasp:dependency-check-maven:12.2.2:aggregate \
+./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:12.2.2:aggregate \
+  -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
   -Dformat=ALL -DoutputDirectory="${CVE_DIR}" \
   -DfailBuildOnCVSS=7
 find "${CVE_DIR}" -maxdepth 1 -type f -name 'dependency-check-report.*' -size +0c -print -quit | grep -q .
