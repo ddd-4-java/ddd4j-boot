@@ -96,6 +96,13 @@
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <!-- JSqlParser 5.3 的基准测试工具不参与 SQL 解析。 -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.openjdk.jmh</groupId>
+                    <artifactId>jmh-core</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!-- For Mybatis Plus Generator -->
         <dependency>
