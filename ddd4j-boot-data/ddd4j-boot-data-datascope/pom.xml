@@ -16,7 +16,7 @@
     <dependencies>
         <dependency>
             <groupId>io.github.easy4j</groupId>
-            <artifactId>validation-api-extension</artifactId>
+            <artifactId>validation-datascope-api</artifactId>
         </dependency>
         <dependency>
             <groupId>jakarta.inject</groupId>
