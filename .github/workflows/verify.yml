@@ -184,10 +184,16 @@ jobs:
           if [ "$HTTP_CODE" != "200" ]; then
             echo "::warning::Aliyun auth returned $HTTP_CODE - private snapshot deps may fail"
           fi
+      - name: Verify runtime license evidence checks
+        run: python3 -B -m unittest discover -s scripts -p 'test_*license*.py'
       - name: Install reactor artifacts for plugin resolution
-        run: ./mvnw -U -Denforcer.skip=true -B -DskipTests -Dquarkus.build.skip=true install -pl !ddd4j-boot-samples/ddd4j-boot-sample-adapter,!ddd4j-boot-samples/ddd4j-boot-sample-auth-satoken,!ddd4j-boot-samples/ddd4j-boot-sample-auth-security,!ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro,!ddd4j-boot-samples/ddd4j-boot-sample-common,!ddd4j-boot-samples/ddd4j-boot-sample-infrastructure,!ddd4j-boot-samples/ddd4j-boot-sample-layered,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client1,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client2,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-server,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-r2dbc-webflux
+        run: ./mvnw -U -Denforcer.skip=true -B -DskipTests -Dquarkus.build.skip=true install
       - name: Generate CycloneDX SBOM
+        env:
+          DDD4J_REPORT_DIR: ${{ github.workspace }}/target/release-quality/aggregate
         run: ./scripts/generate-sbom.sh
+      - name: Generate full reactor CycloneDX SBOM
+        run: ./scripts/generate-sbom.sh --full-reactor
       - name: Generate third-party license inventory
         run: ./scripts/generate-license-report.sh
       - name: Enforce published dependency license policy
