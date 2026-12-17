@@ -1,0 +1,5 @@
+# Observed Maven coordinates and declarations only. This grants no exceptions.
+com.alibaba.cola:cola-component-catchlog-starter:5.0.0	GNU Lesser General Public License v2.1
+com.alibaba.cola:cola-component-dto:5.0.0	GNU Lesser General Public License v2.1
+com.alibaba.cola:cola-component-exception:5.0.0	GNU Lesser General Public License v2.1
+com.mysql:mysql-connector-j:9.7.0	The GNU General Public License, v2 with Universal FOSS Exception, v1.0
