@@ -58,7 +58,7 @@
         </dependency>
         <dependency>
             <groupId>io.github.easy4j</groupId>
-            <artifactId>validation-api-extension</artifactId>
+            <artifactId>validation-datascope-api</artifactId>
             <optional>true</optional>
         </dependency>
     </dependencies>
