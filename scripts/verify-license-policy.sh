@@ -12,7 +12,7 @@ if [[ ! -s "${LICENSE_FILE}" ]]; then
   ./scripts/generate-license-report.sh
 fi
 if [[ ! -s "${SBOM_FILE}" ]]; then
-  ./scripts/generate-sbom.sh
+  ./scripts/generate-sbom.sh --full-reactor
 fi
 
 python3 scripts/check-license-policy.py \
