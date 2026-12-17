@@ -33,6 +33,12 @@
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-web-webmvc</artifactId>
             <version>${ddd4j.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>javax.annotation</groupId>
+                    <artifactId>javax.annotation-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
@@ -43,6 +49,12 @@
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-web-webflux</artifactId>
             <version>${ddd4j.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>javax.annotation</groupId>
+                    <artifactId>javax.annotation-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- For WebFlux -->
