@@ -1,8 +1,10 @@
 package io.ddd4j.boot.auth.satoken;
 
+import cn.dev33.satoken.SaManager;
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaCheckRole;
+import cn.dev33.satoken.dao.SaTokenDao;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.ddd4j.core.auth.AuthPrincipal;
@@ -72,8 +74,12 @@ class SaTokenBootHttpRedisTest {
     private static final GenericContainer<?> REDIS =
             new GenericContainer<>("redis:7.2-alpine").withExposedPorts(6379);
 
+    private static SaTokenDao previousDao;
+
     @DynamicPropertySource
     static void redisProperties(DynamicPropertyRegistry registry) {
+        // 原生 Starter 会将本容器的 Redis DAO 注册到进程级 SaManager。
+        previousDao = SaManager.getSaTokenDao();
         Integer port = Integer.getInteger("ddd4j.test.redis.port");
         if (Objects.nonNull(port)) {
             registry.add("spring.data.redis.host", () -> "127.0.0.1");
@@ -86,9 +92,18 @@ class SaTokenBootHttpRedisTest {
     }
 
     @AfterAll
-    static void stopOwnedRedis() {
-        if (REDIS.isRunning()) {
-            REDIS.stop();
+    static void stopOwnedRedis(@Autowired SaTokenDao redisDao) {
+        try {
+            // DirtiesContext 只关闭 Spring 容器。不要让后续登录访问已销毁的连接工厂。
+            if (SaManager.getSaTokenDao() == redisDao) {
+                SaManager.setSaTokenDao(previousDao);
+                assertThat(SaManager.getSaTokenDao()).isSameAs(previousDao);
+            }
+        } finally {
+            previousDao = null;
+            if (REDIS.isRunning()) {
+                REDIS.stop();
+            }
         }
     }
 
