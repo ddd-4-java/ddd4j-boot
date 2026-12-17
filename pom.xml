@@ -32,6 +32,9 @@
     </scm>
 
     <properties>
+        <!-- 旧版 Spring 集成坐标仍由 Boot BOM 对外提供，底座不再声明这两个版本。 -->
+        <tongweb.version>7.0.E.6_P5</tongweb.version>
+        <fuin-cqrs4j.version>0.6.0</fuin-cqrs4j.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <revision>3.5.x.20260630-SNAPSHOT</revision>
@@ -138,6 +141,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 统一底座与 Boot 传递依赖，保留完整的 dependencyConvergence 检查。 -->
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>3.16.2</version>
+            </dependency>
             <!-- 在 Boot 与底座 BOM 前统一 Framework，防止不同模块各自选用旧补丁。 -->
             <dependency>
                 <groupId>org.springframework</groupId>
