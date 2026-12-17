@@ -6,8 +6,11 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 from pathlib import Path
+
+import contract_evidence
 
 
 def rows(path: Path) -> list[dict[str, str]]:
@@ -23,7 +26,9 @@ def main() -> int:
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--auto-config", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--evidence-dir", type=Path, help="每条线的 <branch>/contracts.json 所在目录")
     args = parser.parse_args()
+    checks = contract_evidence.mapping() if args.evidence_dir else {}
     branches, contracts, exceptions = rows(args.branches), rows(args.contracts), rows(args.exceptions)
     baseline = {item["branch"]: item for item in json.loads(args.baseline.read_text(encoding="utf-8"))["branches"]}
     auto_config = {item["branch"]: item for item in json.loads(args.auto_config.read_text(encoding="utf-8"))["branches"]}
@@ -31,6 +36,19 @@ def main() -> int:
     rendered, findings = [], False
     for branch in branches:
         name = branch["branch"]
+        problem = ""
+        if args.evidence_dir:
+            path = args.evidence_dir / name / "contracts.json"
+            try:
+                proof = json.loads(path.read_text(encoding="utf-8"))
+                contract_evidence.validate(proof, baseline[name], checks)
+                counts = auto_config[name]
+                if counts["unmapped_registration_count"] or counts["duplicate_registration_count"]:
+                    problem = "INVALID_EVIDENCE"
+            except FileNotFoundError:
+                problem = "MISSING_EVIDENCE"
+            except (ValueError, TypeError, KeyError, OSError, AttributeError):
+                problem = "INVALID_EVIDENCE"
         for contract in contracts:
             item = exception_map.get((name, contract["contract_id"]), {})
             requested = item.get("status", contract["required_state"])
@@ -39,6 +57,14 @@ def main() -> int:
                 state, reason = "INVALID_EVIDENCE", "BLOCKED requires a reason"
             elif requested == "NOT_APPLICABLE" and (not reason or not migration):
                 state, reason = "INVALID_EVIDENCE", "NOT_APPLICABLE requires reason and migration document"
+            elif args.evidence_dir and requested in {"REQUIRED", "ADAPTED"}:
+                group = checks.get(contract["contract_id"])
+                if problem or not group:
+                    state, evidence = problem or "INVALID_EVIDENCE", "Missing or inconsistent contract run"
+                else:
+                    link = os.path.relpath(path, args.output.parent)
+                    total = sum(len(names) for names in group.values())
+                    state, evidence = "PASS", f"[{total} executed tests]({link})"
             elif requested in {"REQUIRED", "ADAPTED"} and not evidence:
                 state, reason = "MISSING_EVIDENCE", "No executed contract test or reviewed evidence reference"
             elif requested in {"REQUIRED", "ADAPTED"}:
