@@ -16,6 +16,18 @@ class SpringReleaseTests(unittest.TestCase):
                                 ("3.5.18", "6.2.21"), ("4.0.10", "7.0.11"), ("4.1.3", "7.0.11")):
             self.assertEqual([], check(inventory(framework, boot), boot))
 
+    def test_boot_42_requires_framework_71_and_rejects_legacy_starter(self):
+        self.assertEqual([], check(inventory("7.1.0", "4.2.0"), "4.2.0"))
+        for version in ("7.0.11", "7.1.0-RC1", "7.2.0"):
+            self.assertTrue(check(inventory(version, "4.2.0"), "4.2.0"))
+        self.assertTrue(check(inventory("7.1.0", "4.2.0-RC1"), "4.2.0-RC1"))
+        for boot, framework in (("4.0.10", "7.0.11"), ("4.1.3", "7.0.11"), ("4.2.0", "7.1.0")):
+            data = inventory(framework, boot)
+            data["components"].append({"group": "org.springframework.boot",
+                                       "name": "spring-boot-starter-aop",
+                                       "scope": "excluded", "version": boot})
+            self.assertTrue(check(data, boot), boot)
+
     def test_unpatched_on_either_axis(self):
         self.assertTrue(check(inventory("6.2.20", "3.5.18"), "3.5.18"))
         self.assertTrue(check(inventory("6.2.21", "3.5.16"), "3.5.16"))
