@@ -16,6 +16,9 @@ MINIMUM = {
     "3.5": ("3.5.18", "6.2.21"),
     "4.0": ("4.0.10", "7.0.11"),
     "4.1": ("4.1.3", "7.0.11"),
+    # 两份公告的受影响范围止于 4.1.x / 7.0.x。4.2 正式版的配套下限见
+    # https://docs.spring.io/spring-boot/4.2/system-requirements.html
+    "4.2": ("4.2.0", "7.1.0"),
 }
 
 
@@ -42,6 +45,9 @@ def check(bom, boot):
                       if isinstance(item, dict) and item.get("group") == group]
         included = {item.get("name") for item in components
                     if item.get("scope", "required") in ("required", "optional")}
+        if (group == "org.springframework.boot" and line.startswith("4.")
+                and any(item.get("name") == "spring-boot-starter-aop" for item in components)):
+            errors.append("Boot 4 不允许引入旧版 spring-boot-starter-aop")
         missing = required.difference(included)
         if missing:
             errors.append(f"{group} 缺少必需组件 {sorted(missing)}")
