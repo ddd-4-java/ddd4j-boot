@@ -31,6 +31,9 @@
     </scm>
 
     <properties>
+        <!-- 旧版 Spring 集成坐标仍由 Boot BOM 对外提供，底座不再声明这两个版本。 -->
+        <tongweb.version>7.0.E.6_P5</tongweb.version>
+        <fuin-cqrs4j.version>0.6.0</fuin-cqrs4j.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <revision>4.1.x.20260630-SNAPSHOT</revision>
@@ -141,6 +144,22 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 统一底座与 Boot 传递依赖，保留完整的 dependencyConvergence 检查。 -->
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>3.18.1</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcutil-jdk18on</artifactId>
+                <version>${bcprov.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.angus</groupId>
+                <artifactId>angus-activation</artifactId>
+                <version>2.0.3</version>
+            </dependency>
             <!-- Spring Boot BOM（不再继承 spring-boot-starter-parent，需显式导入） -->
             <dependency>
                 <groupId>org.springframework</groupId>

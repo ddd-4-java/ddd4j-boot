@@ -1,7 +1,11 @@
 package io.ddd4j.boot.cola;
 
+import com.alibaba.cola.catchlog.CatchAndLog;
+import com.alibaba.cola.exception.BizException;
 import io.ddd4j.boot.cola.handler.Ddd4jResponseHandler;
+import io.ddd4j.core.api.R;
 import org.junit.jupiter.api.Test;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -19,6 +23,26 @@ class ColaAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(ColaAutoConfiguration.class));
+
+    @Test
+    void catchLogShouldInterceptBusinessFailureThroughTheManagedProxy() {
+        runner.withBean(OrderService.class).run(context -> {
+            assertThat(context).hasNotFailed();
+            OrderService orders = context.getBean(OrderService.class);
+            assertThat(AopUtils.isAopProxy(orders)).isTrue();
+            R<?> response = orders.pay();
+            assertThat(response.isOk()).isFalse();
+            assertThat(response.getMsg()).isEqualTo("订单不可支付");
+        });
+    }
+
+    @CatchAndLog
+    static class OrderService {
+
+        public R<?> pay() {
+            throw new BizException("ORDER_REJECTED", "订单不可支付");
+        }
+    }
 
     @Test
     void defaultAssemblyShouldRegisterResponseHandler() {
