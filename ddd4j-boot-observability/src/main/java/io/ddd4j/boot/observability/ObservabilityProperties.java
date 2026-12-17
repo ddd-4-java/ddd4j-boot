@@ -1,5 +1,7 @@
 package io.ddd4j.boot.observability;
 
+import lombok.Data;
+import lombok.Getter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.LinkedHashSet;
