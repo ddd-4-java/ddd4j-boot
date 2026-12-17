@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.ClassUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -45,6 +46,14 @@ class ColaAutoConfigurationTest {
     }
 
     @Test
+    void defaultClasspathShouldNotBundleOptionalColaComponents() {
+        ClassLoader loader = getClass().getClassLoader();
+        assertThat(ClassUtils.isPresent("com.alibaba.cola.statemachine.StateMachine", loader)).isFalse();
+        assertThat(ClassUtils.isPresent("com.alibaba.cola.domain.DomainFactory", loader)).isFalse();
+        assertThat(ClassUtils.isPresent("com.alibaba.cola.extension.Extension", loader)).isFalse();
+    }
+
+    @Test
     void defaultAssemblyShouldRegisterResponseHandler() {
         runner.run(context -> {
             assertThat(context).hasNotFailed();
@@ -60,13 +69,17 @@ class ColaAutoConfigurationTest {
 
     @Test
     void shouldBackOffWhenColaMissing() {
-        new ApplicationContextRunner()
-                .withClassLoader(new FilteredClassLoader("com.alibaba.cola.extension.Extension"))
-                .withConfiguration(AutoConfigurations.of(ColaAutoConfiguration.class))
-                .run(context -> {
-                    assertThat(context).hasNotFailed();
-                    assertThat(context).doesNotHaveBean(Ddd4jResponseHandler.class);
-                });
+        for (String component : new String[] {
+                "com.alibaba.cola.catchlog.CatchAndLog", "com.alibaba.cola.catchlog.ResponseHandlerI",
+                "com.alibaba.cola.dto.Response", "com.alibaba.cola.exception.BizException"}) {
+            new ApplicationContextRunner()
+                    .withClassLoader(new FilteredClassLoader(component))
+                    .withConfiguration(AutoConfigurations.of(ColaAutoConfiguration.class))
+                    .run(context -> {
+                        assertThat(context).hasNotFailed();
+                        assertThat(context).doesNotHaveBean(Ddd4jResponseHandler.class);
+                    });
+        }
     }
 
     @Test

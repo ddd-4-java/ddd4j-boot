@@ -23,6 +23,14 @@ class Ddd4jDataScopeAutoConfigurationTest {
                     Ddd4jDataScopeAutoConfiguration.class));
 
     @Test
+    void permissionValidationShouldNotRequireTheFullValidationLibrary() {
+        assertThatThrownBy(() -> Class.forName("io.github.easy4j.validation.constraints.Regexp"))
+                .isInstanceOf(ClassNotFoundException.class);
+        assertThatThrownBy(() -> Class.forName("org.apache.oro.text.regex.Perl5Compiler"))
+                .isInstanceOf(ClassNotFoundException.class);
+    }
+
+    @Test
     void missingProviderNeverGrantsAccess() {
         runner.run(context -> {
             assertThat(context).doesNotHaveBean(DataScopeProvider.class);
