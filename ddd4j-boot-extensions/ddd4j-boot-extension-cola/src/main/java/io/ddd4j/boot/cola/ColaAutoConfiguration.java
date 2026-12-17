@@ -11,33 +11,20 @@ import org.springframework.context.annotation.ComponentScan;
 /**
  * COLA 架构组件自动配置。
  *
- * <p>当 classpath 存在 COLA 核心类时自动激活，提供：
- * <ul>
- *   <li>COLA Domain/Extension/CatchLog/StateMachine 组件的 Spring Boot 集成
- *       （这些组件自带 AutoConfiguration，通过 ComponentScan 激活）</li>
- *   <li>{@link Ddd4jResponseHandler} — 让 catchlog 的 ResponseHandler 输出 ddd4j-boot 的 {@code R} 格式</li>
- * </ul>
+ * <p>默认注册 CatchLog 和 {@link Ddd4jResponseHandler}，将业务异常转换为
+ * {@code R} 响应。设置 {@code ddd4j.cola.enabled=false} 可关闭自动装配。</p>
  *
- * <p>配置项（{@code application.yml}）：
- * <pre>
- * ddd4j:
- *   cola:
- *     enabled: true  # 默认开启，设为 false 可关闭 COLA 集成
- * </pre>
- *
- * <p>使用方式：在业务项目中引入本模块后，自动获得 COLA 的：
- * <ul>
- *   <li>{@code @Extension} 扩展点机制（多租户差异化业务逻辑）</li>
- *   <li>{@code @CatchAndLog} AOP 日志捕获</li>
- *   <li>StateMachine 状态机（用于订单状态流转等）</li>
- *   <li>DomainFactory 领域对象工厂</li>
- * </ul>
+ * <p>业务使用领域工厂、扩展点或状态机时，按需显式引入对应 COLA 组件。
+ * 保留对 COLA 包的扫描，使显式引入的组件仍可被发现。</p>
  *
  * @author wandl
  * @since 3.4.x
  */
 @AutoConfiguration
-@ConditionalOnClass(name = "com.alibaba.cola.extension.Extension")
+@ConditionalOnClass(name = {
+        "com.alibaba.cola.catchlog.CatchAndLog", "com.alibaba.cola.catchlog.ResponseHandlerI",
+        "com.alibaba.cola.dto.Response", "com.alibaba.cola.exception.BizException"
+})
 @ConditionalOnProperty(prefix = "ddd4j.cola", name = "enabled", havingValue = "true", matchIfMissing = true)
 @ComponentScan(basePackages = {"com.alibaba.cola"})
 public class ColaAutoConfiguration {
