@@ -11,16 +11,50 @@ import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 /**
  * {@link Ddd4jCacheAutoConfiguration} 契约测试。
  *
- * <p>覆盖：默认装配 / 缺类回退。
+ * <p>覆盖默认配置、显式绑定、条件回退和用户缓存的所有权。
  */
 class Ddd4jCacheAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(Ddd4jCacheAutoConfiguration.class));
+
+    @Test
+    void configuredDefaultShouldReachCacheKit() {
+        CacheKit.LocalCacheType before = CacheKit.getDefaultType();
+        try {
+            CacheKit.setDefaultType(CacheKit.LocalCacheType.CAFFEINE);
+            runner.withPropertyValues("ddd4j.cache.default-type=GUAVA").run(context -> {
+                assertThat(context).hasNotFailed();
+                assertThat(context.getBean(CacheProperties.class).getDefaultType())
+                        .isEqualTo(CacheKit.LocalCacheType.GUAVA);
+                assertThat(CacheKit.getDefaultType()).isEqualTo(CacheKit.LocalCacheType.GUAVA);
+            });
+        } finally {
+            CacheKit.setDefaultType(before);
+        }
+    }
+
+    @Test
+    void shouldRejectAndPreserveUserCacheWithoutCas() {
+        String name = "boot-cache-non-cas";
+        @SuppressWarnings("unchecked")
+        Cache<String, Object> custom = mock(Cache.class);
+        CacheKit.register(name, custom);
+        try {
+            assertThatThrownBy(() -> LocalCasCacheLease.acquire(name, 60L))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessageContaining(name);
+            assertThat(CacheKit.getCache(name)).isSameAs(custom);
+        } finally {
+            CacheKit.unregister(name);
+        }
+    }
 
     @Test
     void disabledShouldNotSetTheGlobalDefault() {
