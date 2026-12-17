@@ -150,6 +150,11 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>io.github.easy4j</groupId>
+                <artifactId>validation-datascope-api</artifactId>
+                <version>${ddd4j.version}</version>
+            </dependency>
             <!-- 补齐早期 Boot BOM 未管理的 Netty 4.2 拆分模块。 -->
             <dependency>
                 <groupId>io.netty</groupId>
