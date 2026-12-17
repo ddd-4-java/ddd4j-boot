@@ -143,6 +143,11 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>io.github.easy4j</groupId>
+                <artifactId>validation-datascope-api</artifactId>
+                <version>${ddd4j.version}</version>
+            </dependency>
             <!-- 统一底座与 Boot 传递依赖，保留完整的 dependencyConvergence 检查。 -->
             <dependency>
                 <groupId>com.squareup.okio</groupId>
