@@ -32,6 +32,8 @@
     </scm>
 
     <properties>
+        <!-- coverage profile 在测试启动前写入 JaCoCo agent，常规构建保持空值。 -->
+        <argLine/>
         <!-- 旧版 Spring 集成坐标仍由 Boot BOM 对外提供，底座不再声明这两个版本。 -->
         <tongweb.version>7.0.E.6_P5</tongweb.version>
         <fuin-cqrs4j.version>0.6.0</fuin-cqrs4j.version>
@@ -407,7 +409,7 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
                     <configuration>
-                        <argLine>-Xmx1024m -Dfile.encoding=UTF-8</argLine>
+                        <argLine>@{argLine} -Xmx1024m -Dfile.encoding=UTF-8</argLine>
                         <additionalClasspathElements>
                             <additionalClasspathElement>${basedir}/target/test-classes</additionalClasspathElement>
                         </additionalClasspathElements>
