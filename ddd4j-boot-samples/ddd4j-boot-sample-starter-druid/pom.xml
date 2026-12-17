@@ -37,6 +37,12 @@
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-web-webmvc</artifactId>
             <version>${ddd4j.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>javax.annotation</groupId>
+                    <artifactId>javax.annotation-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!-- For Sample common -->
         <dependency>
