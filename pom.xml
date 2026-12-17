@@ -32,6 +32,9 @@
     </scm>
 
     <properties>
+        <!-- 旧版 Spring 集成坐标仍由 Boot BOM 对外提供，底座不再声明这两个版本。 -->
+        <tongweb.version>7.0.E.6_P5</tongweb.version>
+        <fuin-cqrs4j.version>0.6.0</fuin-cqrs4j.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <revision>3.1.x.20260630-SNAPSHOT</revision>
@@ -39,6 +42,7 @@
         <!-- Spring Boot 3.0 与 ddd4j 2.0.x 均使用 Jackson 2。 -->
         <!-- Spring Boot 版本（不再继承 spring-boot-starter-parent，需显式声明） -->
         <spring-boot.version>3.1.12</spring-boot.version>
+        <spring-framework.version>6.2.19</spring-framework.version>
         <java.version>17</java.version>
         <!-- Maven Plugin versions -->
         <maven.version>3.6.3</maven.version>
@@ -137,6 +141,24 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 统一底座与 Boot 传递依赖，保留完整的 dependencyConvergence 检查。 -->
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>3.16.2</version>
+            </dependency>
+            <dependency>
+                <groupId>org.osgi</groupId>
+                <artifactId>osgi.annotation</artifactId>
+                <version>8.1.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Import before Spring Boot: keep all Testcontainers 1.x modules on one BOM. -->
             <dependency>
                 <groupId>org.testcontainers</groupId>
