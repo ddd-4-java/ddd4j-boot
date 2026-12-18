@@ -13,13 +13,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
- * 订单服务客户端实现（使用RestClient）
+ * <p>使用 Spring 的 {@link RestClient} 同步调用订单服务。</p>
  *
- * <p>使用Spring 6.1+ 的 RestClient 实现订单服务的HTTP调用。</p>
+ * <p>响应码为 0 或 200 时返回业务数据。空响应或其他业务码会触发异常。</p>
  *
- * <b>配置说明：</b>
+ * <h2>服务地址配置</h2>
  * <pre>{@code
  * # application.yml
  * order:
@@ -37,6 +38,12 @@ public class OrderServiceClientImpl implements OrderServiceClient {
     private final RestClient restClient;
     private final String baseUrl;
 
+    /**
+     * <p>将 HTTP 客户端绑定到订单服务，所有请求均基于该地址构造。</p>
+     *
+     * @param restClient {@code RestClient} 负责发送请求和解析响应的客户端
+     * @param baseUrl {@code String} 不含 {@code /api/orders} 路径的服务根地址
+     */
     public OrderServiceClientImpl(RestClient restClient, String baseUrl) {
         this.restClient = restClient;
         this.baseUrl = baseUrl;
@@ -200,12 +207,12 @@ public class OrderServiceClientImpl implements OrderServiceClient {
      * 处理响应结果
      */
     private <T> T handleResponse(R<T> response) {
-        if (response == null) {
+        if (Objects.isNull(response)) {
             throw new RuntimeException("服务调用失败，响应为空");
         }
 
         if (!response.isOk()) {
-            String message = response.getMsg() != null ? response.getMsg() : "服务调用失败";
+            String message = Objects.nonNull(response.getMsg()) ? response.getMsg() : "服务调用失败";
             throw new RuntimeException(String.format("服务调用失败，错误码: %s, 错误信息: %s", response.getCode(), message));
         }
 

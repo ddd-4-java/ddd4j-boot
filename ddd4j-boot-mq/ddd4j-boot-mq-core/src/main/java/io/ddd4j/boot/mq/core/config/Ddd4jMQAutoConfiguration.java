@@ -36,6 +36,12 @@ import org.springframework.core.env.Environment;
 @ConditionalOnProperty(prefix = "ddd4j.mq", name = "enabled", havingValue = "true")
 public class Ddd4jMQAutoConfiguration {
 
+    /**
+     * 绑定消息模块的公共参数。
+     *
+     * @param environment 当前 Spring 环境
+     * @return 由 ddd4j.mq 配置绑定的属性
+     */
     @Bean
     @Primary
     @ConditionalOnMissingBean(MQProperties.class)
@@ -45,6 +51,11 @@ public class Ddd4jMQAutoConfiguration {
         return properties;
     }
 
+    /**
+     * 提供默认消息格式。
+     *
+     * @return JSON 事件序列化器
+     */
     @Bean
     @ConditionalOnMissingBean(MQEventSerialization.class)
     public MQEventSerialization mqEventSerialization() {

@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * 将 {@code MqttClientSubscribe} 定义编程式注册到 mica {@code IMqttClientSession}。
+ * 将 {@link org.dromara.mica.mqtt.core.annotation.MqttClientSubscribe} 定义编程式注册到 mica {@link IMqttClientSession}。
  * <p>
  * 注册 API 与 mica 内置 {@code MqttClientSubscribeDetector} 一致：
  * {@code clientSession.addSubscriptionList(topicFilters, qos, listener)}。
@@ -32,12 +32,18 @@ public class MicaMqttClientSubscribeRegistrar implements AutoCloseable {
     private final ApplicationContext applicationContext;
     private final List<MicaMqttClientSubscribeDefinition> registeredDefinitions = new CopyOnWriteArrayList<>();
 
+    /**
+     * 绑定解析订阅表达式所需的容器。
+     * @param applicationContext Spring应用上下文
+     */
     public MicaMqttClientSubscribeRegistrar(ApplicationContext applicationContext) {
         this.applicationContext = applicationContext;
     }
 
     /**
-     * 注册单条 {@code MqttClientSubscribe} 定义到 mica 客户端会话。
+     * 注册单条 {@link org.dromara.mica.mqtt.core.annotation.MqttClientSubscribe} 定义到 mica 客户端会话。
+     *
+     * @param definition 待注册的订阅定义
      */
     public void register(MicaMqttClientSubscribeDefinition definition) {
         Objects.requireNonNull(definition, "definition");
@@ -70,6 +76,9 @@ public class MicaMqttClientSubscribeRegistrar implements AutoCloseable {
 
     /**
      * 解析 topic 模板为 MQTT filter（Spring 占位符 + {@code ${}} 变量替换）。
+     *
+     * @param topicTemplates 注解中的主题模板
+     * @return 解析占位符后的主题过滤器
      */
     public String[] resolveTopicFilters(String[] topicTemplates) {
         Environment environment = applicationContext.getEnvironment();
@@ -81,6 +90,8 @@ public class MicaMqttClientSubscribeRegistrar implements AutoCloseable {
 
     /**
      * 返回已注册定义（只读视图）。
+     *
+     * @return 已注册订阅的只读视图
      */
     public List<MicaMqttClientSubscribeDefinition> registeredDefinitions() {
         return List.copyOf(registeredDefinitions);

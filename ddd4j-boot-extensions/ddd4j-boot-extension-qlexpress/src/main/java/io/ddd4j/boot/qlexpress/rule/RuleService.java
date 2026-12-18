@@ -7,7 +7,12 @@ import io.ddd4j.kit.lang.StrKit;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Boot 层规则 CRUD、缓存协调、执行和事件发布服务。
@@ -19,6 +24,13 @@ public class RuleService {
     private final QLExpressEngine engine;
     private final ApplicationEventPublisher eventPublisher;
 
+    /**
+     * 为规则读写和执行绑定仓储、缓存、引擎与变更通知。
+     * @param repository 规则持久化仓储
+     * @param cache 存放规则定义的缓存
+     * @param engine 表达式校验与执行引擎
+     * @param eventPublisher 规则变更事件发布器
+     */
     public RuleService(RuleRepository repository, RuleCache cache, QLExpressEngine engine,
                        ApplicationEventPublisher eventPublisher) {
         this.repository = Objects.requireNonNull(repository, "repository 不能为空");
@@ -27,12 +39,10 @@ public class RuleService {
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher 不能为空");
     }
 
-    private static void requireText(String value, String field) {
-        if (!StrKit.hasText(value)) {
-            throw new IllegalArgumentException(field + " 不能为空");
-        }
-    }
-
+    /**
+     * @param rule 规则定义
+     * @return 已验证表达式并分配标识的规则
+     */
     public RuleDefinition create(RuleDefinition rule) {
         RuleDefinition checked = requireValidRule(rule);
         if (repository.findByCode(checked.getCode()).isPresent()) {
@@ -50,6 +60,11 @@ public class RuleService {
         return saved;
     }
 
+    /**
+     * @param id 规则标识
+     * @param changes 待更新的规则内容
+     * @return 更新后的规则，原业务编码保持不变
+     */
     public RuleDefinition update(String id, RuleDefinition changes) {
         requireText(id, "id");
         RuleDefinition existing = repository.findById(id)
@@ -73,6 +88,10 @@ public class RuleService {
         return saved;
     }
 
+    /**
+     * 删除规则、清除对应缓存并发布删除事件。
+     * @param id 规则标识
+     */
     public void delete(String id) {
         requireText(id, "id");
         RuleDefinition existing = repository.findById(id)
@@ -82,14 +101,26 @@ public class RuleService {
         publish(existing, RuleChangedEvent.Operation.DELETED);
     }
 
+    /**
+     * @param id 规则标识
+     * @return 启用后重新写入缓存的规则
+     */
     public RuleDefinition enable(String id) {
         return changeAvailability(id, true, RuleChangedEvent.Operation.ENABLED);
     }
 
+    /**
+     * @param id 规则标识
+     * @return 停用并移出缓存后的规则
+     */
     public RuleDefinition disable(String id) {
         return changeAvailability(id, false, RuleChangedEvent.Operation.DISABLED);
     }
 
+    /**
+     * @param id 规则标识
+     * @return 对应标识的规则，未找到时为空
+     */
     public Optional<RuleDefinition> findById(String id) {
         if (!StrKit.hasText(id)) {
             return Optional.empty();
@@ -97,6 +128,10 @@ public class RuleService {
         return repository.findById(id);
     }
 
+    /**
+     * @param code 规则业务编码
+     * @return 缓存或仓储中的规则，未找到时为空
+     */
     public Optional<RuleDefinition> findByCode(String code) {
         requireText(code, "code");
         RuleDefinition cached = cache.get(code);
@@ -108,6 +143,7 @@ public class RuleService {
         return rule;
     }
 
+    /** @return 按优先级从高到低排列的规则列表 */
     public List<RuleDefinition> findAll() {
         return repository.findAll().stream()
                 .sorted(Comparator.comparing(
@@ -116,6 +152,11 @@ public class RuleService {
                 .toList();
     }
 
+    /**
+     * @param code 规则业务编码
+     * @param context 表达式求值上下文
+     * @return 安全求值结果，规则不存在或已停用时返回失败信息
+     */
     public QLExpressExecutionResult<Object> execute(String code, Map<String, Object> context) {
         Optional<RuleDefinition> rule = findByCode(code);
         if (rule.isEmpty()) {
@@ -127,6 +168,7 @@ public class RuleService {
         return engine.executeSafely(rule.get().getExpression(), context);
     }
 
+    /** 清空规则缓存，保留仓储中的规则定义。 */
     public void clearCache() {
         cache.clear();
     }
@@ -163,5 +205,11 @@ public class RuleService {
 
     private void publish(RuleDefinition rule, RuleChangedEvent.Operation operation) {
         eventPublisher.publishEvent(RuleChangedEvent.of(rule, operation));
+    }
+
+    private static void requireText(String value, String field) {
+        if (!StrKit.hasText(value)) {
+            throw new IllegalArgumentException(field + " 不能为空");
+        }
     }
 }

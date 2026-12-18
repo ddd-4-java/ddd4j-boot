@@ -19,9 +19,9 @@ public class CacheProperties {
     private CacheKit.LocalCacheType defaultType = CacheKit.LocalCacheType.CAFFEINE;
 
     /**
-     * 设置默认本地缓存实现，并同步更新缓存工具的全局默认值。
+     * Sets the default local cache implementation.
      *
-     * @param defaultType 默认本地缓存实现类型
+     * @param defaultType the local cache implementation type
      */
     public void setDefaultType(CacheKit.LocalCacheType defaultType) {
         this.defaultType = defaultType;

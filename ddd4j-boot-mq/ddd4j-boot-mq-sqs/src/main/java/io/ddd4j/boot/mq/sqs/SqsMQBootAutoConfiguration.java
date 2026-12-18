@@ -11,12 +11,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
+/** 按消息代理选择装配 SqsMQ 客户端。 */
 @AutoConfiguration
 @ConditionalOnClass(SqsMQClient.class)
 @ConditionalOnProperty(prefix = "ddd4j.mq", name = "broker", havingValue = "sqs")
 @Import(Ddd4jMQRegistrarConfiguration.class)
 public class SqsMQBootAutoConfiguration {
 
+    /** @return 供 Sqs 客户端绑定的配置属性 */
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties("ddd4j.mq.sqs")
@@ -24,6 +26,10 @@ public class SqsMQBootAutoConfiguration {
         return new SqsProperties();
     }
 
+    /**
+     * @param properties 已绑定的配置属性
+     * @return 使用当前应用连接配置的 {@code SqsMQClient} 实例
+     */
     @Bean
     @ConditionalOnMissingBean
     public SqsMQClient sqsMQClient(SqsProperties properties) {

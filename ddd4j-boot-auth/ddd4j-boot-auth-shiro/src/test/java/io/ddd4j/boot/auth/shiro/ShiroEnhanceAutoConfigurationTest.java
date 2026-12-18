@@ -1,7 +1,9 @@
 package io.ddd4j.boot.auth.shiro;
 
 import io.ddd4j.auth.spring.shiro.ShiroExceptionHandler;
+import io.ddd4j.boot.core.Ddd4jCoreAutoConfiguration;
 import io.ddd4j.core.subject.SubjectProvider;
+import io.ddd4j.core.util.SubjectKit;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
@@ -21,6 +23,22 @@ class ShiroEnhanceAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(ShiroEnhanceAutoConfiguration.class));
+
+    @Test
+    void respectsAuthSelectionAndDisableSwitch() {
+        runner.withPropertyValues("ddd4j.auth.provider=none")
+                .run(context -> assertThat(context).doesNotHaveBean(SubjectProvider.class));
+        runner.withPropertyValues("ddd4j.auth.shiro.enabled=false")
+                .run(context -> assertThat(context).doesNotHaveBean(SubjectProvider.class));
+    }
+
+    @Test
+    void restoresSubjectAfterContextClose() {
+        SubjectProvider previous = SubjectKit.subjectProvider;
+        runner.withConfiguration(AutoConfigurations.of(Ddd4jCoreAutoConfiguration.class))
+                .run(context -> assertThat(SubjectKit.subjectProvider).isSameAs(context.getBean(SubjectProvider.class)));
+        assertThat(SubjectKit.subjectProvider).isSameAs(previous);
+    }
 
     @Test
     void defaultAssemblyShouldProvideShiroBeans() {

@@ -29,15 +29,19 @@ import java.util.List;
 @Schema(description = "创建订单请求")
 public class CreateOrderCommand implements Serializable {
     private static final long serialVersionUID = 1L;
+    /** 下单用户标识。 */
     @Schema(description = "用户ID", example = "1001", required = true)
     @NotNull(message = "用户ID不能为空")
     private Long userId;
+    /** 收货地址。 */
     @Schema(description = "收货地址", required = true)
     @NotNull(message = "收货地址不能为空")
     @Valid
     private AddressCommand shippingAddress;
+    /** 订单备注。 */
     @Schema(description = "备注", example = "请尽快发货")
     private String remark;
+    /** 订单明细列表。 */
     @Schema(description = "订单项列表", required = true)
     @NotEmpty(message = "订单项不能为空")
     @Valid
@@ -51,60 +55,98 @@ public class CreateOrderCommand implements Serializable {
     @Schema(description = "订单项信息")
     public static class OrderItemCommand implements Serializable {
         private static final long serialVersionUID = 1L;
+        /** 商品标识。 */
         @Schema(description = "商品ID", example = "P001", required = true)
         @NotNull(message = "商品ID不能为空")
         private String productId;
+        /** 商品名称。 */
         @Schema(description = "商品名称", example = "iPhone 15 Pro")
         private String productName;
+        /** 购买数量。 */
         @Schema(description = "数量", example = "1", required = true)
         @NotNull(message = "数量不能为空")
         @Positive(message = "数量必须大于0")
         private Integer quantity;
+        /** 商品单价。 */
         @Schema(description = "单价", example = "8999.00", required = true)
         @NotNull(message = "单价不能为空")
         private BigDecimal unitPrice;
+        /** 币种。 */
         @Schema(description = "货币类型", example = "CNY")
         private String currency;
 
+        /**
+         * 创建下单明细参数。
+         */
         public OrderItemCommand() {
         }
 
+        /** @return 商品标识 */
         public String getProductId() {
             return this.productId;
         }
 
+        /** @return 商品名称 */
         public String getProductName() {
             return this.productName;
         }
 
+        /** @return 购买数量 */
         public Integer getQuantity() {
             return this.quantity;
         }
 
+        /** @return 商品单价 */
         public BigDecimal getUnitPrice() {
             return this.unitPrice;
         }
 
+        /** @return 币种 */
         public String getCurrency() {
             return this.currency;
         }
 
+        /**
+         * 设置商品标识。
+         *
+         * @param productId 商品标识
+         */
         public void setProductId(final String productId) {
             this.productId = productId;
         }
 
+        /**
+         * 设置商品名称。
+         *
+         * @param productName 商品名称
+         */
         public void setProductName(final String productName) {
             this.productName = productName;
         }
 
+        /**
+         * 设置购买数量。
+         *
+         * @param quantity 购买数量
+         */
         public void setQuantity(final Integer quantity) {
             this.quantity = quantity;
         }
 
+        /**
+         * 设置商品单价。
+         *
+         * @param unitPrice 商品单价
+         */
         public void setUnitPrice(final BigDecimal unitPrice) {
             this.unitPrice = unitPrice;
         }
 
+        /**
+         * 设置币种。
+         *
+         * @param currency 币种
+         */
         public void setCurrency(final String currency) {
             this.currency = currency;
         }
@@ -136,6 +178,12 @@ public class CreateOrderCommand implements Serializable {
             return true;
         }
 
+        /**
+         * 检查相等性比较的类型兼容性。
+         *
+         * @param other 参与比较的对象
+         * @return 该对象是否可与当前类型比较
+         */
         protected boolean canEqual(final java.lang.Object other) {
             return other instanceof CreateOrderCommand.OrderItemCommand;
         }
@@ -171,58 +219,96 @@ public class CreateOrderCommand implements Serializable {
     @Schema(description = "地址信息")
     public static class AddressCommand implements Serializable {
         private static final long serialVersionUID = 1L;
+        /** 省份。 */
         @Schema(description = "省份", example = "广东省", required = true)
         @NotNull(message = "省份不能为空")
         private String province;
+        /** 城市。 */
         @Schema(description = "城市", example = "深圳市", required = true)
         @NotNull(message = "城市不能为空")
         private String city;
+        /** 区县。 */
         @Schema(description = "区县", example = "南山区")
         private String district;
+        /** 街道和门牌号。 */
         @Schema(description = "详细地址", example = "科技园南区")
         private String detail;
+        /** 邮政编码。 */
         @Schema(description = "邮编", example = "518000")
         private String zipCode;
 
+        /**
+         * 创建收货地址参数。
+         */
         public AddressCommand() {
         }
 
+        /** @return 省份 */
         public String getProvince() {
             return this.province;
         }
 
+        /** @return 城市 */
         public String getCity() {
             return this.city;
         }
 
+        /** @return 区县 */
         public String getDistrict() {
             return this.district;
         }
 
+        /** @return 街道和门牌号 */
         public String getDetail() {
             return this.detail;
         }
 
+        /** @return 邮政编码 */
         public String getZipCode() {
             return this.zipCode;
         }
 
+        /**
+         * 设置省份。
+         *
+         * @param province 省份
+         */
         public void setProvince(final String province) {
             this.province = province;
         }
 
+        /**
+         * 设置城市。
+         *
+         * @param city 城市
+         */
         public void setCity(final String city) {
             this.city = city;
         }
 
+        /**
+         * 设置区县。
+         *
+         * @param district 区县
+         */
         public void setDistrict(final String district) {
             this.district = district;
         }
 
+        /**
+         * 设置街道和门牌号。
+         *
+         * @param detail 街道和门牌号
+         */
         public void setDetail(final String detail) {
             this.detail = detail;
         }
 
+        /**
+         * 设置邮政编码。
+         *
+         * @param zipCode 邮政编码
+         */
         public void setZipCode(final String zipCode) {
             this.zipCode = zipCode;
         }
@@ -251,6 +337,12 @@ public class CreateOrderCommand implements Serializable {
             return true;
         }
 
+        /**
+         * 检查相等性比较的类型兼容性。
+         *
+         * @param other 参与比较的对象
+         * @return 该对象是否可与当前类型比较
+         */
         protected boolean canEqual(final java.lang.Object other) {
             return other instanceof CreateOrderCommand.AddressCommand;
         }
@@ -278,37 +370,64 @@ public class CreateOrderCommand implements Serializable {
         }
     }
 
+    /**
+     * 创建创建订单命令。
+     */
     public CreateOrderCommand() {
     }
 
+    /** @return 下单用户标识 */
     public Long getUserId() {
         return this.userId;
     }
 
+    /** @return 收货地址 */
     public AddressCommand getShippingAddress() {
         return this.shippingAddress;
     }
 
+    /** @return 订单备注 */
     public String getRemark() {
         return this.remark;
     }
 
+    /** @return 订单明细列表 */
     public List<OrderItemCommand> getItems() {
         return this.items;
     }
 
+    /**
+     * 设置下单用户标识。
+     *
+     * @param userId 下单用户标识
+     */
     public void setUserId(final Long userId) {
         this.userId = userId;
     }
 
+    /**
+     * 设置收货地址。
+     *
+     * @param shippingAddress 收货地址
+     */
     public void setShippingAddress(final AddressCommand shippingAddress) {
         this.shippingAddress = shippingAddress;
     }
 
+    /**
+     * 设置订单备注。
+     *
+     * @param remark 订单备注
+     */
     public void setRemark(final String remark) {
         this.remark = remark;
     }
 
+    /**
+     * 设置订单明细列表。
+     *
+     * @param items 订单明细列表
+     */
     public void setItems(final List<OrderItemCommand> items) {
         this.items = items;
     }
@@ -335,6 +454,12 @@ public class CreateOrderCommand implements Serializable {
         return true;
     }
 
+    /**
+     * 检查相等性比较的类型兼容性。
+     *
+     * @param other 参与比较的对象
+     * @return 该对象是否可与当前类型比较
+     */
     protected boolean canEqual(final java.lang.Object other) {
         return other instanceof CreateOrderCommand;
     }

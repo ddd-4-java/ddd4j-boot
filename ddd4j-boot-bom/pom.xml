@@ -16,6 +16,17 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Boot 可观测性（micrometer-tracing + OTel bridge，change: establish-boot-observability） -->
+            <dependency>
+                <groupId>io.ddd4j.boot</groupId>
+                <artifactId>ddd4j-boot-observability</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j.boot</groupId>
+                <artifactId>ddd4j-boot-core</artifactId>
+                <version>${revision}</version>
+            </dependency>
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-cache</artifactId>
@@ -71,6 +82,16 @@
             </dependency>
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
+                <artifactId>ddd4j-boot-web-javalin</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j.boot</groupId>
+                <artifactId>ddd4j-boot-web-vertx</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-web-webmvc</artifactId>
                 <version>${revision}</version>
             </dependency>
@@ -78,11 +99,6 @@
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-web-webflux</artifactId>
                 <version>${revision}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.ddd4j</groupId>
-                <artifactId>ddd4j-extension-validation</artifactId>
-                <version>${ddd4j.version}</version>
             </dependency>
             <!-- Boot 扩展：mq -->
             <dependency>
@@ -169,6 +185,21 @@
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-data-logs</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j.boot</groupId>
+                <artifactId>ddd4j-boot-data-mybatis-native</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j.boot</groupId>
+                <artifactId>ddd4j-boot-data-jpa</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.ddd4j.boot</groupId>
+                <artifactId>ddd4j-boot-data-r2dbc</artifactId>
                 <version>${revision}</version>
             </dependency>
             <dependency>

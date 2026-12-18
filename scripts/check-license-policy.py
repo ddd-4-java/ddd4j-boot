@@ -10,12 +10,12 @@ from pathlib import Path
 COMPONENT = re.compile(r"^\s*\* .*\(([A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[^\s()]+) - ")
 HEADING = re.compile(r"^    (\S.*):\s*$")
 FORBIDDEN = re.compile(
-    r"AFFERO|AGPL|GENERAL PUBLIC LICENSE|\bGPL\b|LGPL|LESSER GENERAL|CDDL|Commercial License|Unknown [Ll]icense",
+    r"Apache-1\.1\b|AFFERO|AGPL|GENERAL PUBLIC LICENSE|\bGPL\b|LGPL|LESSER GENERAL|CDDL|Commercial License|Unknown [Ll]icense",
     re.IGNORECASE,
 )
 ALLOWED = re.compile(
-    r"Apache(?:[- ]2\.0| (?:Software )?License,? (?:Version )?2\.0)|"
-    r"\bAL 2\.0\b|"
+    r"Apache(?:[- ]2\.0| (?:Software )?License,? Version 2\.0)|"
+    r"\bApache License v?2\.0\b|\bAL 2\.0\b|"
     r"Eclipse Public License(?: v\.?| - Version)? ?2\.0|"
     r"\bMIT\b|\bBSD\b|\bEPL[- ]2\.0\b|\bISC\b",
     re.IGNORECASE,
@@ -54,37 +54,77 @@ def report_licenses(path):
     return result
 
 
-def sbom_components(path):
+def sbom_graph(path):
     bom = json.loads(path.read_text(encoding="utf-8"))
     components = bom.get("components") or []
     graph = bom.get("dependencies") or []
     if bom.get("bomFormat") != "CycloneDX" or not components or not graph:
         raise ValueError("Release SBOM is empty or lacks a dependency graph")
-    result = {}
-    refs = set()
+    root = (bom.get("metadata") or {}).get("component") or {}
+    if root.get("bom-ref"):
+        components = [root] + components
+    result = set()
+    refs = {}
     for component in components:
         fields = [component.get(key) for key in ("group", "name", "version")]
         ref = component.get("bom-ref")
         if not all(fields) or not ref or ref in refs:
             raise ValueError("Release SBOM component is incomplete or duplicated")
-        refs.add(ref)
-        scope = component.get("scope", "required")
-        if scope not in ("required", "optional", "excluded"):
-            raise ValueError(f"Release SBOM component has invalid scope: {ref}")
-        result[":".join(fields)] = scope
+        refs[ref] = ":".join(fields)
+        result.add(refs[ref])
     if any(item.get("ref") not in refs or
            any(child not in refs for child in item.get("dependsOn", []))
            for item in graph):
         raise ValueError("Release SBOM has disconnected dependency references")
-    return result
+    edges = {(refs[item["ref"]], refs[child]) for item in graph
+             for child in item.get("dependsOn", [])}
+    return result, edges
 
 
-def check(report, sbom, selections, exclusions):
+def sbom_components(path):
+    return sbom_graph(path)[0]
+
+
+# These are runtime dependencies, never build-tool exclusions. The evidence
+# table records observed declarations and cannot approve a forbidden license.
+RUNTIME_OWNERS = {
+    "com.alibaba.cola:cola-component-catchlog-starter": "ddd4j-boot-extension-cola",
+    "com.alibaba.cola:cola-component-dto": "ddd4j-boot-extension-cola",
+    "com.alibaba.cola:cola-component-exception": "ddd4j-boot-extension-cola",
+    "com.mysql:mysql-connector-j": "ddd4j-boot-sample-infrastructure-common",
+}
+
+
+def runtime_errors(licenses, included, edges, build_only, baseline):
+    expected = read_table(baseline)
+    if (len(expected) != len(RUNTIME_OWNERS) or
+            {key.rsplit(":", 1)[0] for key in expected} != set(RUNTIME_OWNERS)):
+        raise ValueError(f"Missing or invalid runtime license evidence: {baseline}")
+    for coordinate, declaration in sorted(expected.items()):
+        ga, version = coordinate.rsplit(":", 1)
+        if not version or not declaration:
+            raise ValueError(f"Incomplete runtime license evidence: {coordinate}")
+        owner = RUNTIME_OWNERS[ga]
+        if any(key.startswith(ga + ":") for key in build_only):
+            yield f"{coordinate}: runtime dependency in build-tool exclusions"
+        for source, entries in (("SBOM", included), ("license inventory", licenses)):
+            if {key for key in entries if key.startswith(ga + ":")} != {coordinate}:
+                yield f"{coordinate}: {source} version mismatch"
+        if coordinate in licenses and licenses[coordinate] != {declaration}:
+            yield f"{coordinate}: unexpected runtime license declaration"
+        if not any(parent.startswith(f"io.ddd4j.boot:{owner}:") and child == coordinate
+                   for parent, child in edges):
+            yield f"{coordinate}: missing direct dependency from {owner}"
+
+
+def check(report, sbom, selections, exclusions, *, runtime_baseline=None):
     licenses = report_licenses(report)
-    included = sbom_components(sbom)
+    included, edges = sbom_graph(sbom)
     chosen = read_table(selections)
     build_only = read_table(exclusions)
     errors = []
+    if runtime_baseline is not None:
+        errors.extend(runtime_errors(licenses, included, edges, build_only, runtime_baseline))
     passes = []
     for coordinate, names in sorted(licenses.items()):
         blocked = sorted(name for name in names if FORBIDDEN.search(name))
@@ -97,8 +137,8 @@ def check(report, sbom, selections, exclusions):
                 continue
             errors.append(f"{coordinate}: selected license is absent or not allowed: {selection}")
             continue
-        if coordinate in build_only and included.get(coordinate) in (None, "excluded"):
-            passes.append(f"Excluded non-published component: {coordinate}")
+        if coordinate in build_only and coordinate not in included:
+            passes.append(f"Excluded build-tool component absent from SBOM: {coordinate}")
             continue
         errors.append(f"{coordinate}: {', '.join(blocked)}")
     return passes, errors
@@ -112,7 +152,9 @@ def main():
     parser.add_argument("--build-tool-exclusions", required=True, type=Path)
     parser.add_argument("--violations", required=True, type=Path)
     args = parser.parse_args()
-    passes, errors = check(args.report, args.sbom, args.selections, args.build_tool_exclusions)
+    baseline = Path(__file__).resolve().parents[1] / "config/license-runtime-evidence.tsv"
+    passes, errors = check(args.report, args.sbom, args.selections, args.build_tool_exclusions,
+                           runtime_baseline=baseline)
     for line in passes:
         print("[PASS] " + line)
     args.violations.write_text("\n".join(errors) + ("\n" if errors else ""), encoding="utf-8")

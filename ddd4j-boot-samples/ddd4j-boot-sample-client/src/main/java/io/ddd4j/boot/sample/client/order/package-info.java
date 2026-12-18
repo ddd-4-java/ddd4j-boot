@@ -1,37 +1,14 @@
 /**
- * 订单服务客户端SDK
+ * <p>订单服务的同步 HTTP 客户端。调用方通过
+ * {@link io.ddd4j.boot.sample.client.order.api.OrderServiceClient} 提交请求并接收订单数据。</p>
  *
- * <p>客户端模块（Client Module）是COLA架构中的接口层，用于定义对外提供的服务接口和DTO。</p>
+ * <h2>请求与响应</h2>
+ * <p>创建订单时提交用户、地址和商品明细。分页查询可按用户、订单状态、创建时间和金额筛选。
+ * 客户端使用独立的请求和响应对象，调用方无需引入订单聚合或仓储实现。</p>
  *
- * <b>主要职责：</b>
- * <ul>
- *   <li><b>服务接口定义（API）</b>：定义对外提供的服务接口，供其他服务或客户端调用</li>
- *   <li><b>请求对象（Request）</b>：定义客户端调用服务时的请求参数</li>
- *   <li><b>响应对象（Response）</b>：定义服务返回给客户端的数据结构</li>
- * </ul>
- *
- * <b>目录结构：</b>
- * <ul>
- *   <li><code>api/</code> - 服务接口定义（SDK接口）</li>
- *   <li><code>dto/request/</code> - 请求对象</li>
- *   <li><code>dto/response/</code> - 响应对象</li>
- * </ul>
- *
- * <b>设计原则：</b>
- * <ul>
- *   <li>客户端模块应该是独立的，不依赖其他业务模块</li>
- *   <li>使用独立的DTO对象，不暴露内部实现细节</li>
- *   <li>接口定义应该清晰、稳定，便于版本管理</li>
- *   <li>支持多种调用方式（REST、RPC等）</li>
- * </ul>
- *
- * <b>使用场景：</b>
- * <ul>
- *   <li>微服务之间的服务调用</li>
- *   <li>前端或移动端调用后端服务</li>
- *   <li>第三方系统集成</li>
- *   <li>服务间的事件通知</li>
- * </ul>
+ * <h2>服务连接</h2>
+ * <p>通过 {@code order.service} 配置服务地址和超时时间，具体配置见
+ * {@link io.ddd4j.boot.sample.client.order.config.OrderClientProperties}。</p>
  *
  * @author DDD4J
  * @since 1.0.0

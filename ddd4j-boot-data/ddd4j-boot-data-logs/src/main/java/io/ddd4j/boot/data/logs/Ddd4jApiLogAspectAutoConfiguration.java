@@ -30,6 +30,11 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnClass(ApiOperationLogAspect.class)
 public class Ddd4jApiLogAspectAutoConfiguration {
 
+    /**
+     * 应用未注册操作日志提供者时，为日志切面提供默认实现。
+     *
+     * @return 默认的 API 操作日志提供者
+     */
     @Bean
     @ConditionalOnMissingBean(ApiOperationLogProvider.class)
     public ApiOperationLogProvider apiOperationLogProvider() {

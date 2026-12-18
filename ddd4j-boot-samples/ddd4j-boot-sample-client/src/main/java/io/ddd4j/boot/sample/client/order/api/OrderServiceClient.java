@@ -8,38 +8,16 @@ import io.ddd4j.boot.sample.client.order.dto.response.OrderResponse;
 import java.util.List;
 
 /**
- * 订单服务客户端接口（SDK）
+ * <p>通过独立的请求和响应对象调用订单服务，支持下单、支付、发货、收货和查询。</p>
  *
- * <p>定义订单服务对外提供的客户端接口。
- * 其他服务或客户端可以通过此接口调用订单服务。</p>
+ * <p>默认实现同步访问订单 HTTP 接口。下单后可使用响应中的订单 ID 查询详情，
+ * 或按用户 ID 分页查询该用户的订单。</p>
  *
- * <p>此接口遵循以下原则：
- * <ul>
- *   <li>接口定义清晰，易于理解</li>
- *   <li>使用独立的DTO对象，不依赖内部实现</li>
- *   <li>支持同步和异步调用（可根据需要扩展）</li>
- *   <li>提供完整的文档说明</li>
- * </ul>
- *
- *
- * <b>使用示例：</b>
+ * <h2>查询示例</h2>
  * <pre>{@code
- * // 注入客户端实现
- * @Autowired
- * private OrderServiceClient orderServiceClient;
- *
- * // 创建订单
- * CreateOrderRequest request = new CreateOrderRequest();
- * request.setUserId(1001L);
- * // ... 设置其他参数
- * OrderResponse order = orderServiceClient.createOrder(request);
- *
- * // 查询订单
  * OrderResponse order = orderServiceClient.getOrderById(1L);
- *
- * // 分页查询
  * OrderQueryRequest query = new OrderQueryRequest();
- * query.setUserId(1001L);
+ * query.setUserId(order.getUserId());
  * OrderPageResponse page = orderServiceClient.queryOrders(query);
  * }</pre>
  *

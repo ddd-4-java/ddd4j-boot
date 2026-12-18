@@ -11,7 +11,7 @@ from pathlib import Path
 
 EXPECTED_BRANCHES = {
     "2.3.x", "2.4.x", "2.5.x", "2.6.x", "2.7.x", "3.0.x", "3.1.x",
-    "3.2.x", "3.3.x", "3.4.x", "3.5.x", "4.0.x", "4.1.x",
+    "3.2.x", "3.3.x", "3.4.x", "3.5.x", "4.0.x", "4.1.x", "4.2.x",
 }
 BRANCH_COLUMNS = ["branch", "jdk_group", "boot_line", "ddd4j_line", "registration_mode"]
 CONTRACT_COLUMNS = ["contract_id", "capability", "observable_behavior", "required_state", "owner"]
@@ -51,7 +51,7 @@ def validate(branches_path: Path, contracts_path: Path, exceptions_path: Path) -
     if set(branch_names) != EXPECTED_BRANCHES:
         missing = sorted(EXPECTED_BRANCHES - set(branch_names))
         extra = sorted(set(branch_names) - EXPECTED_BRANCHES)
-        fail(f"branch table must contain exactly 13 maintenance branches; missing={missing}, extra={extra}")
+        fail(f"branch table must contain exactly 14 maintenance branches; missing={missing}, extra={extra}")
     for row in branches:
         for field in BRANCH_COLUMNS:
             non_blank(row, field, "branch table")
@@ -100,7 +100,7 @@ def main() -> int:
     except ValueError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    print("PASS: 13 maintenance branches and logical-contract metadata are valid")
+    print("PASS: 14 maintenance branches and logical-contract metadata are valid")
     return 0
 
 

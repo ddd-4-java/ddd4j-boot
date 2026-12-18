@@ -165,7 +165,7 @@ order-service/  (Maven项目根目录)
 
 当多个入口复用领域规则、同一仓储有多种实现，或需要通过 Maven 约束依赖方向时，可以拆出独立模块。将契约放在 `client` 中，在启动模块选择适配器并完成装配。多个模块仍可以打包成一个应用。
 
-在本分支中，可以对照[分层示例](../../ddd4j-boot-samples/ddd4j-boot-sample-layered)和[订单入口](../../ddd4j-boot-samples/ddd4j-boot-sample-order)。[3.4.x 的交易示例](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x/ddd4j-boot-samples)进一步演示如何在 Spring MVC 和 WebFlux 应用间共享领域层。已有应用可[直接导入 BOM](../../README.md#quickstart)。
+对照本仓库的 [Spring MVC 启动模块](../../ddd4j-boot-samples/ddd4j-boot-sample-webmvc/pom.xml) 和 [WebFlux 启动模块](../../ddd4j-boot-samples/ddd4j-boot-sample-webflux/pom.xml)，两者复用了相同的[交易模型](../../ddd4j-boot-samples/ddd4j-boot-sample-domain)。仓库内部构建沿用 [ddd4j-boot-parent](../../ddd4j-boot-parent/pom.xml)，已有应用可以[直接导入 BOM](../../README.md#quickstart)。
 
 ```text
 cola-platform/  (Maven父工程)

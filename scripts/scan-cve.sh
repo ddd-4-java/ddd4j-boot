@@ -11,9 +11,64 @@ if [[ -z "${NVD_API_KEY:-}" ]]; then
   echo "[FAIL] NVD_API_KEY is required" >&2
   exit 1
 fi
-rm -rf "${CVE_DIR}" && mkdir -p "${CVE_DIR}"
-./mvnw -B -ntp -DskipTests org.owasp:dependency-check-maven:12.2.2:aggregate \
-  -Dformat=ALL -DoutputDirectory="${CVE_DIR}" \
+# Dependency-Check 12.2.2 要求 Java 11 以上。仅扫描子进程切换 JDK，编译与测试仍使用各维护线的 JDK。
+java_major() {
+  local banner pattern='(openjdk|java)[[:space:]]+version[[:space:]]+"(1\.)?([0-9]+)[."+_-]'
+  banner=$(NVD_API_KEY= "$1" -version 2>&1) || return 1
+  [[ "$banner" =~ $pattern ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[3]}"
+}
+
+if ! major=$(java_major "${JAVA_HOME:+$JAVA_HOME/bin/}java"); then
+  echo "[FAIL] Cannot determine the active Java version" >&2
+  exit 1
+fi
+if [[ "$major" == 8 ]]; then
+  scan_home="${DDD4J_CVE_JAVA_HOME:-${JAVA_HOME_17_X64:-}}"
+  if [[ ! -x "$scan_home/bin/java" || -z "$scan_home" ]] || ! major=$(java_major "$scan_home/bin/java"); then
+    echo "[FAIL] Java 8 requires a scanner JDK via DDD4J_CVE_JAVA_HOME or JAVA_HOME_17_X64" >&2
+    exit 1
+  fi
+  export JAVA_HOME="$scan_home"
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
+if (( major < 11 )); then
+  echo "[FAIL] Dependency-Check 12.2.2 requires Java 11 or later" >&2
+  exit 1
+fi
+scanner=(
+  ./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:12.2.2:aggregate
+  -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
+  -Dformat=ALL -DoutputDirectory="${CVE_DIR}"
   -DfailBuildOnCVSS=7
+)
+if [[ -n "${DDD4J_CVE_DATA_DIRECTORY:-}" ]]; then
+  # Wrapper 直接启动 Maven，显式传参使各代 Maven 使用相同的缓存目录和请求间隔。
+  mkdir -p "$DDD4J_CVE_DATA_DIRECTORY"
+  scanner+=("-DdataDirectory=$DDD4J_CVE_DATA_DIRECTORY" -DnvdApiDelay=16000)
+fi
+
+rm -rf "${CVE_DIR}" && mkdir -p "${CVE_DIR}"
+if [[ -z "${DDD4J_CVE_DATA_DIRECTORY:-}" ]]; then
+  "${scanner[@]}"
+else
+  # 仅记失败类型，日志正常输出，不复制到报告或漏洞库。
+  transient=$(mktemp)
+  trap 'rm -f "$transient"' EXIT
+  if "${scanner[@]}" 2>&1 | awk -v flag="$transient" '
+    /NVD Returned Status Code: (429|502|503|504)([^0-9]|$)/ { print "retry" > flag }
+    { print; fflush() }
+  '; then
+    :
+  else
+    status=$?
+    if [[ ! -s "$transient" || -e "$CVE_DIR/dependency-check-report.json" ]]; then
+      exit "$status"
+    fi
+    echo "[WARN] Transient NVD failure without a JSON report. Retrying once in 60 seconds." >&2
+    sleep 60
+    "${scanner[@]}"
+  fi
+fi
 find "${CVE_DIR}" -maxdepth 1 -type f -name 'dependency-check-report.*' -size +0c -print -quit | grep -q .
 echo "[PASS] CVE reports generated in ${CVE_DIR}; CVSS 7.0 or higher blocks the build."

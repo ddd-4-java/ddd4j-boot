@@ -17,13 +17,18 @@
     </description>
 
     <dependencies>
+        <dependency>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-core</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- ddd4j auth sa-token 纯 Java 实现 -->
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-auth-satoken</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
-        <!-- ddd4j auth spring 桥接（SubjectRegistrar + 互斥装配） -->
+        <!-- ddd4j auth spring 桥接（Servlet 异常处理） -->
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-auth-spring</artifactId>
@@ -50,6 +55,26 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
             <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.github.easy4j</groupId>
+            <artifactId>validation-datascope-api</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-redis-jackson</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

@@ -227,10 +227,30 @@
 
         <tio.version>3.8.6.v20240801-RELEASE</tio.version>
         <jackson-annotations.version>2.22</jackson-annotations.version>
+        <!--
+            链路追踪版本 pin（对应 change: establish-boot-observability / 家族规格 family-observability）。
+            Micrometer Tracing 继续使用本分支 Spring Boot BOM 管理的版本。
+            当前 ddd4j-mq-pulsar 的 Pulsar Client 4.2.2 发布 POM 要求
+            OpenTelemetry API/Context/Common 1.56.0 与 API Incubator 1.56.0-alpha。
+            Boot 3.0.x CI 已实测旧版本在 Pulsar producer 启动时因
+            DoubleHistogramBuilder#setExplicitBucketBoundariesAdvice 缺失而报 NoSuchMethodError。
+            本分支原版本也低于该客户端发布 POM 的明确要求。
+            显式对齐真实客户端发布构件，兼容性由观测链路契约与真实 broker CI 验证。
+        -->
+        <spring-boot-micrometer-tracing.version>1.4.13</spring-boot-micrometer-tracing.version>
+        <spring-boot-opentelemetry.version>1.56.0</spring-boot-opentelemetry.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- 在 Boot 与底座 BOM 前统一 Framework，防止不同模块各自选用旧补丁。 -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Explicit overrides prevent inherited platform entries from mixing Testcontainers major versions. -->
             <dependency>
                 <groupId>org.testcontainers</groupId>
@@ -261,6 +281,51 @@
                 <groupId>org.apache.geronimo.specs</groupId>
                 <artifactId>geronimo-annotation_1.3_spec</artifactId>
                 <version>${geronimo-annotation.version}</version>
+            </dependency>
+            <!-- 链路追踪（micrometer-tracing + OpenTelemetry bridge，版本理由见 properties 注释） -->
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-tracing-bom</artifactId>
+                <version>${spring-boot-micrometer-tracing.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-tracing</artifactId>
+                <version>${spring-boot-micrometer-tracing.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-tracing-bridge-otel</artifactId>
+                <version>${spring-boot-micrometer-tracing.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-api-incubator</artifactId>
+                <version>1.56.0-alpha</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-api</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-sdk</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-exporter-otlp</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>

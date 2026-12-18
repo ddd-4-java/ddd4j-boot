@@ -27,13 +27,13 @@
   <a href="#contributing">Contributing</a>
 </p>
 
-**Ddd4j Boot** wires [Ddd4j](https://github.com/ddd-4-java/ddd4j) repositories, commands and domain events into Spring Boot. Keep your parent POM, data sources and transaction management and choose the web, MyBatis-Plus, authentication and messaging adapters you need.
+**Ddd4j Boot** integrates [Ddd4j](https://github.com/ddd-4-java/ddd4j) aggregates, repositories and domain events with Spring Boot. Keep your existing Spring Boot parent, data sources and transaction management. Start with one domain module and add command dispatch, read models or reliable messaging as your application grows.
 
 <p align="center">
   <img src="assets/ddd4j-boot-layers.svg" width="100%" alt="The application defines use cases and transactions. Ddd4j Boot wires adapters to Ddd4j domain contracts.">
 </p>
 
-> `master` uses JDK 17 and Spring Boot 3.4.13. The [quickstart](#quickstart) and [order sample](#samples) describe this branch. For new projects, [choose a maintenance branch](#versions). [3.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x) adds eight commerce apps, durable projections and observability.
+> **`master`** tracks [`3.4.x`](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x). Both target **JDK 17** and **Spring Boot 3.4.13**. [Import the BOM](#quickstart) in an existing service or explore the [sample applications](#samples). See the [compatibility matrix](#versions) for other versions.
 
 <a id="architecture"></a>
 
@@ -65,24 +65,25 @@ HTTP / MQ → Application Service → Aggregate
 
 - **Aggregates and repositories.** Let services call aggregates directly. Spring manages transactions and repositories load and save aggregates. This works well when reads and writes share the same tables.
 - **Command Query Responsibility Segregation (CQRS).** When writes and query views evolve independently, dispatch commands by type through `CommandBus`. Queries can read the operational tables or a separate projection.
-- **Event sourcing.** To rebuild an aggregate from its history, use Ddd4j’s `EventStore` and `EventSourcingRepository`. Conventional repositories and CQRS work independently of event sourcing.
+- **Event sourcing.** To rebuild an aggregate from its history, use Ddd4j’s `EventStore` and `EventSourcingRepository`. Conventional repositories and CQRS work independently of event sourcing. The catalog sample builds its projection from business tables.
 
 <a id="features"></a>
 
 ## 2. Features
 
-- **Repository discovery.** Registration uses the aggregate type in `Repository<M, ID>`. Check type resolution when using proxies or indirect inheritance.
+- **Repository discovery.** Infer the aggregate type from `Repository<M, ID>`, preserve the Spring transaction proxy and release the binding when the application context closes.
 - **Command routing.** Build a default bus from `CommandExecutor` beans. An application-defined `CommandBus` takes precedence.
 - **Web integration.** Spring MVC and WebFlux modules can share a classpath. The application type selects the request context, exception handling and interception mechanisms. Javalin and Vert.x have separate adapters.
-- **Persistence.** Configure MyBatis-Plus interceptors for pagination, optimistic locking and full-table operation protection.
+- **Persistence.** Native MyBatis, MyBatis-Plus, JPA and R2DBC integrations use your existing data source or connection factory.
 - **Identity and data access.** Spring Security, Shiro and Sa-Token can supply the current subject. The data scope module obtains application-specific permissions from `DataScopeProvider`.
-- **Events and messaging.** Spring handles local events. Choose from 13 messaging adapters for communication between services. The order sample implements its own outbox dispatch.
+- **Events and messaging.** Publish in-process domain events through Spring. Choose from 13 messaging adapters and opt into a JPA outbox and inbox for reliable delivery.
+- **Observability.** Enable tracing as needed and record projection event counts, duration and errors with Micrometer or OpenTelemetry.
 
 <a id="versions"></a>
 
 ## 3. Compatibility
 
-Select the branch matching your Spring Boot major and minor version. See the [maintenance build matrix](https://github.com/ddd-4-java/ddd4j-boot/blob/3.4.x/config/consistency/ddd4j-boot-build-matrix.tsv) for the exact versions.
+Select the branch matching your Spring Boot major and minor version. Use the Maven Wrapper from that branch. The [build matrix](config/consistency/ddd4j-boot-build-matrix.tsv) lists exact versions.
 
 | Spring Boot branches | JDK | DDD4J | Maven |
 | :--- | :---: | :---: | :---: |
@@ -90,7 +91,7 @@ Select the branch matching your Spring Boot major and minor version. See the [ma
 | [3.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.0.x) · [3.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.1.x) · [3.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.2.x) · [3.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.3.x) · [3.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x) · [3.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.5.x) | 17 | 2.0.x | 3 |
 | [4.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.0.x) · [4.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.1.x) · [4.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.2.x) | 21 | 3.0.x | 4 |
 
-The [root POM](pom.xml) uses Ddd4j `2.0.x.20260630-SNAPSHOT`. The `master` and `3.4.x` branches share the `3.4.x.20260630-SNAPSHOT` coordinates despite different sources and module sets. Use a separate local Maven repository to test this branch.
+The [root POM](pom.xml) pins Spring Framework `6.2.19`, Ddd4j `2.0.x.20260630-SNAPSHOT` and Ddd4j Boot `3.4.x.20260630-SNAPSHOT`. The Ddd4j artifacts are development snapshots. Review the [3.4.x migration guide](docs/migration-3.4x-2.0x.md) and [release requirements](docs/production-verification.md) before upgrading.
 
 <a id="quickstart"></a>
 
@@ -117,17 +118,16 @@ In an existing Spring Boot 3.4 application, keep your parent POM and starters. M
   <dependency>
     <groupId>io.ddd4j.boot</groupId>
     <artifactId>ddd4j-boot-core</artifactId>
-    <version>3.4.x.20260630-SNAPSHOT</version>
   </dependency>
 </dependencies>
 ```
 
-The [BOM](ddd4j-boot-bom/pom.xml) manages a subset of integration modules. On `master`, specify the `ddd4j-boot-core` version explicitly as shown above. The core module brings in `ddd4j-core` and `ddd4j-runtime-spring`.
+The [BOM](ddd4j-boot-bom/pom.xml) manages versions. `ddd4j-boot-core` brings in `ddd4j-core` and `ddd4j-runtime-spring` and configures repositories, the command bus and domain events. Add `ddd4j-boot-web-webmvc` for Spring MVC or `ddd4j-boot-web-webflux` for a reactive application. Keep your existing web starter.
 
 If Ddd4j and Easy4J resolve but the Boot snapshots are missing, run this from the repository root to install the BOM and core module in your local Maven repository.
 
 ```bash
-mvn -pl :ddd4j-boot-bom,:ddd4j-boot-core -am install
+./mvnw -pl :ddd4j-boot-bom,:ddd4j-boot-core -am install
 ```
 
 ### 4.2 Register a command
@@ -201,7 +201,6 @@ Create the following files in an empty directory. Use JDK 17 and Maven 3.9.16 wi
     <dependency>
       <groupId>io.ddd4j.boot</groupId>
       <artifactId>ddd4j-boot-core</artifactId>
-      <version>3.4.x.20260630-SNAPSHOT</version>
     </dependency>
   </dependencies>
 </project>
@@ -256,38 +255,40 @@ public class Demo {
 mvn spring-boot:run
 ```
 
-The demo logs `Ping -> pong`, closes the Spring context and exits.
+The demo logs `Ping -> pong`, closes the Spring context and exits. With `ddd4j.enabled=false`, the lookup fails because the demo relies on the auto-configured `CommandBus`.
 
 </details>
 
-The [repository and command bus configuration](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfiguration.java) collects the executors.
+In a service, command handlers typically delegate to the application layer. See [CatalogCommands](ddd4j-boot-samples/ddd4j-boot-sample-app/src/main/java/io/ddd4j/boot/sample/trade/app/executor/CatalogCommands.java) and its [Spring configuration](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-cqrs/src/main/java/io/ddd4j/boot/sample/catalog/CatalogCqrsConfiguration.java).
 
 <a id="modules"></a>
 
 ## 5. Maven modules
 
-The [root project](pom.xml) has 11 top-level modules. Select the JAR that implements the capability you need. For example, use `ddd4j-boot-mq-kafka` for Kafka. Its parent `ddd4j-boot-mq` is an aggregator.
+The [root project](pom.xml) has 12 top-level modules. Select the JAR that implements the capability you need. For example, use `ddd4j-boot-mq-kafka` for Kafka. Its parent `ddd4j-boot-mq` is an aggregator.
 
 | Module | Role | Includes |
 | :--- | :--- | :--- |
 | [ddd4j-boot-bom](ddd4j-boot-bom/pom.xml) | Consumer BOM | Versions for the Boot integration modules |
 | [ddd4j-boot-dependencies](ddd4j-boot-dependencies/pom.xml) | Build dependencies | Ddd4j and third-party dependency management |
 | [ddd4j-boot-parent](ddd4j-boot-parent/pom.xml) | Parent POM | Sample builds, plugins and BOM import |
-| [ddd4j-boot-core](ddd4j-boot-core) | Core | Spring context, repositories, commands and domain events |
+| [ddd4j-boot-core](ddd4j-boot-core) | Core | Spring context, repositories, commands, domain events and projections |
 | [ddd4j-boot-web](ddd4j-boot-web) | Web | Spring MVC, WebFlux, Javalin and Vert.x |
 | [ddd4j-boot-data](ddd4j-boot-data) | Data | Repository adapters, encryption, data permissions, external services and audit logging |
 | [ddd4j-boot-auth](ddd4j-boot-auth) | Authentication | Spring Security, Shiro, Sa-Token and licensing |
 | [ddd4j-boot-cache](ddd4j-boot-cache) | Cache | Cache properties and `CacheKit` integration |
-| [ddd4j-boot-mq](ddd4j-boot-mq/pom.xml) | Messaging | Configuration, serialization, and messaging adapters |
+| [ddd4j-boot-mq](ddd4j-boot-mq/pom.xml) | Messaging | Configuration, serialization, reliable delivery and messaging adapters |
+| [ddd4j-boot-observability](ddd4j-boot-observability/README.md) | Observability | Distributed tracing and projection metrics |
 | [ddd4j-boot-extensions](ddd4j-boot-extensions) | Extensions | COLA, Dubbo, Jackson, PF4J, Excel, QR codes and more |
 | [ddd4j-boot-samples](ddd4j-boot-samples/README.md) | Samples | Layering, commerce, CQRS, authentication, data sources and messaging |
 
 <details>
-<summary>37 framework JARs and the PF4J dependency POM</summary>
+<summary>41 framework JARs and the PF4J dependency POM</summary>
 
 ```text
 ddd4j-boot/
 ├── ddd4j-boot-core
+├── ddd4j-boot-observability
 ├── ddd4j-boot-cache
 ├── ddd4j-boot-web/
 │   ├── ddd4j-boot-web-webmvc
@@ -296,6 +297,9 @@ ddd4j-boot/
 │   └── ddd4j-boot-web-vertx
 ├── ddd4j-boot-data/
 │   ├── ddd4j-boot-data-mybatis
+│   ├── ddd4j-boot-data-mybatis-native
+│   ├── ddd4j-boot-data-jpa
+│   ├── ddd4j-boot-data-r2dbc
 │   ├── ddd4j-boot-data-crypto
 │   ├── ddd4j-boot-data-external
 │   ├── ddd4j-boot-data-logs
@@ -342,45 +346,147 @@ This branch lists candidate configurations in [AutoConfiguration.imports](ddd4j-
 
 | Property | Default | Behavior |
 | :--- | :--- | :--- |
-| [`ddd4j.web.webflux.enabled`](ddd4j-boot-web/ddd4j-boot-web-webflux/src/main/java/io/ddd4j/boot/web/webflux/Ddd4jWebFluxAutoConfiguration.java) | `true` | Requires a reactive application and WebFlux classes |
-| [`ddd4j.datascope.enabled`](ddd4j-boot-data/ddd4j-boot-data-datascope) | `true` | Supply an application-specific `DataScopeProvider` to enforce your access rules |
+| [`ddd4j.enabled`](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jCoreAutoConfiguration.java) | `true` | Enables the core context bridge, repository registration and command bus. Data and messaging adapters have separate conditions |
+| [`ddd4j.web.mvc.enabled`](ddd4j-boot-web/ddd4j-boot-web-webmvc/src/main/java/io/ddd4j/boot/web/webmvc/Ddd4jWebMvcAutoConfiguration.java) | `true` | Requires core, a Servlet application and MVC classes |
+| [`ddd4j.web.webflux.enabled`](ddd4j-boot-web/ddd4j-boot-web-webflux/src/main/java/io/ddd4j/boot/web/webflux/Ddd4jWebFluxAutoConfiguration.java) | `true` | Requires core, a reactive application and WebFlux classes |
+| [`ddd4j.auth.provider`](ddd4j-boot-auth) | Classpath | Explicitly select `security`, `shiro` or `satoken` if several adapters are present |
+| [`ddd4j.datascope.enabled`](ddd4j-boot-data/ddd4j-boot-data-datascope/src/main/java/io/ddd4j/boot/data/datascope/Ddd4jDataScopeAutoConfiguration.java) | `true` | Provides a validator when Spring can select one `DataScopeProvider` |
+| [`ddd4j.cache.enabled`](ddd4j-boot-cache/src/main/java/io/ddd4j/boot/cache/Ddd4jCacheAutoConfiguration.java) | `true` | Binds cache properties. Register instances with `CacheKit.register(biz, cache)` |
+| [`ddd4j.projection.durable.enabled`](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jProjectionAutoConfiguration.java) | `false` | Enables durable JPA projections with an event reader and a checkpoint service |
 | [`ddd4j.mq.enabled`](ddd4j-boot-mq/ddd4j-boot-mq-core/src/main/java/io/ddd4j/boot/mq/core/config/Ddd4jMQAutoConfiguration.java) | `false` | Enables messaging configuration. Select an adapter with `ddd4j.mq.broker` |
+| [`ddd4j.mq.reliable.enabled`](ddd4j-boot-mq/ddd4j-boot-mq-core/src/main/java/io/ddd4j/boot/mq/core/config/Ddd4jReliableDeliveryAutoConfiguration.java) | `false` | Requires core, messaging and the JPA dependencies |
+| [`ddd4j.observability.tracing.enabled`](ddd4j-boot-observability/src/main/java/io/ddd4j/boot/observability/Ddd4jObservabilityAutoConfiguration.java) | `false` | Tracing and projection metrics (`ddd4j.observability.projection.enabled`) are independent |
 
-The application type selects Spring MVC or WebFlux. Authentication adapters match by classpath. Include one adapter or provide your own `SubjectProvider`.
+For example, an MVC application with multiple authentication adapters can select Spring Security as its identity provider and leave messaging disabled.
+
+```yaml
+ddd4j:
+  auth:
+    provider: security
+  mq:
+    enabled: false
+```
+
+The `provider` setting selects the source of the current identity. The application defines login, endpoint access and tenant authorization policies.
 
 ### 6.1 Choose a persistence adapter
 
 | Technology | Maven artifact | Default conditions |
 | :--- | :--- | :--- |
+| MyBatis | [`ddd4j-boot-data-mybatis-native`](ddd4j-boot-data/ddd4j-boot-data-mybatis-native/src/main/java/io/ddd4j/boot/data/mybatis/nativeapi/Ddd4jNativeMybatisAutoConfiguration.java) | A `DataSource` is available and `MybatisPlusInterceptor` is absent from the classpath |
 | MyBatis-Plus | [`ddd4j-boot-data-mybatis`](ddd4j-boot-data/ddd4j-boot-data-mybatis/src/main/java/io/ddd4j/boot/data/mybatis/Ddd4jMybatisAutoConfiguration.java) | A `DataSource` is available and the application supplies no `MybatisPlusInterceptor` bean |
+| JPA | [`ddd4j-boot-data-jpa`](ddd4j-boot-data/ddd4j-boot-data-jpa/src/main/java/io/ddd4j/boot/data/jpa/Ddd4jJpaAutoConfiguration.java) | Builds `JpaRepositoryScope` from a single candidate `EntityManagerFactory` |
+| R2DBC | [`ddd4j-boot-data-r2dbc`](ddd4j-boot-data/ddd4j-boot-data-r2dbc/src/main/java/io/ddd4j/boot/data/r2dbc/Ddd4jR2dbcAutoConfiguration.java) | Builds `R2dbcTransactions` from a single candidate `ConnectionFactory` |
 
-The [repository registrar](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfiguration.java) inspects generic interfaces on the implementation. Use Spring-managed mappers within the transaction.
+The [repository registrar](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfiguration.java) resolves the aggregate type from the implementation and registers eligible singleton repositories with their Spring proxies intact. Use transaction-bound resources throughout a use case. With MyBatis, write through Spring-managed mappers so a separate session cannot commit outside the transaction.
+
+### 6.2 Domain events, projections and reliable messaging
+
+| Use case | Implementation |
+| :--- | :--- |
+| Notify local subscribers | The [Spring event publisher](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jCoreAutoConfiguration.java) hands domain events to Spring. The application controls whether to notify subscribers after commit |
+| Resume a projection | Supply `ProjectionService` and `EventChunkReader` and schedule `ProjectionRunner.runOnce(view)`. The view and checkpoint commit or [roll back together](ddd4j-boot-core/src/test/java/io/ddd4j/boot/core/Ddd4jProjectionTransactionTest.java) |
+| Deliver to other services | Write the outbox entry explicitly within the business transaction and dispatch after commit. The inbox [deduplicates per consumer](ddd4j-boot-mq/ddd4j-boot-mq-core/src/test/java/io/ddd4j/boot/mq/core/config/Ddd4jReliableDeliveryTransactionTest.java) |
+
+Both durable integrations require JPA and a transaction manager. Use `io.ddd4j:ddd4j-data-event-store-jpa` for projections and `io.ddd4j:ddd4j-data-mq-store-jpa` for reliable messaging. The dispatcher also needs an `MQOutboxSender`. The application schedules work and retries. See [projection configuration and metrics](ddd4j-boot-observability/README.md).
 
 <a id="samples"></a>
 
 ## 7. Sample applications
 
-This branch contains 25 [sample modules](ddd4j-boot-samples/README.md). The [order sample](ddd4j-boot-samples/ddd4j-boot-sample-order/pom.xml) requires matching `ddd4j-sample-order-application`, `ddd4j-sample-order-jdbc`, `ddd4j-sample-order-kafka` and `ddd4j-sample-order-redis` artifacts. It uses in-memory adapters by default. The `postgres` profile uses PostgreSQL, Redis and Kafka.
+The [samples](ddd4j-boot-samples/README.md) cover application layering, authentication, messaging and a complete catalog and order workflow. The commerce example includes **12 shared modules and 8 runnable applications**. Both web stacks use the same domain model with different transaction mechanisms.
 
-- [Order API](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderController.java) · [Create and read test](ddd4j-boot-samples/ddd4j-boot-sample-order/src/test/java/io/ddd4j/boot/sample/order/OrderControllerTest.java)
-- [Layered sample](ddd4j-boot-samples/ddd4j-boot-sample-layered) · [Project layouts](docs/guides/project-layout.md) · [All modules](ddd4j-boot-samples/pom.xml)
-- [Spring Security](ddd4j-boot-samples/ddd4j-boot-sample-auth-security) · [Shiro](ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro) · [Sa-Token](ddd4j-boot-samples/ddd4j-boot-sample-auth-satoken)
+| Scenario | Spring MVC | WebFlux |
+| :--- | :--- | :--- |
+| Catalog and orders | [webmvc](ddd4j-boot-samples/ddd4j-boot-sample-webmvc) `mybatis local` | [webflux](ddd4j-boot-samples/ddd4j-boot-sample-webflux) `r2dbc local` |
+| CQRS | [webmvc-cqrs](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-cqrs) `mybatis cqrs` | [webflux-cqrs](ddd4j-boot-samples/ddd4j-boot-sample-webflux-cqrs) `r2dbc cqrs` |
+| Shiro | [webmvc-shiro](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-shiro) `jpa shiro` | [webflux-shiro](ddd4j-boot-samples/ddd4j-boot-sample-webflux-shiro) `r2dbc shiro` |
+| Sa-Token | [webmvc-satoken](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-satoken) `mybatisplus satoken` | [webflux-satoken](ddd4j-boot-samples/ddd4j-boot-sample-webflux-satoken) `r2dbc satoken` |
 
-For Spring MVC and WebFlux transactions, projections and authentication, see the [3.4.x catalog guide](https://github.com/ddd-4-java/ddd4j-boot/blob/3.4.x/ddd4j-boot-samples/CATALOG.md).
+Spring MVC supports MyBatis, MyBatis-Plus and JPA. WebFlux uses R2DBC. [Panache](ddd4j-boot-samples/ddd4j-boot-sample-infrastructure-panache) has separate mapping and index checks and runs outside these eight applications.
+
+### 7.1 Run a sample
+
+Use JDK 17, Git, Bash, Docker, OpenSSL, unzip and curl 7.55+. Package an application from the repository root, then pass the two arguments from the table to the [launcher](ddd4j-boot-samples/run-catalog.sh). For Spring MVC with MyBatis, run the following commands.
+
+```bash
+git clone --branch master --single-branch https://github.com/ddd-4-java/ddd4j-boot.git
+cd ddd4j-boot
+./mvnw -pl :ddd4j-boot-sample-webmvc -am package -DskipTests
+./ddd4j-boot-samples/run-catalog.sh mybatis local
+```
+
+The launcher starts a disposable MySQL 8.4 container and binds the app to `127.0.0.1:8080`. In a second terminal, follow the [first order walkthrough](ddd4j-boot-samples/CATALOG.md#第一笔订单) to create a product, place an order and confirm payment. An identical retry returns `200`, a changed amount under the same key returns `409` and a read by another tenant returns `404`.
+
+<details>
+<summary>HTTP requests and expected responses</summary>
+
+Run once on a fresh instance. Order `T001` contains two units at 1,250 cents each. The server calculates the total.
+
+```bash
+base=http://127.0.0.1:8080/api
+post_trade() {
+  curl -sS -w '\nHTTP %{http_code}\n' -H 'X-Tenant-Id: shop-a' \
+    -H 'Content-Type: application/json' "$@"
+}
+
+post_trade "$base/goods/LUNCH" \
+  -d '{"spuName":"Lunch","skuCode":"S1","skuName":"Weekday","salePriceCent":1250,"shopId":7}'
+post_trade "$base/orders/T001" \
+  -d '{"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}'
+
+for attempt in 1 2; do
+  post_trade "$base/orders/T001/payment" \
+    -H 'Idempotency-Key: checkout-T001' -d '{"paidAmountCent":2500}'
+done
+
+curl -sS -w '\nHTTP %{http_code}\n' -H 'X-Tenant-Id: shop-b' "$base/orders/T001"
+```
+
+Expect `201 201 200 200 404` in order. The total `grossAmountCent` is `2500` and the state changes from `AWAITING_PAYMENT` to `CONFIRMED`. MVC wraps the fields in `data`. WebFlux returns them at the JSON root. Change the amount in the same terminal to verify the `409` response.
+
+```bash
+post_trade "$base/orders/T001/payment" \
+  -H 'Idempotency-Key: checkout-T001' -d '{"paidAmountCent":2501}'
+```
+
+</details>
+
+Press `Ctrl+C` to stop the application and remove its temporary database. After switching to reactive CQRS, create the product and order again and [compare the order with its projection](ddd4j-boot-samples/CATALOG.md#比较当前订单和投影).
+
+```bash
+./mvnw -pl :ddd4j-boot-sample-webflux-cqrs -am package -DskipTests
+./ddd4j-boot-samples/run-catalog.sh r2dbc cqrs
+```
+
+The `local` and `cqrs` modes run without authentication. Use them only for local demos. For the authentication samples, [set role passwords](ddd4j-boot-samples/CATALOG.md#shiro-与-sa-token) first.
+
+### 7.2 From the sample to your own service
+
+Trace a request from the [HTTP controller](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/main/java/io/ddd4j/boot/sample/catalog/CatalogController.java) through the [application service](ddd4j-boot-samples/ddd4j-boot-sample-app/src/main/java/io/ddd4j/boot/sample/trade/app/CatalogService.java) to the [order aggregate](ddd4j-boot-samples/ddd4j-boot-sample-domain/src/main/java/io/ddd4j/boot/sample/trade/domain/trade/model/TradeOrder.java). The domain enforces state transitions and amount constraints. Infrastructure implements repositories, and the application entry point selects the database and transaction manager.
+
+- **Layering and dependencies** · [COLA architecture test](ddd4j-boot-samples/ddd4j-boot-sample-bootstrap/src/test/java/io/ddd4j/boot/sample/trade/CatalogArchitectureTest.java) · [Four project layouts](docs/guides/project-layout.md) · [Layered sample](ddd4j-boot-samples/ddd4j-boot-sample-layered/README.md)
+- **Transactions and consistency** · [Spring transaction boundary](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/main/java/io/ddd4j/boot/sample/catalog/SpringCatalogTransactions.java) · [Payment retries](ddd4j-boot-samples/ddd4j-boot-sample-bootstrap/src/test/java/io/ddd4j/boot/sample/trade/CatalogTradeTest.java) · [R2DBC cancellation](ddd4j-boot-samples/ddd4j-boot-sample-bootstrap/src/test/java/io/ddd4j/boot/sample/trade/R2dbcCatalogTest.java) · [Atomic order and outbox writes](ddd4j-boot-samples/ddd4j-boot-sample-app/src/test/java/io/ddd4j/boot/sample/trade/app/integration/ReliableOrderEndToEndTest.java)
+- **More integrations** · [Standalone order sample](ddd4j-boot-samples/ddd4j-boot-sample-order/README.md) · [Spring Security](ddd4j-boot-samples/ddd4j-boot-sample-auth-security) · [All sample modules](ddd4j-boot-samples/pom.xml)
 
 <a id="build"></a>
 
 ## 8. Build and test
 
-This branch ships a [Maven 3.8.1 wrapper](.mvn/wrapper/maven-wrapper.properties). The commands below use Maven 3.9.16 and JDK 17 from the repository root.
+Run from the repository root. Core and messaging tests run independently of the sample apps. The full build requires Docker. The eight HTTP scenarios also require Python 3.9+.
 
 | Goal | Command |
 | :--- | :--- |
-| Core and messaging tests | `mvn -pl :ddd4j-boot-core,:ddd4j-boot-mq-core -am test` |
-| Order tests | `mvn -pl :ddd4j-boot-sample-order -am test` |
+| Test repositories, command dispatch, projections and reliable delivery | `./mvnw -pl :ddd4j-boot-core,:ddd4j-boot-mq-core -am test` |
+| Build and verify all modules | `./mvnw clean verify` |
+| Build and run eight HTTP scenarios | `python3 scripts/verify_catalog_baseline.py` |
+| Check release requirements | `bash scripts/verify-production.sh` |
 
+- **Unresolved snapshots.** Check Maven repository access and versions. If `../ddd4j` has a `revision` matching this project’s `ddd4j.version`, run `python3 scripts/verify_catalog_baseline.py --upstream` to install the required foundation modules locally before testing the samples.
 - **Missing bean.** Start with `--debug` and look up the auto-configuration class in the condition evaluation report. Check dependencies, properties and candidate beans.
-- **Unresolved snapshots.** Check Maven access, snapshot versions and the order sample dependencies.
+- **Sample startup fails.** Check for `target/<artifactId>-exec.jar` in the selected module. If the port is in use, prefix the launcher with `SERVER_PORT=18080` and update the client URL.
+
+[Release verification](docs/production-verification.md) requires a clean checkout and a securely injected `NVD_API_KEY`. It covers dependency convergence, the software bill of materials (SBOM), licenses and CVEs. It does not publish artifacts.
 
 <a id="docs"></a>
 
@@ -388,7 +494,7 @@ This branch ships a [Maven 3.8.1 wrapper](.mvn/wrapper/maven-wrapper.properties)
 
 Most linked guides are in Simplified Chinese.
 
-- **Framework and migration** · [Ddd4j](https://github.com/ddd-4-java/ddd4j) · [3.4.x migration guide](docs/migration-3.4x-2.0x.md)
+- **Framework and migration** · [Ddd4j](https://github.com/ddd-4-java/ddd4j) · [3.4.x migration](docs/migration-3.4x-2.0x.md) · [Data scope migration](ddd4j-boot-data/ddd4j-boot-data-datascope/README.md)
 - **Guides** · [MVC request flow](docs/guides/webmvc-flow.md) · [WebFlux request flow](docs/guides/webflux-flow.md) · [Sa-Token](docs/guides/auth-satoken.md)
 - **Concepts** · [DDD mind map](docs/concepts/DDD%20思维导图.md) · [CQRS mind map](docs/concepts/CQRS%20思维导图.md) · [Architecture](docs/concepts/ddd4j-boot.png) · [CQRS overview](docs/concepts/cqrs-overview.png)
 

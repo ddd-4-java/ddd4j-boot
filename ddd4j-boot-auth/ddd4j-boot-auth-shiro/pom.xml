@@ -17,6 +17,11 @@
     </description>
 
     <dependencies>
+        <dependency>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-core</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- ddd4j auth shiro 纯 Java 实现 -->
         <dependency>
             <groupId>io.ddd4j</groupId>
