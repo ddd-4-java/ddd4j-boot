@@ -11,6 +11,8 @@
     <artifactId>ddd4j-boot-sample-starter-r2dbc-webflux</artifactId>
 
     <properties>
+        <!-- 此示例沿用当前 Boot 线的 Reactor Netty，避免跨次版本升级。 -->
+        <reactor-netty.version>1.0.39</reactor-netty.version>
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
