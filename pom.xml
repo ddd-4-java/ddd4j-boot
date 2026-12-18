@@ -159,6 +159,12 @@
                 <artifactId>osgi.annotation</artifactId>
                 <version>8.1.0</version>
             </dependency>
+            <!-- CVE-2026-41710，与 Boot 3.5.x 使用相同的 Spring Retry 2.0 修复版本。 -->
+            <dependency>
+                <groupId>org.springframework.retry</groupId>
+                <artifactId>spring-retry</artifactId>
+                <version>2.0.13</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-framework-bom</artifactId>
