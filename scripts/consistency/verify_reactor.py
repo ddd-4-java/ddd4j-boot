@@ -20,12 +20,30 @@ def modules(directory):
             yield from modules(directory / node.text)
 
 
+def check_unaggregated_registrations(root, aggregated):
+    """独立扫描生产源码，避免从 POM 移除模块后遗留可被误用的装配入口。"""
+    for main in root.glob("ddd4j-boot-*/**/src/main"):
+        relative = main.relative_to(root)
+        if relative.parts[0] == "ddd4j-boot-samples" or "target" in relative.parts:
+            continue
+        if main.parent.parent in aggregated:
+            continue
+        for resource in ("spring.factories", IMPORTS):
+            path = main / "resources/META-INF" / resource
+            if path.is_file():
+                entries = registration_entries(str(path), path.read_text(encoding="utf-8"))
+                if entries:
+                    raise ValueError(f"未聚合的自动配置 {path.relative_to(root)} {entries}")
+
+
 def inventory(root):
     boot = ET.parse(root / "pom.xml").findtext("{*}properties/{*}spring-boot.version")
     version = tuple(map(int, boot.split(".")[:2]))
     resource = "spring.factories" if version < (2, 7) else IMPORTS
     public, managed, entries, names = set(), set(), [], set()
+    aggregated = set()
     for directory, pom in modules(root):
+        aggregated.add(directory)
         artifact = pom.findtext("{*}artifactId")
         if artifact in names:
             raise ValueError(f"重复模块 {artifact}")
@@ -48,6 +66,7 @@ def inventory(root):
                 if not source.is_file():
                     raise ValueError(f"装配入口缺少实现 {source}")
                 entries.append((artifact, entry))
+    check_unaggregated_registrations(root, aggregated)
     if managed - names:
         raise ValueError(f"BOM 包含不在构建中的模块 {sorted(managed - names)}")
     return public, managed, entries
