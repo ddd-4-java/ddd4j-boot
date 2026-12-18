@@ -70,3 +70,10 @@
 
 - 依据当前 Boot BOM 配套的 Spring Security 与 Spring Data 版本，核对全仓解析清单。避免父工程旧版 core、web 和 JPA 覆盖当前维护线的安全补丁。
 - 不改变 Boot、JDK 或 Framework 版本。以实际依赖树、应用回归和 NVD 重扫确认修复，原有许可证与 CVSS 门禁保持生效。
+
+## 第三方安全补丁回归
+
+- 统一 Kotlin 标准库及 JDK 兼容包的版本。按维护线对齐 Vert.x、MySQL 驱动和 Reactor Netty 安全补丁，保留 MySQL 许可阻断及驱动功能。对齐 Artemis Jakarta 客户端版本。
+- 按整仓依赖清单核实解析结果，执行依赖收敛、完整测试和逐分支 CVE 复扫。保留既有许可证规则、漏洞阈值和全部契约测试。
+
+- NVD 数据目录与请求间隔须显式传入 Maven。仅在没有 JSON 报告且 NVD 返回限流或临时网关错误时退避重试一次，持续错误、缺少有效报告和超阈值均阻断。缓存与报告分开存放。

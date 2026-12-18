@@ -28,6 +28,14 @@ class CveWorkflowTest(unittest.TestCase):
         self.assertIn("run: ./scripts/scan-cve.sh\n", scan + "\n")
         self.assertNotIn("continue-on-error", self.job)
 
+    def test_scanner_and_cache_share_the_same_directory(self):
+        directory = "${{ runner.temp }}/dependency-check-data"
+        scan = self.step("Run NVD CVE scan")
+        self.assertIn("DDD4J_CVE_DATA_DIRECTORY: " + directory, scan)
+        self.assertNotIn("MAVEN_ARGS:", scan)
+        for action in ("Restore", "Save"):
+            self.assertIn("path: " + directory, self.step(action + " Dependency-Check data"))
+
     def test_only_scanner_receives_key(self):
         secret = "NVD_API_KEY: ${{ secrets.NVD_API_KEY }}"
         self.assertEqual(1, self.workflow.count(secret))

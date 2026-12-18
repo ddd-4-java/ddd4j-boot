@@ -216,7 +216,7 @@
         <spring-boot-starter-zxing.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-zxing.version>
         <spring-boot-starter-resilience4j.version>${resilience4j.version}</spring-boot-starter-resilience4j.version>
         <spring-boot-starter-satoken.version>1.45.0</spring-boot-starter-satoken.version>
-        <spring-boot-artemis.version>2.53.0</spring-boot-artemis.version>
+        <spring-boot-artemis.version>2.57.0</spring-boot-artemis.version>
         <spring-boot-lettuce.version>7.5.2.RELEASE</spring-boot-lettuce.version>
         <spring-boot-micrometer.version>1.17.0</spring-boot-micrometer.version>
         <spring-boot-logback.version>1.5.34</spring-boot-logback.version>
@@ -234,6 +234,26 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.apache.artemis</groupId>
+                <artifactId>artemis-jakarta-client</artifactId>
+                <version>${spring-boot-artemis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.artemis</groupId>
+                <artifactId>artemis-core-client</artifactId>
+                <version>${spring-boot-artemis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.artemis</groupId>
+                <artifactId>artemis-selector</artifactId>
+                <version>${spring-boot-artemis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.artemis</groupId>
+                <artifactId>artemis-commons</artifactId>
+                <version>${spring-boot-artemis.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.apache.activemq</groupId>
                 <artifactId>artemis-jakarta-client</artifactId>

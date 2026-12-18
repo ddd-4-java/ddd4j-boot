@@ -31,6 +31,17 @@ for arg in "$@"; do
     -DoutputDirectory=*) output="${arg#*=}" ;;
   esac
 done
+echo attempt >> attempts
+case "${TEST_RESULT:-ok}" in
+  transient|persistent)
+    if [[ "$TEST_RESULT" == persistent || ! -f retried ]]; then
+      touch retried
+      echo "NVD Returned Status Code: 503" >&2
+      exit 31
+    fi ;;
+  forbidden) echo "NVD Returned Status Code: 403" >&2; exit 32 ;;
+  finding) echo "NVD Returned Status Code: 503" >&2; echo '{}' > "$output/dependency-check-report.json"; exit 19 ;;
+esac
 case "${TEST_RESULT:-ok}" in
   no-report) exit 0 ;;
   empty) : > "$output/dependency-check-report.json" ;;
@@ -125,3 +136,29 @@ if [[ "${TEST_RESULT:-ok}" == "blocked" ]]; then exit 19; fi
                 self.assertNotEqual(0, result.returncode)
                 self.assertNotIn("[PASS]", result.stdout)
                 self.assertTrue(self.trace.exists())
+
+    def test_explicit_cache_and_delay_reach_wrapper(self):
+        directory = self.root / "NVD data"
+        result = self.scan(self.jdk("17.0.12"), DDD4J_CVE_DATA_DIRECTORY=str(directory))
+        self.assertEqual(0, result.returncode, result.stderr)
+        args = self.trace.read_text().splitlines()
+        self.assertIn("-DdataDirectory=" + str(directory), args)
+        self.assertIn("-DnvdApiDelay=16000", args)
+        self.assertTrue(directory.is_dir())
+
+    def test_only_reportless_transient_nvd_failures_retry_once(self):
+        home = self.jdk("17.0.12")
+        delay = Path(home) / "bin/sleep"
+        delay.write_text("#!/bin/sh\necho \"$1\" >> delays\n", encoding="utf-8")
+        delay.chmod(0o755)
+        for outcome, expected, count in [
+                ("transient", 0, 2), ("persistent", 31, 2),
+                ("forbidden", 32, 1), ("finding", 19, 1), ("blocked", 19, 1)]:
+            with self.subTest(outcome=outcome):
+                attempts = self.root / "attempts"
+                attempts.write_text("")
+                result = self.scan(home, TEST_RESULT=outcome,
+                                   DDD4J_CVE_DATA_DIRECTORY=str(self.root / "data"))
+                self.assertEqual(expected, result.returncode, result.stderr)
+                self.assertEqual(count, len(attempts.read_text().splitlines()))
+        self.assertEqual(["60", "60"], (self.root / "delays").read_text().splitlines())
