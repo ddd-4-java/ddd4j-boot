@@ -72,6 +72,46 @@ class Ddd4jDataScopeAutoConfigurationTest {
         });
     }
 
+    @Test
+    void dataTypesStayIsolatedAndNullValuesAreDenied() {
+        runner.withBean(DataScopeProvider.class, () -> (type, value) -> "order".equals(type))
+                .run(context -> {
+                    Validator validator = context.getBean(Validator.class);
+                    assertThat(validator.validate(new ScopedRequest("42")))
+                            .extracting(violation -> violation.getPropertyPath().toString())
+                            .containsExactly("invoice");
+                    assertThat(validator.validate(new ScopedRequest(null)))
+                            .extracting(violation -> violation.getPropertyPath().toString())
+                            .containsExactlyInAnyOrder("order", "invoice");
+                });
+    }
+
+    @Test
+    void primaryPolicyResolvesMultipleProviders() {
+        runner.withBean("fallback", DataScopeProvider.class, () -> (type, value) -> true)
+                .withBean("primaryPolicy", DataScopeProvider.class, () -> (type, value) -> "order-1".equals(value),
+                        definition -> definition.setPrimary(true))
+                .run(context -> {
+                    assertThat(context).hasSingleBean(RequiresDataPermissionsValidator.class);
+                    Validator validator = context.getBean(Validator.class);
+                    assertThat(validator.validate(new Request("order-1"))).isEmpty();
+                    assertThat(validator.validate(new Request("order-2"))).hasSize(1);
+                });
+    }
+
+    private static class ScopedRequest {
+        @RequiresDataPermissions(dataType = "order")
+        private final String order;
+
+        @RequiresDataPermissions(dataType = "invoice")
+        private final String invoice;
+
+        ScopedRequest(String value) {
+            this.order = value;
+            this.invoice = value;
+        }
+    }
+
     private static class Request {
         @NotBlank
         @RequiresDataPermissions(dataType = "order", message = "订单不可见")
