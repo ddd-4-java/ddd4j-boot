@@ -75,6 +75,30 @@ def read_matrix(path: Path) -> list[dict[str, str]]:
     return rows
 
 
+def select_rows(
+    repo: Path, rows: list[dict[str, str]], branch: str | None, ref: str | None
+) -> list[dict[str, str]]:
+    if branch is None:
+        return rows
+    # master follows one maintenance contract, even if its own revision drifts.
+    if branch == "master":
+        baseline = [row for row in rows if row["branch"] == "3.4.x"]
+        if len(baseline) != 1:
+            raise ValueError("master requires the 3.4.x build contract")
+        return [dict(baseline[0], branch=branch)]
+    direct = [row for row in rows if row["branch"] == branch]
+    if direct:
+        return direct
+    if ref is None or not branch.startswith(("feature/", "test/")):
+        raise ValueError(f"branch is not in build matrix: {branch}")
+    root = parse_pom(git(repo, "show", f"{ref}:pom.xml"), f"{ref}:pom.xml")
+    revision = properties(root).get("revision")
+    selected = [row for row in rows if row["revision"] == revision]
+    if len(selected) != 1:
+        raise ValueError(f"branch {branch} has no unique maintenance contract for revision {revision!r}")
+    return selected
+
+
 def parse_pom(content: str, source: str) -> element_tree.Element:
     try:
         return element_tree.fromstring(content)
@@ -173,9 +197,11 @@ def validate_workflows(repo: Path, ref: str, row: dict[str, str], errors: list[s
             errors.append(f"{row['branch']}: {path} does not consume MAVEN_SETTINGS_XML")
         if path.endswith("verify.yml"):
             push_block = content.split("push:", 1)[-1].split("pull_request:", 1)[0]
-            branch_pattern = re.compile(rf"^\s*-\s*['\"]?{re.escape(row['branch'])}['\"]?\s*$", re.MULTILINE)
-            if not branch_pattern.search(push_block):
-                errors.append(f"{row['branch']}: {path} does not trigger for its own branch")
+            triggers = ("master", "3.4.x") if row["branch"] == "master" else (row["branch"],)
+            for trigger in triggers:
+                branch_pattern = re.compile(rf"^\s*-\s*['\"]?{re.escape(trigger)}['\"]?\s*$", re.MULTILINE)
+                if not branch_pattern.search(push_block):
+                    errors.append(f"{row['branch']}: {path} does not trigger for {trigger}")
 
 
 def validate_branch(
@@ -204,9 +230,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         rows = read_matrix(args.matrix)
-        selected_rows = [row for row in rows if not args.branch or row["branch"] == args.branch]
-        if not selected_rows:
-            raise ValueError(f"branch is not in build matrix: {args.branch}")
+        selected_rows = select_rows(args.repo, rows, args.branch, args.ref)
         errors: list[str] = []
         for row in selected_rows:
             validate_branch(args.repo, args.ref_prefix, row, errors, args.ref)
