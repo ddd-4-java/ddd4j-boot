@@ -72,9 +72,12 @@ jobs:
           python3 -B -m unittest discover -s scripts -p 'test_*catalog*.py'
           python3 -B scripts/verify_catalog_baseline.py --boot-only
       - name: Run unit and adapter contracts
-        run: ./mvnw -U -Denforcer.skip=true -B clean test -DskipITs -pl !ddd4j-boot-samples/ddd4j-boot-sample-adapter,!ddd4j-boot-samples/ddd4j-boot-sample-auth-satoken,!ddd4j-boot-samples/ddd4j-boot-sample-auth-security,!ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro,!ddd4j-boot-samples/ddd4j-boot-sample-common,!ddd4j-boot-samples/ddd4j-boot-sample-infrastructure,!ddd4j-boot-samples/ddd4j-boot-sample-layered,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client1,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client2,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-server,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-r2dbc-webflux
+        id: contracts
+        run: |
+          echo "start=$(python3 -c 'import time; print(time.time_ns())')" >> "$GITHUB_OUTPUT"
+          ./mvnw -U -B clean test
       - name: Require executed DDD4J host scenarios
-        run: python3 scripts/verify-project-standards.py --reports
+        run: python3 -B scripts/verify-project-standards.py --reports --since-ns "${{ steps.contracts.outputs.start }}"
       - name: Verify build did not write generated files to source control
         env:
           DDD4J_REQUIRE_CLEAN_WORKTREE: 'true'
@@ -96,6 +99,14 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq ripgrep
           fi
+      - name: Verify branch selection and Java source conventions
+        run: |
+          python3 -B -m unittest discover -s scripts/consistency -p test_verify_maintenance_build_matrix.py
+          python3 -B -m unittest discover -s scripts -p test_check_logging_style.py
+          python3 -B -m unittest discover -s scripts -p test_contract_evidence.py
+          python3 -B -m unittest discover -s scripts -p test_check_no_records.py
+          python3 -B scripts/check_no_records.py
+          python3 -B scripts/check_logging_style.py
       - name: Test CI evidence checks
         run: python3 -B -m unittest discover -s scripts -p test_ci_evidence.py
       - name: Auto Configuration contract audit

@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import re
+from consistency import contract_evidence
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ def verify(reports):
     properties = ET.parse(ROOT / "pom.xml").find("{*}properties")
     version = properties.findtext("{*}ddd4j.version", "")
     jdk = properties.findtext("{*}java.version")
-    if not version.startswith("2.0.") or jdk != "17" or f"JDK {jdk}、DDD4J {version}" not in guide:
+    if not version.startswith("2.0.") or jdk != "17" or f"JDK {jdk.removeprefix('1.')}、DDD4J {version}" not in guide:
         raise SystemExit("请对照实际 POM 更新宿主与 DDD4J 维护线说明")
     for prefix, count in (("DDD4J-", 8), ("R", 10)):
         for index in range(1, count + 1):
@@ -51,4 +52,20 @@ def verify(reports):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reports", action="store_true", help="额外检查本次构建的测试报告")
-    verify(parser.parse_args().reports)
+    parser.add_argument("--since-ns", type=int, help="核验给定构建起点之后的全部契约测试报告")
+    args = parser.parse_args()
+    if args.since_ns is not None and (args.since_ns <= 0 or not args.reports):
+        parser.error("--since-ns 需要正时间戳和 --reports")
+    verify(args.reports)
+    if args.since_ns is not None:
+        contracts = contract_evidence.mapping()
+        cases = contract_evidence.selected_cases(contracts)
+        directories = dict(contract_evidence.modules(ROOT.resolve()))
+        java = ET.parse(ROOT / "pom.xml").findtext("{*}properties/{*}java.version")
+        for key, names in cases.items():
+            module, suite = key.split("/")
+            xml = directories[module] / "target/surefire-reports" / f"TEST-{suite}.xml"
+            proof = contract_evidence.read_suite(xml, suite, names, java, args.since_ns)
+            print(f"{key} {proof['sha256']} {' '.join(names)}")
+        print(f"Verified {len(contracts)} contracts, {len(cases)} suites, "
+              f"{sum(map(len, cases.values()))} methods on Java {java}")

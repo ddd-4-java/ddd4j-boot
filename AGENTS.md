@@ -4,7 +4,7 @@
 
 当前 3.4.x 使用 JDK 17、DDD4J 2.0.x.20260630-SNAPSHOT。先核对 [POM](pom.xml) 和[宿主样例](ddd4j-boot-samples/README.md)。可用时读取 `ddd4j-development`。本线匹配统一生成器的 JDK 17 基线。接入 Spring 时将示例的手动会话改为受管事务与 Mapper 代理。
 
-从 [订单入口](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderController.java) 理解 HTTP 契约。[UserRepositoryImpl](ddd4j-boot-samples/ddd4j-boot-sample-layered/src/main/java/io/ddd4j/boot/sample/layered/infrastructure/persistence/UserRepositoryImpl.java) 仅说明通用仓储的继承形状，layered 当前不在默认 CI 构建集合中。使用方应按解析到的 DDD4J 版本确认 Mapper 和基础仓储包名。
+从 [订单入口](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderController.java) 理解 HTTP 契约。[UserRepositoryImpl](ddd4j-boot-samples/ddd4j-boot-sample-layered/src/main/java/io/ddd4j/boot/sample/layered/infrastructure/persistence/UserRepositoryImpl.java) 仅说明通用仓储的继承形状，全仓单测会编译并检查 layered。使用方应按解析到的 DDD4J 版本确认 Mapper 和基础仓储包名。
 
 对照 [Ddd4jRepositoryAutoConfiguration](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfiguration.java) 与 [注册契约](ddd4j-boot-core/src/test/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfigurationTest.java)。启动发现业务 Bean，关闭 Spring 上下文应解除绑定。由 Spring 事务代理统一提交，同一事务中的仓储使用受管 Mapper。不要在事务内再创建并提交独立会话。MVC 与 WebFlux 分别验证，切换响应式路径时确保取消也会回滚。
 

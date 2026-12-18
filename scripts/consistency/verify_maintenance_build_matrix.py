@@ -80,6 +80,12 @@ def select_rows(
 ) -> list[dict[str, str]]:
     if branch is None:
         return rows
+    # master follows one maintenance contract, even if its own revision drifts.
+    if branch == "master":
+        baseline = [row for row in rows if row["branch"] == "3.4.x"]
+        if len(baseline) != 1:
+            raise ValueError("master requires the 3.4.x build contract")
+        return [dict(baseline[0], branch=branch)]
     direct = [row for row in rows if row["branch"] == branch]
     if direct:
         return direct
@@ -191,9 +197,11 @@ def validate_workflows(repo: Path, ref: str, row: dict[str, str], errors: list[s
             errors.append(f"{row['branch']}: {path} does not consume MAVEN_SETTINGS_XML")
         if path.endswith("verify.yml"):
             push_block = content.split("push:", 1)[-1].split("pull_request:", 1)[0]
-            branch_pattern = re.compile(rf"^\s*-\s*['\"]?{re.escape(row['branch'])}['\"]?\s*$", re.MULTILINE)
-            if not branch_pattern.search(push_block):
-                errors.append(f"{row['branch']}: {path} does not trigger for its own branch")
+            triggers = ("master", "3.4.x") if row["branch"] == "master" else (row["branch"],)
+            for trigger in triggers:
+                branch_pattern = re.compile(rf"^\s*-\s*['\"]?{re.escape(trigger)}['\"]?\s*$", re.MULTILINE)
+                if not branch_pattern.search(push_block):
+                    errors.append(f"{row['branch']}: {path} does not trigger for {trigger}")
 
 
 def validate_branch(
