@@ -211,7 +211,7 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
           DDD4J_ENABLE_CVE_SCAN: 'true'
           # 14 条维护线共用组织密钥，限制各自的冷启动请求频率。
-          MAVEN_ARGS: -DnvdApiDelay=16000 -DdataDirectory=${{ runner.temp }}/dependency-check-data
+          DDD4J_CVE_DATA_DIRECTORY: ${{ runner.temp }}/dependency-check-data
         run: ./scripts/scan-cve.sh
       - name: Require a populated CVE report
         id: cve_report
