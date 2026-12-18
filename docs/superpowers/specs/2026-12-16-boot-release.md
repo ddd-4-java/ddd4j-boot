@@ -68,3 +68,10 @@
 ## Spring Framework 5.2.x 安全补丁
 
 - 按实际解析结果核对 spring-jms 等 5.2.x 组件，使用 Maven Central 可得的 5.2.25.RELEASE。保持现有 5.3.x 依赖，不回退更高版本。该补丁不解除 Spring 混用、缺失安全基线及剩余 CVE 阻断。
+
+## 第三方安全补丁回归
+
+- 统一 Kotlin 标准库及 JDK 兼容包的版本。按维护线对齐 Vert.x、MySQL 驱动和 Reactor Netty 安全补丁，保留 MySQL 许可阻断及驱动功能。Tomcat 的 Core、EL 和 WebSocket 使用相同版本，更新 Commons Lang。升级 ONS 客户端并核对内嵌依赖，Okio 与 okio-jvm 保持一致。保留 Java 8，禁止混入需要 Java 17 的 Artemis 客户端。
+- 按整仓依赖清单核实解析结果，执行依赖收敛、完整测试和逐分支 CVE 复扫。保留既有许可证规则、漏洞阈值和全部契约测试。
+
+- NVD 数据目录与请求间隔须显式传入 Maven。仅在没有 JSON 报告且 NVD 返回限流或临时网关错误时退避重试一次，持续错误、缺少有效报告和超阈值均阻断。缓存与报告分开存放。
