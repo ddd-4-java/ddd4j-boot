@@ -5,7 +5,7 @@
 <h1 align="center">DDD4J Boot</h1>
 
 <p align="center">
-  <strong>面向 Spring Boot 的领域驱动设计（DDD）与 CQRS 开发框架</strong>
+  <strong>在 Spring Boot 中使用 DDD4J 的仓储、命令总线和领域事件</strong>
 </p>
 
 <p align="center">
@@ -18,39 +18,41 @@
 <p align="center">
   <a href="README.en.md">English</a> ·
   <a href="#quickstart">快速开始</a> ·
+  <a href="#integration">接入</a> ·
   <a href="#samples">订单示例</a> ·
-  <a href="#versions">版本</a> ·
+  <a href="#architecture">架构</a> ·
   <a href="#configuration">配置</a> ·
   <a href="#modules">模块</a> ·
+  <a href="#versions">版本</a> ·
   <a href="#docs">文档</a> ·
   <a href="#contributing">贡献</a>
 </p>
 
-**DDD4J Boot** 将 [DDD4J](https://github.com/ddd-4-java/ddd4j) 的仓储、命令总线和领域事件接入 Spring Boot。把命令执行器声明成 Spring Bean，就可以注入 `CommandBus` 调用它。已有服务可以继续使用原来的父 POM、数据源和事务管理器。
+**DDD4J Boot** 为 [DDD4J](https://github.com/ddd-4-java/ddd4j) 提供 Spring Boot 自动配置。你可以沿用现有的数据源和事务管理器。把命令执行器声明为 Spring Bean 后，就能在应用服务中注入 `CommandBus`，按命令类型调用对应的执行器。
 
-**当前分支** · `2.4.x` · Spring Boot 2.4.13 · JDK 8 · DDD4J 1.0.x。其他版本请查阅[兼容矩阵](#versions)。
+<p align="center">
+  <img src="assets/ddd4j-boot-layers.zh-CN.svg" width="100%" alt="Spring Boot 应用定义用例与事务，DDD4J Boot 自动装配适配器，DDD4J 提供领域接口。">
+</p>
 
-| 想先试什么？ | 需要准备 | 预期结果 |
-| --- | --- | --- |
-| [运行第一条命令](#quickstart) | Java 和 Maven，能解析开发快照 | 控制台输出 `Ping -> pong` |
-| [接入已有应用](#integration) | Spring Boot 2.4 项目 | Spring 自动发现命令执行器 |
-| [完成一笔订单](#samples) | Docker 和本地构建环境 | 重试支付成功，跨租户读取返回 `404` |
+**当前分支** · `2.4.x` · Spring Boot 2.4.13 · JDK 8 · DDD4J 1.0.x · [其他版本](#versions)
+
+已有应用可以直接[添加依赖](#integration)。要查看事务、幂等和租户隔离如何配合，请运行[订单示例](#samples)。
 
 <a id="quickstart"></a>
 
-## 快速开始 · 运行第一条命令
+## 快速开始 · 用 Spring 分派一条命令
 
-这个命令行应用只启动 Spring 上下文。执行器收到 `Ping` 后返回 `R.ok("pong")`，调用方通过 `getData()` 读取结果。无需数据库、Web 服务器或 Docker。
+这个命令行应用只启动 Spring 上下文。`CommandBus` 将 `Ping` 交给 Spring 容器里的 `PingHandler`，由它返回 `R.ok("pong")`。无需数据库或 Docker。
 
 ```java
 CommandBus bus = context.getBean(CommandBus.class);
 R<String> reply = bus.execute(new Ping());
 ```
 
-使用 JDK 8 和 Maven 3.9.16，确保 Maven 能解析 `io.ddd4j.boot`、`io.ddd4j` 和 `io.github.easy4j` 的配套快照。在空目录中按下面的路径创建两个文件。
+使用 JDK 8 和 Maven 3.9.16，确保 Maven 可解析 `io.ddd4j.boot`、`io.ddd4j` 和 `io.github.easy4j` 的开发快照。如果仅缺少 Boot 快照，先[从源码安装](#local-build)。
 
 <details>
-<summary><strong>完整示例</strong> · pom.xml 和 Demo.java</summary>
+<summary><strong>在空目录创建 pom.xml 和 Demo.java</strong> · 展开完整代码</summary>
 
 **`pom.xml`**
 
@@ -161,7 +163,7 @@ mvn spring-boot:run
 
 ## 接入已有 Spring Boot 应用
 
-保留已有 Starter，合并下面两段配置。示例将核心模块和 BOM 固定在同一快照版本，兼容未管理 `ddd4j-boot-core` 的旧快照 BOM。
+保留现有父 POM 和 Starter，把以下内容合并到 `pom.xml`。这里显式指定核心模块版本，使用缺少该条目的旧快照 BOM 时也能解析依赖。
 
 ```xml
 <dependencyManagement>
@@ -187,15 +189,27 @@ mvn spring-boot:run
 
 [BOM](ddd4j-boot-bom/pom.xml) 管理版本。`ddd4j-boot-core` 引入 `ddd4j-core` 和 `ddd4j-runtime-spring`，提供仓储、命令总线与领域事件的自动装配。已有 MVC 应用可以再加入 `ddd4j-boot-web-webmvc`，响应式应用可加入 `ddd4j-boot-web-webflux`。保留应用原有的 Web Starter。
 
+<a id="local-build"></a>
+
+<details>
+<summary>从源码安装 Boot BOM 和核心模块</summary>
+
 如果已能解析 DDD4J 和 Easy4J，但缺少本分支的 Boot 快照，可以从本仓库根目录构建 BOM 和核心模块，安装到本地 Maven 仓库。
 
 ```bash
 ./mvnw -pl :ddd4j-boot-bom,:ddd4j-boot-core -am install
 ```
 
-### 注册第一个命令
+</details>
+
+<a id="handlers"></a>
+
+### 注册命令执行器
 
 将以下类型放在应用服务所在的包中，并确保 Spring 能扫描到它。`supportedCommands()` 声明执行器可以处理的命令，`execute` 返回 `R<T>`。应用无需手动构建注册表。
+
+<details>
+<summary>查看 Spring 组件 PingHandler</summary>
 
 ```java
 import io.ddd4j.core.api.R;
@@ -223,15 +237,27 @@ class PingHandler implements CommandExecutor<Ping> {
 }
 ```
 
+</details>
+
 在应用服务中通过构造函数注入 `CommandBus`，即可调用 `R<String> reply = bus.execute(new Ping());`。用 `reply.getData()` 读取结果，业务失败时通过 `getCode()` 和 `getMsg()` 获取详情。
 
 业务中的命令通常委托给应用服务。参考 [CatalogCommands](ddd4j-boot-samples/ddd4j-boot-sample-app/src/main/java/io/ddd4j/boot/sample/trade/app/executor/CatalogCommands.java) 和 [Spring 配置](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-cqrs/src/main/java/io/ddd4j/boot/sample/catalog/CatalogCqrsConfiguration.java)。
 
 <a id="samples"></a>
 
-## 订单示例 · 从商品建档到支付重试
+## 订单示例 · 支付重试与履约
 
-先用 Spring MVC 和 MyBatis 提交一笔订单，再用 WebFlux 和 R2DBC 比较相同业务在响应式事务中的执行方式。两套应用共用订单聚合。
+同一笔订单先支付，再履约。如果收银端这时重试支付，应该返回首次支付的结果，同时保留最新的履约状态。下面的示例会分别验证支付响应和订单状态。
+
+| 操作 | HTTP | 观察结果 |
+| --- | --- | --- |
+| 创建商品并购买两件 | `201`、`201` | 服务端计算总价 2,500 分，状态为 `AWAITING_PAYMENT` |
+| 首次支付并用相同键和金额重试 | `200`、`200` | 两次都返回已确认的订单 `CONFIRMED` |
+| 另一租户查询该订单 | `404` | 看不到原租户的订单 |
+| 使用相同的键改付 2,501 分 | `409` | 与已确认的支付冲突 |
+| 履约、重试支付、再查询订单 | `200`、`200`、`200` | `fulfillmentState` 依次为 `FULFILLED`、`PENDING`、`FULFILLED` |
+
+### 用 Spring MVC 和 MyBatis 启动
 
 准备 JDK 8、Git、Bash、Docker、OpenSSL、unzip 和 curl 7.55+。以下命令从克隆仓库开始，已有本分支源码时直接在仓库根目录执行最后两行。
 
@@ -242,27 +268,31 @@ cd ddd4j-boot
 ./ddd4j-boot-samples/run-catalog.sh mybatis local
 ```
 
-脚本启动临时 MySQL 8.4 并将应用绑定到 `127.0.0.1:8080`。在另一终端按[第一笔订单](ddd4j-boot-samples/CATALOG.md#第一笔订单)创建商品、下单并确认支付。相同支付请求重试返回 `200`，用同一幂等键修改金额返回 `409`，其他租户读取订单返回 `404`。
+脚本启动临时 MySQL 8.4，应用监听 `127.0.0.1:8080`。支付由示例在本地确认，未接入真实支付渠道。请在另一个 Bash 终端按顺序运行下方请求。更多接口见[第一笔订单](ddd4j-boot-samples/CATALOG.md#第一笔订单)。
+
+`local` 和 `cqrs` 仅供本地演示，未启用登录校验。鉴权示例请先[设置角色口令](ddd4j-boot-samples/CATALOG.md#shiro-与-sa-token)。
+
+<a id="requests"></a>
 
 <details>
-<summary>展开查看 HTTP 请求与预期结果</summary>
+<summary><strong>运行 9 次 HTTP 请求</strong> · 商品、订单、支付、履约与重试</summary>
 
 在新启动的实例上执行一次。订单 `T001` 购买两件单价 1,250 分的商品，服务端计算总价。
 
 ```bash
 base=http://127.0.0.1:8080/api
-post_trade() {
+catalog_request() {
   curl -sS -w '\nHTTP %{http_code}\n' -H 'X-Tenant-Id: shop-a' \
     -H 'Content-Type: application/json' "$@"
 }
 
-post_trade "$base/goods/LUNCH" \
+catalog_request "$base/goods/LUNCH" \
   -d '{"spuName":"Lunch","skuCode":"S1","skuName":"Weekday","salePriceCent":1250,"shopId":7}'
-post_trade "$base/orders/T001" \
+catalog_request "$base/orders/T001" \
   -d '{"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}'
 
 for attempt in 1 2; do
-  post_trade "$base/orders/T001/payment" \
+  catalog_request "$base/orders/T001/payment" \
     -H 'Idempotency-Key: checkout-T001' -d '{"paidAmountCent":2500}'
 done
 
@@ -272,24 +302,50 @@ curl -sS -w '\nHTTP %{http_code}\n' -H 'X-Tenant-Id: shop-b' "$base/orders/T001"
 预期状态码依次为 `201 201 200 200 404`。`grossAmountCent` 为 `2500`，订单状态从 `AWAITING_PAYMENT` 变为 `CONFIRMED`。MVC 将业务字段放在 `data` 下，WebFlux 直接返回顶层字段。继续在同一终端修改金额，验证 `409`。
 
 ```bash
-post_trade "$base/orders/T001/payment" \
+catalog_request "$base/orders/T001/payment" \
   -H 'Idempotency-Key: checkout-T001' -d '{"paidAmountCent":2501}'
+```
+
+最后，履约后重放原支付请求，再读取当前订单。支付接口返回首次确认时的快照，查询接口返回最新状态。
+
+```bash
+catalog_request "$base/orders/T001/fulfill" -d '{}'
+catalog_request "$base/orders/T001/payment" \
+  -H 'Idempotency-Key: checkout-T001' -d '{"paidAmountCent":2500}'
+catalog_request "$base/orders/T001"
 ```
 
 </details>
 
-按 `Ctrl+C` 退出并清理临时库。切换到响应式 CQRS 后，重新创建商品和订单，再[比较直接查询与投影查询](ddd4j-boot-samples/CATALOG.md#比较当前订单和投影)。
+### 用 WebFlux 和 R2DBC 对比两种查询
+
+在第一个终端按 `Ctrl+C` 停止 MVC 应用并移除临时库。运行以下命令，启动独立的 CQRS 示例。
 
 ```bash
 ./mvnw -pl :ddd4j-boot-sample-webflux-cqrs -am package -DskipTests
 ./ddd4j-boot-samples/run-catalog.sh r2dbc cqrs
 ```
 
-`local` 和 `cqrs` 仅供本地演示，未启用登录校验。鉴权示例请先[设置角色口令](ddd4j-boot-samples/CATALOG.md#shiro-与-sa-token)。
+新应用使用空库。在第二个终端重新运行[上面的请求](#requests)，创建商品 `LUNCH`，然后用下面的命令[比较当前订单与投影](ddd4j-boot-samples/CATALOG.md#比较当前订单和投影)。
+
+```bash
+catalog="${base%/api}/orders/catalog"
+catalog_request "$catalog/orders/P001" \
+  -d '{"shopId":7,"items":[{"skuCode":"S1","quantity":2}]}'
+catalog_request "$base/orders/P001"
+catalog_request "$catalog/orders/P001"
+catalog_request "$catalog/projections/orders/P001" -d '{}'
+catalog_request "$catalog/orders/P001"
+```
+
+预期结果为 `201 200 404 200 200`。订单 `P001` 提交后可以立即从业务表读取。此时投影尚未更新，所以第一次查投影返回 `404`。更新投影后再次查询得到 `200`。验证结束后按 `Ctrl+C` 清理临时环境。
 
 ### 切换示例应用
 
 [示例工程](ddd4j-boot-samples/README.md) 覆盖分层开发、认证授权、消息集成和完整的商品交易。商品交易部分由 **12 个共享模块和 8 个可独立启动的应用**组成。两个 Web 技术栈使用相同的领域模型，分别演示同步事务和响应式事务。
+
+<details>
+<summary>查看全部八个应用和启动参数</summary>
 
 | 场景 | Spring MVC | WebFlux |
 | :--- | :--- | :--- |
@@ -302,6 +358,8 @@ Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。
 
 表中每组参数对应[启动脚本](ddd4j-boot-samples/run-catalog.sh)的持久化方式和应用场景。切换前先打包对应模块。
 
+</details>
+
 ### 从示例到业务项目
 
 沿着 [HTTP 入口](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/main/java/io/ddd4j/boot/sample/catalog/CatalogController.java) → [应用服务](ddd4j-boot-samples/ddd4j-boot-sample-app/src/main/java/io/ddd4j/boot/sample/trade/app/CatalogService.java) → [订单聚合](ddd4j-boot-samples/ddd4j-boot-sample-domain/src/main/java/io/ddd4j/boot/sample/trade/domain/trade/model/TradeOrder.java) 阅读一笔交易。领域层维护订单状态与金额约束，基础设施实现仓储，启动模块选择数据库和事务管理器。
@@ -310,27 +368,9 @@ Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。
 - **事务与一致性**　[Spring 事务边界](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/main/java/io/ddd4j/boot/sample/catalog/SpringCatalogTransactions.java) · [支付重试](ddd4j-boot-samples/ddd4j-boot-sample-bootstrap/src/test/java/io/ddd4j/boot/sample/trade/CatalogTradeTest.java) · [R2DBC 取消回滚](ddd4j-boot-samples/ddd4j-boot-sample-bootstrap/src/test/java/io/ddd4j/boot/sample/trade/R2dbcCatalogTest.java) · [订单与 Outbox 同事务](ddd4j-boot-samples/ddd4j-boot-sample-app/src/test/java/io/ddd4j/boot/sample/trade/app/integration/ReliableOrderEndToEndTest.java)
 - **其他集成**　[独立订单示例](ddd4j-boot-samples/ddd4j-boot-sample-order/README.md) · [Spring Security](ddd4j-boot-samples/ddd4j-boot-sample-auth-security) · [全部示例模块](ddd4j-boot-samples/pom.xml)
 
-<a id="versions"></a>
-
-## 版本兼容矩阵
-
-按应用的 Spring Boot 主次版本选择同名分支。各分支使用对应的 Maven Wrapper，精确版本见[构建矩阵](config/consistency/ddd4j-boot-build-matrix.tsv)。
-
-| Spring Boot 分支 | JDK | DDD4J | Maven |
-| :--- | :---: | :---: | :---: |
-| [2.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.3.x) · [2.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.4.x) · [2.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.5.x) · [2.6.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.6.x) · [2.7.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.7.x) | 8 | 1.0.x | 3 |
-| [3.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.0.x) · [3.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.1.x) · [3.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.2.x) · [3.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.3.x) · [3.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x) · [3.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.5.x) | 17 | 2.0.x | 3 |
-| [4.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.0.x) · [4.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.1.x) · [4.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.2.x) | 21 | 3.0.x | 4 |
-
-本分支使用 Spring Framework `5.3.39`。[根 POM](pom.xml) 中的 DDD4J `1.0.x.20260630-SNAPSHOT` 和 DDD4J Boot `2.4.x.20260630-SNAPSHOT` 均为开发快照。升级前请阅读 [JDK 8 至 17 迁移](docs/migration/jdk8-to-jdk17.md)，发布要求见[生产发布验收](docs/production-verification.md)。
-
 <a id="architecture"></a>
 
 ## Spring 如何装配领域组件
-
-<p align="center">
-  <img src="assets/ddd4j-boot-layers.svg" width="100%" alt="业务应用定义用例和事务，DDD4J Boot 装配适配器，DDD4J 提供领域契约">
-</p>
 
 | 层次 | 职责 | 典型接口与实现 |
 | :--- | :--- | :--- |
@@ -352,6 +392,21 @@ Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。
 
 本分支使用 [spring.factories](ddd4j-boot-core/src/main/resources/META-INF/spring.factories) 声明候选配置。Spring Boot 再根据类路径、应用类型、配置属性和 Bean 判断哪些配置生效。以下开关可直接写入 `application.yml`。
 
+例如，如果 Spring MVC 应用引入了多个认证适配器，可以指定 Spring Security 提供当前身份，并暂时关闭消息功能。
+
+```yaml
+ddd4j:
+  auth:
+    provider: security
+  mq:
+    enabled: false
+```
+
+`provider` 选择身份来源。登录方式、接口访问规则和租户授权仍由业务应用配置。
+
+<details>
+<summary>自动配置开关、默认值和生效条件</summary>
+
 | 配置项 | 默认值 | 生效条件与行为 |
 | :--- | :--- | :--- |
 | [`ddd4j.enabled`](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jCoreAutoConfiguration.java) | `true` | 启用核心上下文桥接、仓储和命令总线。数据与消息适配器还有各自的条件 |
@@ -365,17 +420,7 @@ Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。
 | [`ddd4j.mq.reliable.enabled`](ddd4j-boot-mq/ddd4j-boot-mq-core/src/main/java/io/ddd4j/boot/mq/core/config/Ddd4jReliableDeliveryAutoConfiguration.java) | `false` | 需同时启用核心和 MQ，并提供 JPA 相关依赖 |
 | [`ddd4j.observability.tracing.enabled`](ddd4j-boot-observability/src/main/java/io/ddd4j/boot/observability/Ddd4jObservabilityAutoConfiguration.java) | `false` | 启用上下文传播，不创建远端导出器。投影指标由 `ddd4j.observability.projection.enabled` 控制 |
 
-例如，已有 Spring MVC 服务引入了多种认证适配器，想用 Spring Security 提供当前身份，并将消息功能留到后续接入，可以这样配置。
-
-```yaml
-ddd4j:
-  auth:
-    provider: security
-  mq:
-    enabled: false
-```
-
-`provider` 选择身份来源。登录方式、接口访问规则和租户授权仍由业务应用配置。
+</details>
 
 ### 选择持久化适配器
 
@@ -474,6 +519,20 @@ ddd4j-boot/
 ```
 
 </details>
+
+<a id="versions"></a>
+
+## 版本兼容矩阵
+
+按应用的 Spring Boot 主次版本选择同名分支。各分支使用对应的 Maven Wrapper，精确版本见[构建矩阵](config/consistency/ddd4j-boot-build-matrix.tsv)。
+
+| Spring Boot 分支 | JDK | DDD4J | Maven |
+| :--- | :---: | :---: | :---: |
+| [2.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.3.x) · [2.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.4.x) · [2.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.5.x) · [2.6.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.6.x) · [2.7.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.7.x) | 8 | 1.0.x | 3 |
+| [3.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.0.x) · [3.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.1.x) · [3.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.2.x) · [3.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.3.x) · [3.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x) · [3.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.5.x) | 17 | 2.0.x | 3 |
+| [4.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.0.x) · [4.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.1.x) · [4.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.2.x) | 21 | 3.0.x | 4 |
+
+本分支使用 Spring Framework `5.3.39`。[根 POM](pom.xml) 中的 DDD4J `1.0.x.20260630-SNAPSHOT` 和 DDD4J Boot `2.4.x.20260630-SNAPSHOT` 均为开发快照。升级前请阅读 [JDK 8 至 17 迁移](docs/migration/jdk8-to-jdk17.md)，发布要求见[生产发布验收](docs/production-verification.md)。
 
 <a id="build"></a>
 
