@@ -36,11 +36,11 @@ case "${TEST_RESULT:-ok}" in
   transient|persistent)
     if [[ "$TEST_RESULT" == persistent || ! -f retried ]]; then
       touch retried
-      echo "NVD Returned Status Code: 503" >&2
+      echo "NVD Returned Status Code: ${TEST_STATUS:-503}" >&2
       exit 31
     fi ;;
   forbidden) echo "NVD Returned Status Code: 403" >&2; exit 32 ;;
-  finding) echo "NVD Returned Status Code: 503" >&2; echo '{}' > "$output/dependency-check-report.json"; exit 19 ;;
+  finding) echo "NVD Returned Status Code: ${TEST_STATUS:-503}" >&2; echo '{}' > "$output/dependency-check-report.json"; exit 19 ;;
 esac
 case "${TEST_RESULT:-ok}" in
   no-report) exit 0 ;;
@@ -151,14 +151,16 @@ if [[ "${TEST_RESULT:-ok}" == "blocked" ]]; then exit 19; fi
         delay = Path(home) / "bin/sleep"
         delay.write_text("#!/bin/sh\necho \"$1\" >> delays\n", encoding="utf-8")
         delay.chmod(0o755)
-        for outcome, expected, count in [
-                ("transient", 0, 2), ("persistent", 31, 2),
-                ("forbidden", 32, 1), ("finding", 19, 1), ("blocked", 19, 1)]:
-            with self.subTest(outcome=outcome):
-                attempts = self.root / "attempts"
-                attempts.write_text("")
-                result = self.scan(home, TEST_RESULT=outcome,
-                                   DDD4J_CVE_DATA_DIRECTORY=str(self.root / "data"))
-                self.assertEqual(expected, result.returncode, result.stderr)
-                self.assertEqual(count, len(attempts.read_text().splitlines()))
-        self.assertEqual(["60", "60"], (self.root / "delays").read_text().splitlines())
+        for status in ("503", "522"):
+            (self.root / "retried").unlink(missing_ok=True)
+            for outcome, expected, count in [
+                    ("transient", 0, 2), ("persistent", 31, 2),
+                    ("forbidden", 32, 1), ("finding", 19, 1), ("blocked", 19, 1)]:
+                with self.subTest(status=status, outcome=outcome):
+                    attempts = self.root / "attempts"
+                    attempts.write_text("")
+                    result = self.scan(home, TEST_RESULT=outcome, TEST_STATUS=status,
+                                       DDD4J_CVE_DATA_DIRECTORY=str(self.root / "data"))
+                    self.assertEqual(expected, result.returncode, result.stderr)
+                    self.assertEqual(count, len(attempts.read_text().splitlines()))
+        self.assertEqual(["60"] * 4, (self.root / "delays").read_text().splitlines())
