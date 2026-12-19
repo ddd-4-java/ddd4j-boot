@@ -56,7 +56,7 @@ else
   transient=$(mktemp)
   trap 'rm -f "$transient"' EXIT
   if "${scanner[@]}" 2>&1 | awk -v flag="$transient" '
-    /NVD Returned Status Code: (429|502|503|504)([^0-9]|$)/ { print "retry" > flag }
+    /NVD Returned Status Code: (429|502|503|504|522)([^0-9]|$)/ { print "retry" > flag }
     { print; fflush() }
   '; then
     :
