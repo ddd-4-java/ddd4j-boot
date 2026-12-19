@@ -35,3 +35,11 @@ CatchLog、DTO 和异常组件的发布 POM 声明 LGPL 2.1。Connector/J 声明
 本线的 RocketMQ 适配器和四个使用 RocketMQ Starter 的示例保留客户端自带的重定位 SLF4J API，通过 `io.github.aliyunmq:rocketmq-slf4j-api-bridge:1.0.0` 转发给应用的 SLF4J 2 提供者。原先依赖 RocketMQ 内嵌 Logback 的日志级别、文件与滚动策略，请在宿主日志配置中设置。不要同时加载反向桥接包或再次引入 `rocketmq-logback-classic`。
 
 执行 `./mvnw -pl :ddd4j-boot-mq-rocketmq -am clean test` 核对日志级别、参数和异常。使用 Docker 执行 `RocketMQClientIntegrationTest`，确认实际收发成功且测试未跳过。Boot 2.x 的 SLF4J 1.7 不支持此提供者，不能直接移植这项修改。
+
+## 复现产品误匹配
+
+`binary-evidence.json` 中的 `packages` 是报告识别的包，`candidate_products` 是该包的候选产品。每个 CVE 的 `matched_ranges` 只记录扫描器明确标记命中的版本条件。空列表表示证据不足，不表示安全。对于内嵌包，同时核对外层 JAR 和内部条目的摘要。
+
+推送提交说明含 `[odc-compare]` 时，Verify 在原报告通过非空校验后复制漏洞库，在独立目录运行 Dependency-Check 13.1.0。对照扫描不更新该副本，不读取 NVD 密钥。两次扫描均按 CVSS 7.0 阻断，结果分别保存在 `cve/` 与 `comparison-13.1.0/`。核实两份报告的引擎版本、同一组件的 SHA-256 和实际匹配条件，再按 [OWASP 模板](https://github.com/dependency-check/DependencyCheck/blob/main/.github/ISSUE_TEMPLATE/false-positive-report.yml)为一个包与一个产品准备一份反馈。特定漏洞的组件范围问题应只列该 CVE，避免排除整个产品。
+
+`config/license-runtime-sha256.tsv` 逐坐标固定 Maven Central 发布的 POM、JAR 摘要。变更时从 [Maven Central](https://repo.maven.apache.org/maven2/) 独立取得两个原件，核对版本、许可声明、实际依赖边与 SHA-256。不要将本机缓存的值直接写回。摘要一致仅证明原件一致，不能解除许可阻断。
