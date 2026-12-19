@@ -115,3 +115,17 @@ class RuntimeLicenseEvidenceTest(unittest.TestCase):
         if file.exists():
             for line in file.read_text().splitlines():
                 self.assertFalse(line.startswith(("com.mysql:mysql-connector-j:", "com.alibaba.cola:cola-component-")), line)
+
+    def test_same_declaration_does_not_authorize_replaced_files(self):
+        group, artifact, version = self.mysql.split(":")
+        directory = self.folder.joinpath(*group.split("."), artifact, version)
+        directory.mkdir(parents=True)
+        (directory / f"{artifact}-{version}.jar").write_bytes(b"replacement")
+        (directory / f"{artifact}-{version}.pom").write_text(
+            f"<project><groupId>{group}</groupId><artifactId>{artifact}</artifactId>"
+            f"<version>{version}</version><licenses><license><name>{self.declarations[self.mysql]}"
+            "</name></license></licenses></project>")
+        failures = self.run_policy("--runtime-repository", str(self.folder))
+        for kind in ("pom", "jar"):
+            self.assertIn(f"{self.mysql}: published {kind} digest mismatch", failures)
+        self.assertIn(f"{self.mysql}: {self.declarations[self.mysql]}", failures)
