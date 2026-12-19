@@ -28,6 +28,23 @@
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-mq-activemq</artifactId>
             <version>${ddd4j.version}</version>
+            <exclusions>
+                <!-- Artemis 已提供 JMS 2.0，保留同一套 javax.jms 接口。 -->
+                <exclusion>
+                    <groupId>javax.jms</groupId>
+                    <artifactId>javax.jms-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.glassfish</groupId>
+                    <artifactId>javax.json</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- JSON-P 1.1.6 同时提供 javax.json API 与实现，2.x 已切换命名空间。 -->
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>jakarta.json</artifactId>
+            <version>1.1.6</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -41,12 +58,6 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>javax.json</groupId>
-            <artifactId>javax.json-api</artifactId>
-            <version>1.1.4</version>
             <scope>test</scope>
         </dependency>
 

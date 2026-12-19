@@ -52,7 +52,9 @@
         <jna.version>5.13.0</jna.version>
         <commons-lang3.version>3.18.0</commons-lang3.version>
         <commons-pool2.version>2.12.1</commons-pool2.version>
-        <artemis.version>2.19.0</artemis.version>
+        <artemis.version>2.19.1</artemis.version>
+        <!-- Shiro 的会话调度使用内存存储，Quartz 2.4 将 JDBC 连接池交由应用提供。 -->
+        <quartz.version>2.4.1</quartz.version>
         <!-- Boot 2 使用其 BOM 管理的 Jackson 2 坐标和版本。 -->
         <!-- Spring Boot 版本（不再继承 spring-boot-starter-parent，需显式声明） -->
         <spring-boot.version>2.3.12.RELEASE</spring-boot.version>

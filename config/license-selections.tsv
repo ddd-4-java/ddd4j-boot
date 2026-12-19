@@ -14,6 +14,8 @@ org.javassist:javassist:3.32.0-GA	Apache License 2.0
 com.rabbitmq:amqp-client:5.37.0	AL 2.0
 jakarta.jms:jakarta.jms-api:2.0.3	Eclipse Public License 2.0
 jakarta.json:jakarta.json-api:2.0.1	Eclipse Public License 2.0
+# https://repo.maven.apache.org/maven2/org/glassfish/json/1.1.6/json-1.1.6.pom
+org.glassfish:jakarta.json:1.1.6	Eclipse Public License 2.0
 javax.ws.rs:javax.ws.rs-api:2.1.1	EPL 2.0
 org.apache.rocketmq:rocketmq-rocksdb:1.0.6	Apache License 2.0
 # https://repo.maven.apache.org/maven2/jakarta/ejb/jakarta.ejb-api/3.2.6/jakarta.ejb-api-3.2.6.pom
