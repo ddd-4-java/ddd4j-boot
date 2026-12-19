@@ -911,6 +911,18 @@
                     </exclusion>
                 </exclusions>
             </dependency>
+            <!-- 使用客户端已有的重定位 API，避免引入桥接包声明的旧版本。 -->
+            <dependency>
+                <groupId>io.github.aliyunmq</groupId>
+                <artifactId>rocketmq-slf4j-api-bridge</artifactId>
+                <version>1.0.0</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>io.github.aliyunmq</groupId>
+                        <artifactId>rocketmq-slf4j-api</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
             <!-- https://mvnrepository.com/artifact/org.apache.rocketmq/rocketmq-spring-boot-starter -->
             <dependency>
                 <groupId>org.apache.rocketmq</groupId>
