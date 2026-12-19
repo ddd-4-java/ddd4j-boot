@@ -1,0 +1,5 @@
+# Exact GAV, POM SHA-256 and JAR SHA-256 from https://repo.maven.apache.org/maven2/. No license grants.
+com.alibaba.cola:cola-component-catchlog-starter:4.3.2	0643c509509ad737dea381ace7be6729543a4cbf185d92ea83dc8f5bd232b5f6	09db7e02541a37488ba3f23c124bf0219d32f63161290d429a959f026e84d21c
+com.alibaba.cola:cola-component-dto:4.3.2	36e46b49e506dc7991437acd894f24a2ff17a322b8ab7cfb44a974cf5fa7e91f	1a582906b95e12e340530a46eaa5a2d5bbbc91b5f8ca42c6ece5b557d438fd10
+com.alibaba.cola:cola-component-exception:4.3.2	700da74ac2e99da0bdb1422f59d8f9567f97cfe24f3d2ad95654d23034993f95	5d87566cd83449183c62efd3b849086261694294f23ba485f4098b5e04111f66
+com.mysql:mysql-connector-j:26.10.0	f0e237f555e9b6c313a4d9f5a0c070f0fd2301d785f804330477c8884155f888	cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e
