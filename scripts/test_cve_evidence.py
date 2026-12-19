@@ -61,3 +61,25 @@ class EvidenceTest(unittest.TestCase):
         self.assertIn("!cancelled() && steps.cve_report.outcome == 'success'", step)
         self.assertNotIn('continue-on-error', step)
         self.assertNotIn('NVD_API_KEY', step)
+
+    def test_matched_range_is_distinct_from_product_candidates(self):
+        target = 'cpe:2.3:a:vendor:server:*:*:*:*:*:*:*:*'
+        other = 'cpe:2.3:a:vendor:client:*:*:*:*:*:*:*:*'
+        dep = dict(filePath=str(self.jar), fileName=self.jar.name, sha256=self.sha,
+                   packages=[dict(id="pkg:maven/test/client@1")],
+                   vulnerabilityIds=[dict(id=other), dict(id=target)],
+                   vulnerabilities=[
+                       dict(name='A', vulnerableSoftware=[
+                           dict(software=dict(id=target, vulnerabilityIdMatched='true',
+                                              versionEndExcluding='2')),
+                           dict(software=dict(id=other, vulnerabilityIdMatched='false'))]),
+                       dict(name='B', vulnerableSoftware=[
+                           dict(software=dict(id=other, vulnerabilityIdMatched=True))]),
+                       dict(name='C')])
+        a, b, c = collect([dep], self.root)
+        self.assertEqual(a['packages'], dep['packages'])
+        self.assertEqual(a['candidate_products'], dep['vulnerabilityIds'])
+        self.assertEqual([target], [item['id'] for item in a['matched_ranges']])
+        self.assertEqual('2', a['matched_ranges'][0]['versionEndExcluding'])
+        self.assertEqual([other], [item['id'] for item in b['matched_ranges']])
+        self.assertEqual([], c['matched_ranges'])

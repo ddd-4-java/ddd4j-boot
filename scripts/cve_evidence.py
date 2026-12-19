@@ -66,7 +66,14 @@ def collect(dependencies, repository):
                 raise ValueError(f"Outer JAR digest mismatch for {dep['fileName']}")
             proof['outer_digest_in_scan'] = outer in hashes
         for finding in dep['vulnerabilities']:
+            # One dependency can carry multiple candidate CPEs. Only the
+            # scanner's per-vulnerability match flag identifies a matched range.
+            ranges = [item['software'] for item in finding.get('vulnerableSoftware', [])
+                      if item.get('software', {}).get('vulnerabilityIdMatched') in (True, 'true')]
             rows.append(dict(id=finding['name'], file=dep['fileName'],
+                             packages=dep.get('packages', []),
+                             candidate_products=dep.get('vulnerabilityIds', []),
+                             matched_ranges=ranges,
                              scan_sha256=dep.get('sha256'), **proof))
     return rows
 
