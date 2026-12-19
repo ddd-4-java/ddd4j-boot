@@ -29,3 +29,11 @@
 `scripts/verify-license-policy.sh` 将四个运行依赖的 POM 声明与 `config/license-runtime-evidence.tsv` 比对，并生成 `licenses/runtime-artifacts.json`。本地使用非默认 Maven 仓库时，设置 `DDD4J_RUNTIME_REPOSITORY` 为解析这些依赖的仓库根目录。完整 SBOM 与 `licenses/THIRD-PARTY.txt` 仍须通过原有检查。
 
 CatchLog、DTO 和异常组件的发布 POM 声明 LGPL 2.1。Connector/J 声明 GPL v2 附 Universal FOSS Exception。现行策略对四者均阻断。若取得新授权，先核实适用版本、再分发条件及批准范围，保留原 POM 和许可证清单。不得将运行依赖标作构建工具。
+
+## 复现产品误匹配
+
+`binary-evidence.json` 中的 `packages` 是报告识别的包，`candidate_products` 是该包的候选产品。每个 CVE 的 `matched_ranges` 只记录扫描器明确标记命中的版本条件。空列表表示证据不足，不表示安全。对于内嵌包，同时核对外层 JAR 和内部条目的摘要。
+
+推送提交说明含 `[odc-compare]` 时，Verify 在原报告通过非空校验后复制漏洞库，在独立目录运行 Dependency-Check 13.1.0。对照扫描不更新该副本，不读取 NVD 密钥。两次扫描均按 CVSS 7.0 阻断，结果分别保存在 `cve/` 与 `comparison-13.1.0/`。核实两份报告的引擎版本、同一组件的 SHA-256 和实际匹配条件，再按 [OWASP 模板](https://github.com/dependency-check/DependencyCheck/blob/main/.github/ISSUE_TEMPLATE/false-positive-report.yml)为一个包与一个产品准备一份反馈。特定漏洞的组件范围问题应只列该 CVE，避免排除整个产品。
+
+`config/license-runtime-sha256.tsv` 逐坐标固定 Maven Central 发布的 POM、JAR 摘要。变更时从 [Maven Central](https://repo.maven.apache.org/maven2/) 独立取得两个原件，核对版本、许可声明、实际依赖边与 SHA-256。不要将本机缓存的值直接写回。摘要一致仅证明原件一致，不能解除许可阻断。
