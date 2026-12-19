@@ -31,7 +31,7 @@ class RuntimeLicenseEvidenceTest(unittest.TestCase):
             self.edges.setdefault("io.ddd4j.boot:" + owner + ":1", []).append(coordinate)
         self.components = set(self.edges) | set(self.declarations)
 
-    def run_policy(self):
+    def run_policy(self, *extra):
         inventory = self.folder / "licenses.txt"
         inventory.write_text("".join(f"    {name}:\n        * Item ({key} - example)\n"
                                      for key, name in self.declarations.items()))
@@ -50,10 +50,26 @@ class RuntimeLicenseEvidenceTest(unittest.TestCase):
             sys.executable, str(ROOT / "scripts/check-license-policy.py"),
             "--report", str(inventory), "--sbom", str(sbom),
             "--selections", str(self.selections), "--build-tool-exclusions", str(self.exclusions),
-            "--violations", str(violations),
+            "--violations", str(violations), *extra,
         ], capture_output=True, text=True)
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         return violations.read_text().splitlines()
+
+    def test_changed_pom_and_missing_artifacts_add_failures_without_erasing_originals(self):
+        group, artifact, version = self.mysql.split(":")
+        directory = self.folder.joinpath(*group.split("."), artifact, version)
+        directory.mkdir(parents=True)
+        (directory / f"{artifact}-{version}.jar").write_bytes(b"jar")
+        (directory / f"{artifact}-{version}.pom").write_text(
+            f"<project><groupId>{group}</groupId><artifactId>{artifact}</artifactId>"
+            f"<version>{version}</version><licenses><license><name>MIT</name></license></licenses></project>")
+        failures = self.run_policy("--runtime-repository", str(self.folder))
+        for key, value in self.declarations.items():
+            self.assertIn(f"{key}: {value}", failures)
+        self.assertIn(self.mysql + ": published POM license mismatch", failures)
+        self.assertIn(self.cola + ": cannot verify runtime artifact (FileNotFoundError)", failures)
+        proof = json.loads((self.folder / "runtime-artifacts.json").read_text())
+        self.assertEqual(["MIT"], proof[self.mysql]["licenses"])
 
     def test_accurate_evidence_still_blocks_all_four(self):
         self.assertCountEqual([f"{k}: {v}" for k, v in self.declarations.items()], self.run_policy())
