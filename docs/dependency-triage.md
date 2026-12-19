@@ -29,3 +29,9 @@
 `scripts/verify-license-policy.sh` 将四个运行依赖的 POM 声明与 `config/license-runtime-evidence.tsv` 比对，并生成 `licenses/runtime-artifacts.json`。本地使用非默认 Maven 仓库时，设置 `DDD4J_RUNTIME_REPOSITORY` 为解析这些依赖的仓库根目录。完整 SBOM 与 `licenses/THIRD-PARTY.txt` 仍须通过原有检查。
 
 CatchLog、DTO 和异常组件的发布 POM 声明 LGPL 2.1。Connector/J 声明 GPL v2 附 Universal FOSS Exception。现行策略对四者均阻断。若取得新授权，先核实适用版本、再分发条件及批准范围，保留原 POM 和许可证清单。不得将运行依赖标作构建工具。
+
+## RocketMQ 日志迁移
+
+本线的 RocketMQ 适配器和四个使用 RocketMQ Starter 的示例保留客户端自带的重定位 SLF4J API，通过 `io.github.aliyunmq:rocketmq-slf4j-api-bridge:1.0.0` 转发给应用的 SLF4J 2 提供者。原先依赖 RocketMQ 内嵌 Logback 的日志级别、文件与滚动策略，请在宿主日志配置中设置。不要同时加载反向桥接包或再次引入 `rocketmq-logback-classic`。
+
+执行 `./mvnw -pl :ddd4j-boot-mq-rocketmq -am clean test` 核对日志级别、参数和异常。使用 Docker 执行 `RocketMQClientIntegrationTest`，确认实际收发成功且测试未跳过。Boot 2.x 的 SLF4J 1.7 不支持此提供者，不能直接移植这项修改。
