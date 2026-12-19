@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://github.com/ddd-4-java/ddd4j"><img src="assets/ddd4j-logo-v2.png" alt="DDD4J" width="104"></a>
+</p>
+
 <h1 align="center">DDD4J Boot</h1>
 
 <p align="center">
@@ -11,14 +15,23 @@
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a> · <a href="#quickstart">快速开始</a> · <a href="#integration">接入</a> · <a href="#samples">订单示例</a> · <a href="#modules">模块</a> · <a href="#docs">文档</a>
+  <a href="README.en.md">English</a> ·
+  <a href="#quickstart">快速开始</a> ·
+  <a href="#integration">接入</a> ·
+  <a href="#samples">订单示例</a> ·
+  <a href="#architecture">架构</a> ·
+  <a href="#modules">模块</a> ·
+  <a href="#versions">版本</a> ·
+  <a href="#docs">文档</a>
 </p>
 
-DDD4J Boot 把 [DDD4J](https://github.com/ddd-4-java/ddd4j) 的仓储和领域事件接入 Spring。订单示例展示了怎样用 Java 表达金额和订单规则，再通过 Spring MVC 接收请求。
+DDD4J Boot 把 [DDD4J](https://github.com/ddd-4-java/ddd4j) 的仓储和领域事件接入 Spring。先在 Java 中计算订单金额、确认支付，再对照 Spring MVC 源码了解请求处理。
 
-| 分支 | JDK | Spring Boot | DDD4J | Maven Wrapper |
-| --- | --- | --- | --- | --- |
-| `2.5.x` | 8 | 2.5.15 | `1.0.x.20260630-SNAPSHOT` | 3.9.16 |
+<p align="center">
+  <img src="assets/ddd4j-boot-layers.zh-CN.svg" width="100%" alt="Spring Boot 应用定义用例与事务，DDD4J Boot 自动装配适配器，DDD4J 提供领域接口。">
+</p>
+
+**当前分支** · `2.5.x` · Spring Boot 2.5.15 · JDK 8 · DDD4J 1.0.x · [构建环境](#versions)
 
 <a id="quickstart"></a>
 
@@ -70,6 +83,56 @@ java -cp "$target:$cp" PriceDemo
 
 ## 从下单到支付
 
+完成[快速开始](#quickstart)后，在仓库根目录继续运行。把两本书作为一个订单项交给 [Order](ddd4j-boot-samples/ddd4j-boot-sample-domain/src/main/java/io/ddd4j/boot/sample/domain/order/model/aggregate/Order.java)。聚合计算总额，确认支付后记录领域事件。这里的 `DEMO` 是支付方式名称，示例不会发起扣款。
+
+```bash
+target=ddd4j-boot-samples/ddd4j-boot-sample-domain/target
+cp="$target/classes:$(cat "$target/cp.txt")"
+cat > "$target/OrderDemo.java" <<'JAVA'
+import io.ddd4j.boot.sample.domain.order.model.aggregate.Order;
+import io.ddd4j.boot.sample.domain.order.model.entity.OrderItem;
+import io.ddd4j.boot.sample.domain.order.model.vo.Address;
+import io.ddd4j.boot.sample.domain.order.model.vo.Money;
+import java.math.BigDecimal;
+import java.util.Collections;
+
+public class OrderDemo {
+    public static void main(String[] args) {
+        Money price = new Money(new BigDecimal("59.90"), "CNY");
+        OrderItem books = new OrderItem("B1", "DDD Book", 2, price);
+        Address address = new Address("Zhejiang", "Hangzhou", "Xihu", "1 West Road", "310000");
+        Order order = Order.create("T001", 7L, address, Collections.singletonList(books));
+        System.out.println(order.getStatus() + " " + order.getTotalAmount().amount());
+        order.pay("DEMO");
+        System.out.println(order.getStatus());
+        order.getDomainEvents().forEach(event -> System.out.println(event.getClass().getSimpleName()));
+        if (args.length > 0) {
+            order.pay("DEMO");
+        }
+    }
+}
+JAVA
+javac -proc:none -cp "$cp" "$target/OrderDemo.java"
+java -cp "$target:$cp" OrderDemo
+```
+
+输出依次是待支付的订单及金额、支付后的状态和聚合记录的两个事件。
+
+```text
+PENDING 119.80
+PAID
+OrderCreatedEvent
+OrderPaidEvent
+```
+
+在同一个终端运行 `java -cp "$target:$cp" OrderDemo retry`，第二次调用 `pay` 时会抛出 `IllegalStateException`。这个聚合只允许待支付订单确认支付。
+
+### Spring MVC 订单接口 · 源码参考
+
+本分支的[示例构建清单](ddd4j-boot-samples/pom.xml)未包含 `ddd4j-boot-sample-order`。下面的接口使用独立的订单模型，不能通过根项目的 `-pl` 参数启动。
+
+从 [OrderBootApplication](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderBootApplication.java) 启动的示例默认使用内存存储。支付接口接收订单 ID 和 `Idempotency-Key` 请求头，金额由订单明细计算。
+
 [OrderControllerTest](ddd4j-boot-samples/ddd4j-boot-sample-order/src/test/java/io/ddd4j/boot/sample/order/OrderControllerTest.java) 使用 MockMvc 演示以下流程。
 
 | 请求 | 业务行为 |
@@ -80,6 +143,12 @@ java -cp "$target:$cp" PriceDemo
 | `GET /api/orders/{orderId}` | 核对订单号 |
 
 从 [HTTP 入口](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderController.java) 查看授权和请求参数。对照[应用配置](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/resources/application.yml)区分内存演示与 PostgreSQL 集成。
+
+<a id="architecture"></a>
+
+## Spring 如何装配领域组件
+
+应用服务控制事务范围，订单聚合维护金额与状态。[仓储自动配置](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfiguration.java) 负责将 Spring 管理的仓储接入 DDD4J。Web 层可以选择 [Spring MVC](docs/guides/webmvc-flow.md) 或 [WebFlux](docs/guides/webflux-flow.md)。
 
 <a id="modules"></a>
 
@@ -96,6 +165,7 @@ java -cp "$target:$cp" PriceDemo
 
 <details>
 <summary>查看本分支的示例模块</summary>
+
 - [layered](ddd4j-boot-samples/ddd4j-boot-sample-layered/pom.xml)
 - [domain](ddd4j-boot-samples/ddd4j-boot-sample-domain/pom.xml)
 - [adapter](ddd4j-boot-samples/ddd4j-boot-sample-adapter/pom.xml)
@@ -122,6 +192,14 @@ java -cp "$target:$cp" PriceDemo
 - [auth-shiro](ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro/pom.xml)
 
 </details>
+
+<a id="versions"></a>
+
+## 版本与构建环境
+
+| 分支 | JDK | Spring Boot | DDD4J | Maven Wrapper |
+| --- | --- | --- | --- | --- |
+| `2.5.x` | 8 | 2.5.15 | `1.0.x.20260630-SNAPSHOT` | 3.9.16 |
 
 <a id="docs"></a>
 
