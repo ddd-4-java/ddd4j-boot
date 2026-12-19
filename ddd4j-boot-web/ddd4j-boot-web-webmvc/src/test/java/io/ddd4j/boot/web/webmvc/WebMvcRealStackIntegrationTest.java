@@ -22,6 +22,7 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,6 +52,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @since 4.0.x
  */
 @DisplayName("WebMVC × 真实 Servlet 管线（拦截器全链 + 统一异常翻译）")
+// 关闭本类持有的上下文，让幂等缓存按正常生命周期释放，避免影响后续独立容器。
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(classes = WebMvcRealStackIntegrationTest.ItApp.class,
         webEnvironment = SpringBootTest.WebEnvironment.MOCK,
         properties = "ddd4j.web.public-paths=/it/**")
