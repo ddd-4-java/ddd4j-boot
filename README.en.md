@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="pom.xml"><img src="https://img.shields.io/badge/Java-21-ED8B00" alt="Java 21"></a>
-  <a href="pom.xml"><img src="https://img.shields.io/badge/Spring%20Boot-4.1.3-6DB33F" alt="Spring Boot 4.1.3"></a>
+  <a href="pom.xml"><img src="https://img.shields.io/badge/Spring%20Boot-4.1.4-6DB33F" alt="Spring Boot 4.1.4"></a>
   <a href="https://github.com/ddd-4-java/ddd4j-boot/actions/workflows/verify.yml?query=branch%3A4.1.x"><img src="https://github.com/ddd-4-java/ddd4j-boot/actions/workflows/verify.yml/badge.svg?branch=4.1.x" alt="Verify 4.1.x"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
 </p>
@@ -28,7 +28,7 @@
 
 **DDD4J Boot** connects [DDD4J](https://github.com/ddd-4-java/ddd4j) repositories, command dispatch and domain events to Spring Boot. Register a command handler as a Spring bean and inject `CommandBus` to call it. Keep your existing parent POM, data source and transaction manager.
 
-**This branch** · `4.1.x` · Spring Boot 4.1.3 · JDK 21 · DDD4J 3.0.x. See the [compatibility matrix](#versions) for other releases.
+**This branch** · `4.1.x` · Spring Boot 4.1.4 · JDK 21 · DDD4J 3.0.x. See the [compatibility matrix](#versions) for other releases.
 
 | Try it | Requirements | What to expect |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Use JDK 21 and Maven 4.0.0-rc-6 with access to matching `io.ddd4j.boot`, `io.ddd
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.3</version>
+    <version>4.1.4</version>
     <relativePath/>
   </parent>
   <groupId>org.example</groupId>
@@ -320,7 +320,7 @@ Select the branch matching your Spring Boot major and minor version. Use the Mav
 | [3.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.0.x) · [3.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.1.x) · [3.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.2.x) · [3.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.3.x) · [3.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x) · [3.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.5.x) | 17 | 2.0.x | 3 |
 | [4.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.0.x) · [4.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.1.x) · [4.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.2.x) | 21 | 3.0.x | 4 |
 
-The [root POM](pom.xml) pins Spring Framework `7.0.11`, DDD4J `3.0.x.20260630-SNAPSHOT` and DDD4J Boot `4.1.x.20260630-SNAPSHOT`. The DDD4J artifacts are development snapshots. Review the [JDK 17 to 21 migration notes](docs/migration/jdk17-to-jdk21.md) and [release requirements](docs/production-verification.md) before upgrading.
+The [root POM](pom.xml) pins Spring Framework `7.0.12`, DDD4J `3.0.x.20260630-SNAPSHOT` and DDD4J Boot `4.1.x.20260630-SNAPSHOT`. The DDD4J artifacts are development snapshots. Review the [JDK 17 to 21 migration notes](docs/migration/jdk17-to-jdk21.md) and [release requirements](docs/production-verification.md) before upgrading.
 
 <a id="architecture"></a>
 
