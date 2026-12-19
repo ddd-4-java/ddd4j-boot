@@ -180,13 +180,24 @@ def main():
                            runtime_baseline=baseline)
     if args.runtime_repository:
         evidence = {}
-        for coordinate, expected in read_table(baseline).items():
+        declarations = read_table(baseline)
+        pins = read_table(baseline.with_name("license-runtime-sha256.tsv"))
+        if pins.keys() != declarations.keys():
+            errors.append("Runtime digest coordinates do not match license baseline")
+        for coordinate, expected in declarations.items():
             try:
                 record = runtime_artifact(args.runtime_repository, coordinate)
             except (OSError, ValueError, ET.ParseError) as exc:
                 errors.append(f"{coordinate}: cannot verify runtime artifact ({type(exc).__name__})")
                 continue
             evidence[coordinate] = record
+            hashes = pins.get(coordinate, "").split("\t")
+            if len(hashes) != 2:
+                errors.append(f"{coordinate}: missing or invalid runtime digests")
+            else:
+                for kind, pinned in zip(("pom", "jar"), hashes):
+                    if record[kind + "_sha256"] != pinned:
+                        errors.append(f"{coordinate}: published {kind} digest mismatch")
             if record["licenses"] != [expected]:
                 errors.append(f"{coordinate}: published POM license mismatch")
         args.violations.with_name("runtime-artifacts.json").write_text(
