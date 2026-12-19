@@ -20,4 +20,5 @@ python3 scripts/check-license-policy.py \
   --sbom "${SBOM_FILE}" \
   --selections "${ROOT_DIR}/config/license-selections.tsv" \
   --build-tool-exclusions "${ROOT_DIR}/config/license-build-tool-exclusions.tsv" \
+  --runtime-repository "${DDD4J_RUNTIME_REPOSITORY:-$HOME/.m2/repository}" \
   --violations "${VIOLATIONS_FILE}"
