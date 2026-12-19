@@ -48,6 +48,22 @@ class LicensePolicyTest(unittest.TestCase):
                              for item in components],
         }), encoding="utf-8")
 
+    def test_observed_pom_cannot_be_substituted_by_inventory_text(self):
+        root = self.report.parent
+        gav = 'com.mysql:mysql-connector-j:1'
+        base = root / 'com/mysql/mysql-connector-j/1'
+        base.mkdir(parents=True)
+        (base / 'mysql-connector-j-1.jar').write_bytes(b'jar')
+        pom = base / 'mysql-connector-j-1.pom'
+        pom.write_text('<project><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId>'
+                       '<version>1</version><licenses><license><name>GPL</name></license></licenses></project>')
+        result = POLICY.runtime_artifact(root, gav)
+        self.assertEqual(['GPL'], result['licenses'])
+        self.assertEqual(64, len(result['jar_sha256']))
+        pom.write_text(pom.read_text().replace('<version>1', '<version>2'))
+        with self.assertRaises(ValueError):
+            POLICY.runtime_artifact(root, gav)
+
     def test_selected_compatible_license_does_not_hide_other_component(self):
         self.selections.write_text("ch.qos.logback:logback-core:1.5.36\tEPL-2.0\n")
         passes, errors = POLICY.check(
