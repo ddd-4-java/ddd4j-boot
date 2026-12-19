@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://github.com/ddd-4-java/ddd4j"><img src="assets/ddd4j-logo-v2.png" alt="DDD4J" width="104"></a>
+</p>
+
 <h1 align="center">DDD4J Boot</h1>
 
 <p align="center">
@@ -11,14 +15,23 @@
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> · <a href="#quickstart">Quickstart</a> · <a href="#integration">Integration</a> · <a href="#samples">Order sample</a> · <a href="#modules">Modules</a> · <a href="#docs">Docs</a>
+  <a href="README.md">简体中文</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#integration">Integration</a> ·
+  <a href="#samples">Orders</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#modules">Modules</a> ·
+  <a href="#versions">Versions</a> ·
+  <a href="#docs">Docs</a>
 </p>
 
-DDD4J Boot integrates [DDD4J](https://github.com/ddd-4-java/ddd4j) repositories and domain events with Spring. The order sample models money and order rules in Java and exposes them through Spring MVC.
+DDD4J Boot integrates [DDD4J](https://github.com/ddd-4-java/ddd4j) repositories and domain events with Spring. Start by calculating a total and confirming a payment in Java. Then explore how the Spring MVC adapter handles requests.
 
-| Branch | JDK | Spring Boot | DDD4J | Maven Wrapper |
-| --- | --- | --- | --- | --- |
-| `3.5.x` | 17 | 3.5.16 | `2.0.x.20260630-SNAPSHOT` | 3.9.16 |
+<p align="center">
+  <img src="assets/ddd4j-boot-layers.svg" width="100%" alt="The application owns use cases and transactions. DDD4J Boot wires adapters to DDD4J domain interfaces.">
+</p>
+
+**Current branch** · `3.5.x` · Spring Boot 3.5.16 · JDK 17 · DDD4J 2.0.x · [Build requirements](#versions)
 
 <a id="quickstart"></a>
 
@@ -70,6 +83,56 @@ Keep your Spring Boot parent and starters. Add the core module to `dependencies`
 
 ## From order creation to payment
 
+After the [quickstart](#quickstart), continue at the repository root. Pass both books to [Order](ddd4j-boot-samples/ddd4j-boot-sample-domain/src/main/java/io/ddd4j/boot/sample/domain/order/model/aggregate/Order.java) as a single line item. The aggregate calculates the total and records domain events. The payment method `DEMO` is a label. No money changes hands.
+
+```bash
+target=ddd4j-boot-samples/ddd4j-boot-sample-domain/target
+cp="$target/classes:$(cat "$target/cp.txt")"
+cat > "$target/OrderDemo.java" <<'JAVA'
+import io.ddd4j.boot.sample.domain.order.model.aggregate.Order;
+import io.ddd4j.boot.sample.domain.order.model.entity.OrderItem;
+import io.ddd4j.boot.sample.domain.order.model.vo.Address;
+import io.ddd4j.boot.sample.domain.order.model.vo.Money;
+import java.math.BigDecimal;
+import java.util.Collections;
+
+public class OrderDemo {
+    public static void main(String[] args) {
+        Money price = new Money(new BigDecimal("59.90"), "CNY");
+        OrderItem books = new OrderItem("B1", "DDD Book", 2, price);
+        Address address = new Address("Zhejiang", "Hangzhou", "Xihu", "1 West Road", "310000");
+        Order order = Order.create("T001", 7L, address, Collections.singletonList(books));
+        System.out.println(order.getStatus() + " " + order.getTotalAmount().amount());
+        order.pay("DEMO");
+        System.out.println(order.getStatus());
+        order.getDomainEvents().forEach(event -> System.out.println(event.getClass().getSimpleName()));
+        if (args.length > 0) {
+            order.pay("DEMO");
+        }
+    }
+}
+JAVA
+javac -proc:none -cp "$cp" "$target/OrderDemo.java"
+java -cp "$target:$cp" OrderDemo
+```
+
+The output shows the initial state and total, the state after payment, and the two events recorded by the aggregate.
+
+```text
+PENDING 119.80
+PAID
+OrderCreatedEvent
+OrderPaidEvent
+```
+
+In the same shell, run `java -cp "$target:$cp" OrderDemo retry`. The second call to `pay` throws `IllegalStateException` because only a pending order can be paid.
+
+### Spring MVC order endpoints · Source reference
+
+These endpoints use a separate order model and require the older DDD4J order components with `io.ddd4j.sample.order.application`. If your snapshot exposes only `io.ddd4j.sample.order.app`, use the domain example above to exercise payment.
+
+[OrderBootApplication](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderBootApplication.java) uses in-memory storage by default. The payment endpoint takes the order ID and an `Idempotency-Key` header. It calculates the total from the order lines.
+
 [OrderControllerTest](ddd4j-boot-samples/ddd4j-boot-sample-order/src/test/java/io/ddd4j/boot/sample/order/OrderControllerTest.java) illustrates this flow with MockMvc.
 
 | Request | Behavior |
@@ -80,6 +143,12 @@ Keep your Spring Boot parent and starters. Add the core module to `dependencies`
 | `GET /api/orders/{orderId}` | Verify the order number |
 
 Read the [controller](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderController.java) for authorization and request parameters. Compare the in-memory and PostgreSQL settings in the [application configuration](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/resources/application.yml).
+
+<a id="architecture"></a>
+
+## How Spring wires the domain components
+
+Application services define transactions and the order aggregate owns totals and state. [Repository auto-configuration](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfiguration.java) connects Spring-managed repositories to DDD4J. Choose [Spring MVC](docs/guides/webmvc-flow.md) or [WebFlux](docs/guides/webflux-flow.md) for HTTP endpoints.
 
 <a id="modules"></a>
 
@@ -96,6 +165,7 @@ The [sample project](ddd4j-boot-samples/pom.xml) covers layering, authentication
 
 <details>
 <summary>Browse the sample modules on this branch</summary>
+
 - [layered](ddd4j-boot-samples/ddd4j-boot-sample-layered/pom.xml)
 - [domain](ddd4j-boot-samples/ddd4j-boot-sample-domain/pom.xml)
 - [adapter](ddd4j-boot-samples/ddd4j-boot-sample-adapter/pom.xml)
@@ -123,6 +193,14 @@ The [sample project](ddd4j-boot-samples/pom.xml) covers layering, authentication
 - [auth-shiro](ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro/pom.xml)
 
 </details>
+
+<a id="versions"></a>
+
+## Versions and build requirements
+
+| Branch | JDK | Spring Boot | DDD4J | Maven Wrapper |
+| --- | --- | --- | --- | --- |
+| `3.5.x` | 17 | 3.5.16 | `2.0.x.20260630-SNAPSHOT` | 3.9.16 |
 
 <a id="docs"></a>
 
