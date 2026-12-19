@@ -24,6 +24,17 @@
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-mq-rocketmq</artifactId>
             <version>${ddd4j.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.github.aliyunmq</groupId>
+                    <artifactId>rocketmq-logback-classic</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.github.aliyunmq</groupId>
+            <artifactId>rocketmq-slf4j-api-bridge</artifactId>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
