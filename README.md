@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="pom.xml"><img src="https://img.shields.io/badge/Java-21-ED8B00" alt="Java 21"></a>
-  <a href="pom.xml"><img src="https://img.shields.io/badge/Spring%20Boot-4.0.10-6DB33F" alt="Spring Boot 4.0.10"></a>
+  <a href="pom.xml"><img src="https://img.shields.io/badge/Spring%20Boot-4.0.11-6DB33F" alt="Spring Boot 4.0.11"></a>
   <a href="https://github.com/ddd-4-java/ddd4j-boot/actions/workflows/verify.yml?query=branch%3A4.0.x"><img src="https://github.com/ddd-4-java/ddd4j-boot/actions/workflows/verify.yml/badge.svg?branch=4.0.x" alt="Verify 4.0.x"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
 </p>
@@ -28,7 +28,7 @@
 
 **DDD4J Boot** 将 [DDD4J](https://github.com/ddd-4-java/ddd4j) 的仓储、命令总线和领域事件接入 Spring Boot。把命令执行器声明成 Spring Bean，就可以注入 `CommandBus` 调用它。已有服务可以继续使用原来的父 POM、数据源和事务管理器。
 
-**当前分支** · `4.0.x` · Spring Boot 4.0.10 · JDK 21 · DDD4J 3.0.x。其他版本请查阅[兼容矩阵](#versions)。
+**当前分支** · `4.0.x` · Spring Boot 4.0.11 · JDK 21 · DDD4J 3.0.x。其他版本请查阅[兼容矩阵](#versions)。
 
 | 想先试什么？ | 需要准备 | 预期结果 |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ R<String> reply = bus.execute(new Ping());
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.0.10</version>
+    <version>4.0.11</version>
     <relativePath/>
   </parent>
   <groupId>org.example</groupId>
@@ -320,7 +320,7 @@ Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。
 | [3.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.0.x) · [3.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.1.x) · [3.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.2.x) · [3.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.3.x) · [3.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x) · [3.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.5.x) | 17 | 2.0.x | 3 |
 | [4.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.0.x) · [4.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.1.x) · [4.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.2.x) | 21 | 3.0.x | 4 |
 
-本分支使用 Spring Framework `7.0.11`。[根 POM](pom.xml) 中的 DDD4J `3.0.x.20260630-SNAPSHOT` 和 DDD4J Boot `4.0.x.20260630-SNAPSHOT` 均为开发快照。升级前请阅读 [JDK 17 至 21 迁移参考](docs/migration/jdk17-to-jdk21.md)，发布要求见[生产发布验收](docs/production-verification.md)。
+本分支使用 Spring Framework `7.0.12`。[根 POM](pom.xml) 中的 DDD4J `3.0.x.20260630-SNAPSHOT` 和 DDD4J Boot `4.0.x.20260630-SNAPSHOT` 均为开发快照。升级前请阅读 [JDK 17 至 21 迁移参考](docs/migration/jdk17-to-jdk21.md)，发布要求见[生产发布验收](docs/production-verification.md)。
 
 <a id="architecture"></a>
 
