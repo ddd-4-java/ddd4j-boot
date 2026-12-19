@@ -2,8 +2,10 @@
 """Check component licenses against the resolved, nonempty release SBOM."""
 
 import argparse
+import hashlib
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -95,6 +97,26 @@ RUNTIME_OWNERS = {
 }
 
 
+def runtime_artifact(repository, coordinate):
+    """Verify the four pinned releases against their own published POMs."""
+    group, artifact, version = coordinate.split(":")
+    directory = repository.joinpath(*group.split("."), artifact, version)
+    if repository.resolve() not in directory.resolve().parents:
+        raise ValueError("Runtime dependency is outside the Maven repository")
+    pom = (directory / f"{artifact}-{version}.pom").read_bytes()
+    project = ET.fromstring(pom)
+    actual = (project.findtext("{*}groupId") or project.findtext("{*}parent/{*}groupId"),
+              project.findtext("{*}artifactId"),
+              project.findtext("{*}version") or project.findtext("{*}parent/{*}version"))
+    if actual != (group, artifact, version):
+        raise ValueError("Resolved POM has different coordinates")
+    jar = (directory / f"{artifact}-{version}.jar").read_bytes()
+    return {"pom_sha256": hashlib.sha256(pom).hexdigest(),
+            "jar_sha256": hashlib.sha256(jar).hexdigest(),
+            "licenses": [(node.text or "").strip() for node in
+                         project.findall("{*}licenses/{*}license/{*}name")]}
+
+
 def runtime_errors(licenses, included, edges, build_only, baseline):
     expected = read_table(baseline)
     if (len(expected) != len(RUNTIME_OWNERS) or
@@ -151,10 +173,24 @@ def main():
     parser.add_argument("--selections", required=True, type=Path)
     parser.add_argument("--build-tool-exclusions", required=True, type=Path)
     parser.add_argument("--violations", required=True, type=Path)
+    parser.add_argument("--runtime-repository", type=Path)
     args = parser.parse_args()
     baseline = Path(__file__).resolve().parents[1] / "config/license-runtime-evidence.tsv"
     passes, errors = check(args.report, args.sbom, args.selections, args.build_tool_exclusions,
                            runtime_baseline=baseline)
+    if args.runtime_repository:
+        evidence = {}
+        for coordinate, expected in read_table(baseline).items():
+            try:
+                record = runtime_artifact(args.runtime_repository, coordinate)
+            except (OSError, ValueError, ET.ParseError) as exc:
+                errors.append(f"{coordinate}: cannot verify runtime artifact ({type(exc).__name__})")
+                continue
+            evidence[coordinate] = record
+            if record["licenses"] != [expected]:
+                errors.append(f"{coordinate}: published POM license mismatch")
+        args.violations.with_name("runtime-artifacts.json").write_text(
+            json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
     for line in passes:
         print("[PASS] " + line)
     args.violations.write_text("\n".join(errors) + ("\n" if errors else ""), encoding="utf-8")
