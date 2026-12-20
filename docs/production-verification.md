@@ -24,4 +24,4 @@ Dependency-Check 13.1.0 需要 Java 11 及以上。JDK 8 维护线须在 `DDD4J_
 
 清单中的根组件只在元数据中声明一次。Spring 必需组件只能由实际依赖或可选依赖满足。仅用于测试的组件仍参与混版和补丁检查。
 
-发布验收、Verify 和周度依赖检查均使用 Dependency-Check 13.1.0。必须同时满足 Maven 成功、报告引擎版本正确、NVD 数据时间存在、扫描条目非空，且所有已报告的 CVSS 评分低于阈值。缺少分值或已知受影响实现的预期命中时也阻断。可用 `python3 -B scripts/dependencies/check_dependencies.py --root . --validate-scan target/release-quality/cve/dependency-check-report.json` 复核报告。该命令不替代 Maven 检查。
+发布验收、Verify 和周度依赖检查均使用 Dependency-Check 13.1.0。发布验收和 Verify 支持[精确复核产品归属](dependency-triage.md#精确复核产品归属)，原始报告保留在本次验收产物中。发生复核时以下成功条件适用于完成对账的第二次扫描，周度检查继续按原始报告判定。必须同时满足 Maven 成功、报告引擎版本正确、NVD 数据时间存在、扫描条目非空，且所有已报告的 CVSS 评分低于阈值。缺少分值或已知受影响实现的预期命中时也阻断。可用 `python3 -B scripts/dependencies/check_dependencies.py --root . --validate-scan target/release-quality/cve/dependency-check-report.json` 复核报告。该命令不替代 Maven 检查。
