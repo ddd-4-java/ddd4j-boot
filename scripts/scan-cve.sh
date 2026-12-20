@@ -11,7 +11,7 @@ if [[ -z "${NVD_API_KEY:-}" ]]; then
   echo "[FAIL] NVD_API_KEY is required" >&2
   exit 1
 fi
-# Dependency-Check 12.2.2 要求 Java 11 以上。仅扫描子进程切换 JDK，编译与测试仍使用各维护线的 JDK。
+# Dependency-Check 13.1.0 要求 Java 11 以上。仅扫描子进程切换 JDK，编译与测试仍使用各维护线的 JDK。
 java_major() {
   local banner pattern='(openjdk|java)[[:space:]]+version[[:space:]]+"(1\.)?([0-9]+)[."+_-]'
   banner=$(NVD_API_KEY= "$1" -version 2>&1) || return 1
@@ -33,14 +33,14 @@ if [[ "$major" == 8 ]]; then
   export PATH="$JAVA_HOME/bin:$PATH"
 fi
 if (( major < 11 )); then
-  echo "[FAIL] Dependency-Check 12.2.2 requires Java 11 or later" >&2
+  echo "[FAIL] Dependency-Check 13.1.0 requires Java 11 or later" >&2
   exit 1
 fi
 scanner=(
-  ./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:12.2.2:aggregate
+  ./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:13.1.0:aggregate
   -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
   -Dformat=ALL -DoutputDirectory="${CVE_DIR}"
-  -DfailBuildOnCVSS=7
+  -DfailBuildOnCVSS=7 -DfailOnError=true -Dodc.outputDirectory="$CVE_DIR"
 )
 if [[ -n "${DDD4J_CVE_DATA_DIRECTORY:-}" ]]; then
   # Wrapper 直接启动 Maven，显式传参使各代 Maven 使用相同的缓存目录和请求间隔。
@@ -70,5 +70,6 @@ else
     "${scanner[@]}"
   fi
 fi
-find "${CVE_DIR}" -maxdepth 1 -type f -name 'dependency-check-report.*' -size +0c -print -quit | grep -q .
+unset NVD_API_KEY
+python3 -B scripts/dependencies/check_dependencies.py --root . --validate-scan "$CVE_DIR/dependency-check-report.json"
 echo "[PASS] CVE reports generated in ${CVE_DIR}; CVSS 7.0 or higher blocks the build."
