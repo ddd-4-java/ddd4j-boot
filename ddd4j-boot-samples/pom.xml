@@ -18,6 +18,7 @@
         <java.version>17</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
+        <sample.mongodb-driver.version>4.11.5</sample.mongodb-driver.version>
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -26,17 +27,44 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 四个消息示例经 RocketMQ ACL 引入 SDK 子模块，沿用 Boot 适配层的 API 与 SDK 版本。 -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi3-ui</artifactId>
                 <version>5.0.0</version>
             </dependency>
+            <!-- 此版 Boot 的响应式 Netty 配置仍调用驱动 5 已删除的 getStreamFactoryFactory()。 -->
             <dependency>
                 <groupId>org.mongodb</groupId>
-                <artifactId>mongodb-driver-bom</artifactId>
-                <version>5.13.0</version>
-                <type>pom</type>
-                <scope>import</scope>
+                <artifactId>bson</artifactId>
+                <version>${sample.mongodb-driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>bson-record-codec</artifactId>
+                <version>${sample.mongodb-driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-core</artifactId>
+                <version>${sample.mongodb-driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-sync</artifactId>
+                <version>${sample.mongodb-driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-reactivestreams</artifactId>
+                <version>${sample.mongodb-driver.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
