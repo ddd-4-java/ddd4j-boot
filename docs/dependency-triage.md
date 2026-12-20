@@ -131,3 +131,11 @@ WebFlux 示例单独使用 Spring Data 2023.1.12，以便在本线 Spring Framew
 在仓库根用 Python 3.12+、Node 24.18.0 和 npm 12.2.0 执行 `python3 scripts/rebuild_swagger_ui.py`。脚本校验 [Swagger UI v5.36.0 源码](https://github.com/swagger-api/swagger-ui/releases/tag/v5.36.0) 的 SHA-256，仅替换锁文件中 [DOMPurify 3.5.1](https://github.com/cure53/DOMPurify/releases/tag/3.5.1) 的版本、来源和完整性，固定构建元数据，重编浏览器与 ES bundle。其余静态文件取自该标签。默认逐文件比较，`--archive` 可指定已下载的源码压缩包，`--write` 用于重新生成。Maven 构建无需 Node 或联网执行前端脚本。
 
 随包保留 Swagger UI 和 DOMPurify 的许可文本、NOTICE 和依赖声明，仅清理许可文本行尾空格。全仓 SBOM 记录两种 npm 组件及资源关系。`swagger-coverage.json` 记录 JAR、清单、脚本和扫描报告的 SHA-256。旧 WebJar、旧脚本哈希、未评分公告、缺失覆盖和非预期字节继续阻断。COLA 和 MySQL 的许可策略独立执行。
+
+## 如何复核实际的运行时制品
+
+核对 Dubbo JAR 的摘要和内嵌 POM 路径，再检查全部类路径。发现适配器同时携带对应实现时，不能用适配器身份纠错。
+
+MyBatis 示例的项目版本与 MyBatis 和 MyBatis-Plus 的库版本分别核验。先完整构建，再生成全量 SBOM。扫描器对本地项目只给出虚拟坐标时，核验固定源码 POM、当前打包的类及编译输出。只有经过核实的唯一示例包与具体公告才能进入复扫，两个文件的 SHA-256 记在 `cve-reviewed/review.json` 的 `sample` 字段。实际 MyBatis 依赖仍独立扫描。
+
+查看 `licenses/runtime-artifacts.json` 中的 `embedded_pom_sha256` 和 `api`，可复核 COLA 的三个 JAR、内嵌 POM 及对应接口。发布 POM 与内嵌声明不一致时检查失败。两者一致仍须通过原有许可策略。
