@@ -33,6 +33,8 @@ class CveWorkflowTest(unittest.TestCase):
         scan = self.step("Run NVD CVE scan")
         self.assertIn("DDD4J_CVE_DATA_DIRECTORY: " + directory, scan)
         self.assertNotIn("MAVEN_ARGS:", scan)
+        self.assertIn("nvd-13.1.0-", self.step("Save Dependency-Check data"))
+        self.assertIn("13.1.0", self.step("Require a populated CVE report"))
         for action in ("Restore", "Save"):
             self.assertIn("path: " + directory, self.step(action + " Dependency-Check data"))
 
@@ -53,17 +55,17 @@ class CveWorkflowTest(unittest.TestCase):
         self.assertIn("steps.cve.outcome", self.job)
 
     def test_comparison_cannot_replace_or_overwrite_the_original_scan(self):
-        compare = self.step("Compare Dependency-Check 13.1.0")
+        compare = self.step("Compare Dependency-Check 12.2.2")
         self.assertIn("steps.cve_report.outcome == 'success'", compare)
         self.assertIn("github.event_name == 'push'", compare)
         self.assertIn("[odc-compare]", compare)
         self.assertNotIn("secrets.", compare)
-        self.assertIn("dependency-check-maven:13.1.0:aggregate", compare)
+        self.assertIn("dependency-check-maven:12.2.2:aggregate", compare)
         self.assertIn("-DautoUpdate=false", compare)
         self.assertIn("-DfailBuildOnCVSS=7", compare)
         self.assertIn('cp -R "$RUNNER_TEMP/dependency-check-data" "$copy"', compare)
         self.assertIn('-DdataDirectory="$copy"', compare)
-        self.assertIn('DDD4J_REPORT_DIR/comparison-13.1.0', compare)
+        self.assertIn('DDD4J_REPORT_DIR/comparison-12.2.2', compare)
         self.assertLess(self.steps.index(self.step("Save Dependency-Check data")), self.steps.index(compare))
         self.assertLess(self.steps.index(compare), self.steps.index(self.step("Archive release quality reports")))
 

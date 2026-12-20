@@ -11,7 +11,8 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 VERSIONS = 'org.codehaus.mojo:versions-maven-plugin:2.23.0:'
-CHECK = 'org.owasp:dependency-check-maven:13.0.0:aggregate'
+ENGINE = '13.1.0'
+CHECK = f'org.owasp:dependency-check-maven:{ENGINE}:aggregate'
 KEYS = {'exclude', 'exclude_properties', 'fixed_properties', 'fixed_dependencies', 'cvss_threshold', 'branches'}
 INTERNAL_PROPERTIES = {'revision', 'changelist', 'sha1', 'java.version', 'maven.version',
                        'maven.compiler.source', 'maven.compiler.target', 'maven.compiler.release'}
@@ -47,11 +48,37 @@ def maven_command(root):
     return ['bash', './mvnw'] if (root / 'mvnw').is_file() else ['mvn']
 
 
-def validate_scan_report(path):
-    """要求真实、非空的依赖扫描报告，空扫描不能作为无漏洞证明。"""
+def validate_scan_report(path, threshold=7):
+    """独立核对实际扫描输入和分值。仅在引擎成功退出后判定能否放行。"""
     report = json.loads(path.read_text())
-    if not isinstance(report.get('dependencies'), list) or not report['dependencies']:
+    info = report.get('scanInfo') or {}
+    if info.get('engineVersion') != ENGINE:
+        raise ValueError(f'需要 Dependency-Check {ENGINE} 的报告')
+    if not any(source.get('name') == 'NVD API Last Modified' and source.get('timestamp')
+               for source in info.get('dataSource', [])):
+        raise ValueError('扫描报告缺少 NVD 数据时间')
+    dependencies = report.get('dependencies')
+    if not isinstance(dependencies, list) or not dependencies:
         raise ValueError('扫描报告缺少非空 dependencies')
+    # 迁移前后均确认受影响的实现，包括由外层 JAR 内嵌的组件。
+    required = {'pkg:maven/org.apache.shiro/shiro-core@1.13.0': 'CVE-2026-49268',
+                'pkg:maven/ch.qos.logback/logback-core@1.3.5': 'CVE-2023-6378'}
+    for dep in dependencies:
+        if not isinstance(dep, dict) or not dep.get('fileName'):
+            raise ValueError('扫描条目缺少文件名')
+        findings = dep.get('vulnerabilities', [])
+        for package in dep.get('packages', []):
+            expected = required.get(package['id'].partition('?')[0])
+            if expected and not any(v.get('name') == expected for v in findings):
+                raise ValueError(f"{dep['fileName']} 缺少已知漏洞 {expected}")
+        for finding in findings:
+            scores = [float(value.get('baseScore', value.get('score', -1)))
+                      for key, value in finding.items() if key.lower().startswith('cvss')
+                      and isinstance(value, dict)]
+            if not scores or any(not 0 <= score <= 10 for score in scores):
+                raise ValueError(f"{dep['fileName']} 漏洞评分缺失或无效")
+            if max(scores) >= min(7, float(threshold)):
+                raise ValueError(f"{dep['fileName']} {finding['name']} CVSS {max(scores)}")
 
 
 def configure_settings(value, path):
@@ -136,6 +163,7 @@ def scan_command(policy, output):
     return [CHECK, '-DfailBuildOnCVSS=' + str(policy['cvss_threshold']), '-DfailOnError=true',
             '-DskipTestScope=false', '-DskipProvidedScope=false', '-DossindexAnalyzerEnabled=false',
             '-Ddependency-check.skip=false', '-Dformats=HTML,JSON', '-DoutputDirectory=' + str(output),
+            '-Dodc.outputDirectory=' + str(output),
             '-DnvdApiKeyEnvironmentVariable=NVD_API_KEY', '-DdataDirectory=' + str(Path.home() / '.cache/dependency-check')]
 
 
@@ -290,11 +318,15 @@ def materialize_inherited_properties(root, policy, effective):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
+    parser.add_argument('--validate-scan', type=Path, help='校验正式扫描 JSON 报告')
     parser.add_argument('--runtime', action='store_true', help='仅输出分支工具链配置')
     parser.add_argument('--policy', type=Path)
     parser.add_argument('--branch', default='')
     parser.add_argument('--reports', type=Path)
     args = parser.parse_args()
+    if args.validate_scan:
+        validate_scan_report(args.validate_scan)
+        return 0
     if args.runtime:
         for key, value in runtime_config(args.root.resolve()).items():
             print(key + '=' + value)
@@ -330,7 +362,7 @@ def main():
                 code = 1
             else:
                 try:
-                    validate_scan_report(directory / 'dependency-check-report.json')
+                    validate_scan_report(directory / 'dependency-check-report.json', policy['cvss_threshold'])
                 except (ValueError, OSError) as error:
                     with (reports / (stage + '.log')).open('a') as log:
                         log.write(str(error) + '\n')
