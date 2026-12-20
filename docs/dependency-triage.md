@@ -118,3 +118,9 @@ RocketMQ 适配模块与四个消息示例使用配套的 OpenTelemetry SDK 和�
 Pulsar 与 TDMQ 引用 2.10.6 的 `pulsar-client-original`，避免继续加载旧客户端中重定位的 Netty 等实现。消息加密仍由同版 `pulsar-client-messagecrypto-bc` 提供。部署前检查实际运行类路径，确保没有其他依赖再次引入 `pulsar-client`。这项调整不消除客户端自身或独立服务端的告警。
 
 示例使用 Swagger UI WebJar 5.36.0。检查内嵌脚本时需同时核对两个 bundle 里的 DOMPurify 版本，不能只看 WebJar 版本号。当前资源中的 3.4.17 仍需跟进 [CVE-2026-140391](https://github.com/cure53/DOMPurify/security/advisories/GHSA-qm7q-q8h9-jg8q) 和 [CVE-2026-144292](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)，保留扫描结果。
+
+## Swagger UI 中的 DOMPurify
+
+官方 WebJar `org.webjars:swagger-ui:5.36.0` 的 `swagger-ui-bundle.js` 和 `swagger-ui-es-bundle.js` 内嵌 DOMPurify 3.4.17。父 POM 单独管理 DOMPurify 不会替换已经打包到 JavaScript 的实现。升级后须直接检查这两个脚本的版本及 SHA-256，验证文档入口、静态资源和接口加载。
+
+[上游公告一](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)和[公告二](https://github.com/cure53/DOMPurify/security/advisories/GHSA-qm7q-q8h9-jg8q)涉及 `SAFE_FOR_TEMPLATES`。示例未显式开启这个选项不能作为全局豁免。原始及复扫目录的 `runtime-coverage.json` 用 `unscored` 单列无数值评分的告警。用文件名、摘要和编号与 `cve/binary-evidence.json` 对账。空的 `scores` 表示缺少数值评分，仍然阻断。已确认的旧包和两份旧脚本即使被扫描器漏报，也会触发独立校验。
