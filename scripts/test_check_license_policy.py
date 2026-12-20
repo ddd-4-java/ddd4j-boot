@@ -64,6 +64,26 @@ class LicensePolicyTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             POLICY.runtime_artifact(root, gav)
 
+    def test_license_choice_must_be_a_complete_allowed_declaration(self):
+        # A fragment of a conditional or compound label is not a second grant.
+        for name in ("MIT AND LicenseRef-Vendor", "EPL-2.0 with additional terms", "Non-MIT"):
+            with self.subTest(name=name):
+                self.report.write_text(
+                    "    LGPL:\n        * Library (example:library:1 - example)\n"
+                    f"    {name}:\n        * Library (example:library:1 - example)\n")
+                self._write_sbom(["example:library:1"])
+                self.selections.write_text(f"example:library:1\t{name}\n")
+                passed, errors = POLICY.check(self.report, self.sbom, self.selections, self.exclusions)
+                self.assertFalse(passed)
+                self.assertTrue(any("example:library:1" in line for line in errors))
+
+    def test_compact_gpl_labels_still_require_a_real_alternative(self):
+        for label in ("GPL2 w/ CPE", "GPLv2+CE", "GPL3"):
+            with self.subTest(label=label):
+                self.report.write_text(f"    {label}:\n        * Library (example:library:1 - example)\n")
+                self._write_sbom(["example:library:1"])
+                self.assertTrue(POLICY.check(self.report, self.sbom, self.selections, self.exclusions)[1])
+
     def test_selected_compatible_license_does_not_hide_other_component(self):
         self.selections.write_text("ch.qos.logback:logback-core:1.5.36\tEPL-2.0\n")
         passes, errors = POLICY.check(
