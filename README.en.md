@@ -261,10 +261,12 @@ An order is paid and then fulfilled. If the checkout client retries the payment,
 
 Install JDK 8, Git, Bash, Docker, OpenSSL, unzip and curl 7.55+. If you already have this branch, run only the last two commands at the repository root.
 
+Start Docker before packaging. The [Surefire configuration](pom.xml) on this branch enables tests. The reliable order tests start temporary MySQL and Kafka containers.
+
 ```bash
 git clone --branch 2.3.x --single-branch https://github.com/ddd-4-java/ddd4j-boot.git
 cd ddd4j-boot
-./mvnw -pl :ddd4j-boot-sample-webmvc -am package -DskipTests
+./mvnw -pl :ddd4j-boot-sample-webmvc -am package
 ./ddd4j-boot-samples/run-catalog.sh mybatis local
 ```
 
@@ -317,12 +319,31 @@ catalog_request "$base/orders/T001"
 
 </details>
 
+<details>
+<summary><strong>Optional · Page through products and verify a batch price rollback in MVC</strong></summary>
+
+Keep the MVC application running and use the same request terminal. Fetch the first page and change the price of `S1` to 1,600 cents. The next batch includes both `S1` and an unknown SKU, `missing`. Check that the entire batch is rejected.
+
+```bash
+catalog_request "$base/goods?page=1&size=10&name=Lun"
+catalog_request -X PUT "$base/goods/LUNCH/skus/prices" -d '{"prices":{"S1":1600}}'
+catalog_request -X PUT "$base/goods/LUNCH/skus/prices" -d '{"prices":{"S1":20,"missing":50}}'
+catalog_request "$base/goods/LUNCH"
+catalog_request "$base/orders/T001"
+```
+
+Expect `200 200 404 200 200`. The first page shows `LUNCH` in `data.records[0].spuCode`. After the second price update returns `404`, the product still has `data.skus[0].salePriceCent = 1600`. Order `T001` keeps its original unit price, `data.items[0].unitPriceCent = 1250`, and total, `data.grossAmountCent = 2500`.
+
+[Pagination and pricing endpoints](ddd4j-boot-samples/ddd4j-boot-sample-adapter-http/src/main/java/io/ddd4j/boot/sample/trade/adapter/http/spring/CatalogManagementController.java) · [Price and order snapshot tests](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/test/java/io/ddd4j/boot/sample/catalog/CatalogRequests.java)
+
+</details>
+
 ### Compare two reads with WebFlux and R2DBC
 
 Press `Ctrl+C` in the first terminal to stop the MVC app and remove its temporary database. Start the separate CQRS sample with these commands.
 
 ```bash
-./mvnw -pl :ddd4j-boot-sample-webflux-cqrs -am package -DskipTests
+./mvnw -pl :ddd4j-boot-sample-webflux-cqrs -am package
 ./ddd4j-boot-samples/run-catalog.sh r2dbc cqrs
 ```
 
