@@ -51,6 +51,45 @@ def record_coverage(directory):
     (directory / 'runtime-coverage.json').write_text(json.dumps(record, indent=2) + '\n')
 
 
+# Each Java product correction must match its non-Java target AND upstream advisory.
+OTEL_ADVISORIES = {
+    'CVE-2026-24051': ('go', 'go', 'GHSA-9h8m-3fm2-qjrq'),
+    'CVE-2026-39883': ('go', 'go', 'GHSA-hfvc-g4fc-pqhx'),
+    'CVE-2026-39882': ('go', 'go', 'GHSA-w8rr-5gcm-pp58'),
+    'CVE-2026-41178': ('go', 'go', 'GHSA-5wrp-cwcj-q835'),
+    'CVE-2026-44967': (r'c\+\+', 'cpp', 'GHSA-5qhm-4rfp-qqvj'),
+    'CVE-2026-54285': ('node.js', 'js', 'GHSA-8988-4f7v-96qf'),
+}
+
+
+def java_otel_identity(rule, dep, finding, target):
+    advisory = OTEL_ADVISORIES.get(finding['name'])
+    if not advisory:
+        return False
+    platform, project, ghsa = advisory
+    expected = f'https://github.com/open-telemetry/opentelemetry-{project}/security/advisories/{ghsa}'
+    if not any(ref.get('url') == expected for ref in finding.get('references', [])):
+        return False
+    if target.get('id') != f'cpe:2.3:a:opentelemetry:opentelemetry:*:*:*:*:*:{platform}:*:*':
+        return False
+    package = rule['package']
+    if not package.startswith(('pkg:maven/io.opentelemetry/', 'pkg:maven/io.opentelemetry.instrumentation/')):
+        return False
+    if packages(dep) != {package} or rule['container'] != package or rule['entry'] != '-':
+        return False
+    # The exact versions are checked independently in the SBOM and scan.
+    implementations = {item.partition('@')[0] for item in rule['implementations'].split(',')}
+    return implementations == {'io.opentelemetry:opentelemetry-api', 'io.opentelemetry:opentelemetry-sdk'}
+
+
+def exact_versions(container, rule, graph):
+    for required in [container, *rule['implementations'].split(',')]:
+        ga, sep, version = required.partition('@')
+        if not sep or not version or {g for g in graph if g.startswith(ga + '@')} != {required}:
+            return False
+    return True
+
+
 def eligible(dep, finding, rule, parents, graph, repository):
     """Missing or ambiguous identity leaves the original match in force."""
     if finding['name'] != rule['cve'] or rule['package'] not in packages(dep):
@@ -64,10 +103,7 @@ def eligible(dep, finding, rule, parents, graph, repository):
     if matched != [json.loads(rule['matched_range'])]:
         return False
     if 'opentelemetry:opentelemetry:' in rule['cpe']:
-        advisory = {'CVE-2026-24051': 'GHSA-9h8m-3fm2-qjrq',
-                    'CVE-2026-39883': 'GHSA-hfvc-g4fc-pqhx'}.get(finding['name'])
-        base = 'https://github.com/open-telemetry/opentelemetry-go/security/advisories/'
-        if not advisory or not any(r.get('url') == base + advisory for r in finding.get('references', [])):
+        if not java_otel_identity(rule, dep, finding, matched[0]):
             return False
     path = dep.get('filePath', '').partition('.jar')[0] + '.jar'
     parent = parents.get(path)
@@ -79,10 +115,8 @@ def eligible(dep, finding, rule, parents, graph, repository):
     expected = repository / group.replace('.', '/') / artifact / version / f'{artifact}-{version}.jar'
     if Path(path) != expected or parent['fileName'] != expected.name:
         return False
-    for required in [container, *rule['implementations'].split(',')]:
-        ga, sep, version = required.partition('@')
-        if not sep or not version or {g for g in graph if g.startswith(ga + '@')} != {required}:
-            return False
+    if not exact_versions(container, rule, graph):
+        return False
     modules = {g.partition('@')[0] for g in graph}
     if 'apache:rocketmq:' in rule['cpe'] and SERVER.intersection(modules):
         return False
@@ -168,6 +202,10 @@ def derive(root, repository):
                 continue
             products = {pkg.partition('@')[0] for pkg in scanned}
             cpe = matched[0]['cpe']
+            if 'opentelemetry:opentelemetry:' in cpe:
+                container = matched[0]['container'].removeprefix('pkg:maven/').replace('/', ':')
+                if not exact_versions(container, matched[0], scanned):
+                    continue
             if ('apache:rocketmq:' in cpe and SERVER.intersection(products)) or (
                     'eclipse:vert.x:' in cpe and 'io.vertx:vertx-grpc-server' in products):
                 continue

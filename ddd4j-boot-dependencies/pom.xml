@@ -247,6 +247,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 对齐上游受管 Hutool 版本，覆盖 Sa-Token 等旧传递版本。 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-jwt</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
             <!-- 在 Boot 与底座 BOM 前统一 Framework，防止不同模块各自选用旧补丁。 -->
             <dependency>
                 <groupId>org.springframework</groupId>
@@ -295,17 +301,17 @@
             <dependency>
                 <groupId>org.apache.httpcomponents.client5</groupId>
                 <artifactId>httpclient5</artifactId>
-                <version>5.6.4</version>
+                <version>5.6.5</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.httpcomponents.core5</groupId>
                 <artifactId>httpcore5</artifactId>
-                <version>5.4.3</version>
+                <version>5.4.4</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.httpcomponents.core5</groupId>
                 <artifactId>httpcore5-h2</artifactId>
-                <version>5.4.3</version>
+                <version>5.4.4</version>
             </dependency>
             <!-- dynamic-datasource-spring/creator 被深层 BOM 钉在 4.3.1（CVE-2026-7045 受影响版），
                  直接条目覆盖到 4.5.0 与 starter/common 配套 -->

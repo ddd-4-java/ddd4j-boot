@@ -36,3 +36,17 @@ class ReleaseCveModelTests(unittest.TestCase):
                 if plugin.findtext("{*}artifactId") == "dependency-check-maven"]
             self.assertEqual("${ddd4j.cve.skip}", config.findtext("{*}skip"))
             self.assertEqual("NVD_API_KEY", config.findtext("{*}nvdApiKeyEnvironmentVariable"))
+
+    def test_async_tls_client_and_matching_core_are_patched(self):
+        # CVE-2026-71290 affects the async transport even when tests use classic HTTP.
+        root = Path(__file__).resolve().parents[1]
+        bom = ET.parse(root / "ddd4j-boot-dependencies/pom.xml")
+        versions = {(dep.findtext("{*}groupId"), dep.findtext("{*}artifactId")):
+                    tuple(map(int, dep.findtext("{*}version").split(".")))
+                    for dep in bom.findall("{*}dependencyManagement/{*}dependencies/{*}dependency")
+                    if dep.findtext("{*}artifactId") in {"httpclient5", "httpcore5", "httpcore5-h2"}}
+        client = versions[("org.apache.httpcomponents.client5", "httpclient5")]
+        core = versions[("org.apache.httpcomponents.core5", "httpcore5")]
+        self.assertGreaterEqual(client, (5, 6, 4))
+        self.assertGreaterEqual(core, (5, 4, 4))
+        self.assertEqual(core, versions[("org.apache.httpcomponents.core5", "httpcore5-h2")])
