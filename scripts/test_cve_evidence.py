@@ -1,11 +1,13 @@
 """Exercise binary provenance separately from Dependency-Check's verdict."""
+import gzip
 import hashlib
+import io
 from pathlib import Path
 import tempfile
 import unittest
 import zipfile
 
-from cve_evidence import inspect_jar, collect
+from cve_evidence import inspect_jar, collect, entry_digest
 
 
 class EvidenceTest(unittest.TestCase):
@@ -83,3 +85,32 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual('2', a['matched_ranges'][0]['versionEndExcluding'])
         self.assertEqual([other], [item['id'] for item in b['matched_ranges']])
         self.assertEqual([], c['matched_ranges'])
+
+    def test_virtual_gzip_entry_requires_exact_path_and_content(self):
+        member = 'META-INF/resources/bundle.js.gz'
+        virtual = member + '/bundle.js'
+        packed = gzip.compress(b'scanned')
+        with zipfile.ZipFile(self.jar, 'a') as jar:
+            jar.writestr(member, packed)
+            jar.writestr('bad.gz', b'wrong format')
+        expected = hashlib.sha256(b'scanned').hexdigest()
+        proof = inspect_jar(self.jar, virtual, expected)
+        self.assertEqual(virtual, proof['entry'])
+        self.assertEqual(expected, proof['entry_sha256'])
+        self.assertEqual(member, proof['compressed_entry'])
+        self.assertEqual(hashlib.sha256(packed).hexdigest(), proof['compressed_sha256'])
+        for invalid in ('/other.js', '/../bundle.js', '/sub/bundle.js'):
+            with self.assertRaises(ValueError):
+                inspect_jar(self.jar, member + invalid, expected)
+        with self.assertRaises(ValueError):
+            inspect_jar(self.jar, virtual, self.sha)
+        with self.assertRaises(gzip.BadGzipFile):
+            inspect_jar(self.jar, 'bad.gz/bad', expected)
+        with self.assertWarns(UserWarning), zipfile.ZipFile(self.jar, 'a') as jar:
+            jar.writestr(member, packed)
+        with self.assertRaises(ValueError):
+            inspect_jar(self.jar, virtual, expected)
+
+    def test_entry_size_limit(self):
+        with self.assertRaisesRegex(ValueError, 'size limit'):
+            entry_digest(io.BytesIO(b'x' * (64 * 1024 * 1024 + 1)))
