@@ -20,6 +20,8 @@
 
 ## 扫描运行环境
 
-Dependency-Check 12.2.2 需要 Java 11 及以上。JDK 8 维护线须在 `DDD4J_CVE_JAVA_HOME` 指向可用的 JDK 17，托管运行器也可使用 `JAVA_HOME_17_X64`。仅扫描子进程切换 Java，构建和测试继续使用分支规定的 JDK。专用的 `ddd4j-release-cve` 配置显式启用扫描，使用环境变量名称传递凭据，避免继承旧父 POM 的跳过设置。未提供密钥时发布验收失败。
+Dependency-Check 13.1.0 需要 Java 11 及以上。JDK 8 维护线须在 `DDD4J_CVE_JAVA_HOME` 指向可用的 JDK 17，托管运行器也可使用 `JAVA_HOME_17_X64`。仅扫描子进程切换 Java，构建和测试继续使用分支规定的 JDK。专用的 `ddd4j-release-cve` 配置显式启用扫描，使用环境变量名称传递凭据，避免继承旧父 POM 的跳过设置。未提供密钥时发布验收失败。
 
 清单中的根组件只在元数据中声明一次。Spring 必需组件只能由实际依赖或可选依赖满足。仅用于测试的组件仍参与混版和补丁检查。
+
+发布验收、Verify 和周度依赖检查均使用 Dependency-Check 13.1.0。必须同时满足 Maven 成功、报告引擎版本正确、NVD 数据时间存在、扫描条目非空，且所有已报告的 CVSS 评分低于阈值。缺少分值或已知受影响实现的预期命中时也阻断。可用 `python3 -B scripts/dependencies/check_dependencies.py --root . --validate-scan target/release-quality/cve/dependency-check-report.json` 复核报告。该命令不替代 Maven 检查。

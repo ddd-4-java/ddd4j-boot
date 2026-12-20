@@ -217,8 +217,11 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/dependency-check-data
-          key: nvd-12.2.2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: nvd-12.2.2-${{ runner.os }}-
+          key: nvd-13.1.0-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          # Both releases use data schema 5.6. Only the new engine writes this cache.
+          restore-keys: |
+            nvd-13.1.0-${{ runner.os }}-
+            nvd-12.2.2-${{ runner.os }}-
       - name: Run NVD CVE scan
         id: cve
         # 不依赖许可检查的成功状态，也不覆盖它的失败结论。
@@ -240,6 +243,8 @@ jobs:
 
           path = Path(os.environ["DDD4J_REPORT_DIR"]) / "cve/dependency-check-report.json"
           report = json.loads(path.read_text(encoding="utf-8"))
+          if report.get('scanInfo', {}).get('engineVersion') != '13.1.0':
+              raise SystemExit('Expected Dependency-Check 13.1.0 report')
           dependencies = report.get("dependencies")
           if not isinstance(dependencies, list) or not dependencies:
               raise SystemExit("Dependency-Check report contains no dependencies")
@@ -253,15 +258,15 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/dependency-check-data
-          key: nvd-12.2.2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Compare Dependency-Check 13.1.0
+          key: nvd-13.1.0-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Compare Dependency-Check 12.2.2
         # Opt-in diagnostics on a frozen copy. The original verdict and reports stay intact.
         if: ${{ !cancelled() && steps.cve_report.outcome == 'success' && github.event_name == 'push' && contains(github.event.head_commit.message, '[odc-compare]') }}
         shell: bash
         run: |
           set -euo pipefail
-          copy="$RUNNER_TEMP/odc-comparison-13.1.0"
-          output="$DDD4J_REPORT_DIR/comparison-13.1.0"
+          copy="$RUNNER_TEMP/odc-comparison-12.2.2"
+          output="$DDD4J_REPORT_DIR/comparison-12.2.2"
           test -s "$RUNNER_TEMP/dependency-check-data/odc.mv.db"
           cp -R "$RUNNER_TEMP/dependency-check-data" "$copy"
           if "$JAVA_HOME/bin/java" -version 2>&1 | grep -q 'version "1\.8\.'; then
@@ -269,14 +274,14 @@ jobs:
             export PATH="$JAVA_HOME/bin:$PATH"
           fi
           result=0
-          ./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:13.1.0:aggregate \
+          ./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:12.2.2:aggregate \
             -DdataDirectory="$copy" -DautoUpdate=false -DfailBuildOnCVSS=7 \
             -Dformat=ALL -DoutputDirectory="$output" -Dodc.outputDirectory="$output" || result=$?
           python3 - "$output/dependency-check-report.json" <<'PY'
           import json, sys
           from pathlib import Path
           report = json.loads(Path(sys.argv[1]).read_bytes())
-          if report['scanInfo']['engineVersion'] != '13.1.0' or not report['dependencies']:
+          if report['scanInfo']['engineVersion'] != '12.2.2' or not report['dependencies']:
               raise SystemExit('Missing or invalid comparison report')
           PY
           exit "$result"
