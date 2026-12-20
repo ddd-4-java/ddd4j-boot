@@ -51,3 +51,14 @@ class ReleaseReportTest(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 self.verify([{'fileName': name, 'packages': [{'id': 'pkg:maven/' + package}]}])
         self.verify([{'fileName': 'shiro-extension-core.jar'}])
+
+    def test_missing_retirejs_alert_does_not_make_affected_swagger_assets_clean(self):
+        for field in [
+                dict(packages=[dict(id='pkg:maven/org.webjars/swagger-ui@5.36.0')]),
+                dict(packages=[dict(id='pkg:javascript/DOMPurify@3.4.17')]),
+                dict(sha256='12aa334cf5b1d5e97820be2135b3d13e6cfebf79ead63697d599474d93c25a7d'),
+                dict(sha256='b164c5a22535e40dae08c00271674a67e437ec195098c55fcedf8ffac7ac3c88'),
+                dict(sha256='db5966c52032af9bcac817121cc5e25889c1fa5ea31125e51b490efb9a9f72cf')]:
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'DOMPurify'):
+                self.verify([dict(fileName='renamed', **field)])
+        self.verify([dict(fileName='clean.js', packages=[dict(id='pkg:javascript/DOMPurify@3.5.1')])])

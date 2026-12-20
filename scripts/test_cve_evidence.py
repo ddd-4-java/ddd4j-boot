@@ -174,3 +174,9 @@ class EvidenceTest(unittest.TestCase):
     def test_entry_size_limit(self):
         with self.assertRaisesRegex(ValueError, 'size limit'):
             entry_digest(io.BytesIO(b'x' * (64 * 1024 * 1024 + 1)))
+
+    def test_retirejs_without_cvss_retains_the_reported_severity(self):
+        finding = dict(name='CVE-2026-144292', source='RETIREJS', severity='high')
+        dep = dict(fileName='swagger-ui-bundle.js', vulnerabilities=[finding])
+        row, = collect([dep], self.root)
+        self.assertEqual(('RETIREJS', 'high', {}), (row['source'], row['severity'], row['scores']))
