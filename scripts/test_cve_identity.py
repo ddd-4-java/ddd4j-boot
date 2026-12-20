@@ -241,3 +241,33 @@ class IdentityTest(unittest.TestCase):
         self.assertFalse(check(version, alias.replace('3.0.x', '3.1.x')))
         self.assertFalse(check(version, alias.replace('io.ddd4j', 'other')))
         self.assertFalse(check(version, alias + '-classifier'))
+
+    def test_unscored_javascript_finding_cannot_change_severity_or_source(self):
+        item = dict(name='CVE-2026-144292', source='RETIREJS', severity='high')
+        raw = dict(scanInfo=dict(engineVersion='13.1.0', dataSource=[
+            dict(name='NVD API Last Modified', timestamp='2026-12-19T00:00:00Z')]),
+            dependencies=[dict(fileName='swagger-ui-bundle.js', vulnerabilities=[item])])
+        reconcile(raw, copy.deepcopy(raw), [])
+        for key, value in [('severity', 'medium'), ('source', 'other')]:
+            other = copy.deepcopy(raw)
+            other['dependencies'][0]['vulnerabilities'][0][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                reconcile(raw, other, [])
+
+    def test_coverage_records_unscored_alerts_even_after_a_scored_blocker(self):
+        from cve_identity import record_coverage, POLICY, REPORT
+
+        deps = []
+        for line in POLICY.with_name('license-runtime-sha256.tsv').read_text().splitlines():
+            if line and not line.startswith('#'):
+                gav, _, sha = line.split()
+                group, artifact, version = gav.split(':')
+                deps.append(dict(fileName=f'{artifact}-{version}.jar', sha256=sha,
+                                 packages=[dict(id=f'pkg:maven/{group}/{artifact}@{version}')]))
+        deps[0]['vulnerabilities'] = [dict(name='other', cvssv3=dict(baseScore=9.0))]
+        alert = dict(name='CVE-2026-144292', severity='high', source='RETIREJS')
+        deps.append(dict(fileName='swagger-ui-bundle.js', sha256='c' * 64, vulnerabilities=[alert]))
+        (self.repo / REPORT).write_text(json.dumps(dict(dependencies=deps)))
+        record_coverage(self.repo)
+        record = json.loads((self.repo / 'runtime-coverage.json').read_bytes())
+        self.assertEqual([dict(file='swagger-ui-bundle.js', sha256='c' * 64, **alert)], record['unscored'])
