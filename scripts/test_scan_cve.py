@@ -18,6 +18,9 @@ class ScanCveTest(unittest.TestCase):
         self.root = Path(tmp.name).resolve()
         (self.root / "scripts").mkdir()
         shutil.copyfile(SCRIPT, self.root / "scripts/scan-cve.sh")
+        # Shell fixture isolates Maven invocation. IdentityTest checks the real coverage logic.
+        (self.root / "scripts/cve_identity.py").write_text(
+            "import sys\nassert sys.argv[1] == 'coverage'\n")
         dependencies = self.root / "scripts/dependencies"
         dependencies.mkdir()
         shutil.copy(SCRIPT.parent / "dependencies/check_dependencies.py", dependencies)
@@ -190,6 +193,8 @@ if [[ "${TEST_RESULT:-ok}" == "blocked" ]]; then exit 19; fi
         stub.write_text("""import sys
 from pathlib import Path
 dest = Path(sys.argv[2]) / 'cve-reviewed'
+if sys.argv[1] == 'coverage':
+    sys.exit(0)
 if sys.argv[1] == 'prepare':
     dest.mkdir(exist_ok=True)
     (dest / 'exact.xml').write_text('fixture')
@@ -210,3 +215,11 @@ else:
                 self.assertTrue((reviewed / "verified").exists())
                 self.assertIn("-DsuppressionFiles=" + str(reviewed / "exact.xml"), self.trace.read_text())
                 self.assertIn("-Dodc.outputDirectory=" + str(reviewed), self.trace.read_text())
+
+    def test_runtime_coverage_failure_cannot_pass_or_trigger_review(self):
+        (self.root / "scripts/cve_identity.py").write_text("raise SystemExit(41)\n")
+        for outcome in ("ok", "threshold"):
+            result = self.scan(self.jdk("17.0.12"), TEST_RESULT=outcome)
+            self.assertEqual(41, result.returncode)
+            self.assertNotIn("[PASS]", result.stdout)
+            self.assertFalse((self.report_dir / "cve-reviewed").exists())

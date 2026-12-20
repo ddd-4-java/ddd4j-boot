@@ -36,6 +36,7 @@ class PolicyTests(unittest.TestCase):
     def test_scan_keeps_pinned_and_excluded_components(self):
         command = checker.scan_command({'cvss_threshold': 7}, pathlib.Path('/tmp/reports'))
         self.assertIn('org.owasp:dependency-check-maven:13.1.0:aggregate', command)
+        self.assertIn('-Pddd4j-release-cve', command)
         self.assertIn('-DfailBuildOnCVSS=7', command)
         self.assertFalse(any(arg.startswith('-Dexcludes') for arg in command))
 
