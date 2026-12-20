@@ -27,6 +27,7 @@ class ScanCveTest(unittest.TestCase):
         wrapper = self.root / "mvnw"
         wrapper.write_text("""#!/usr/bin/env bash
 set -eu
+[[ "${MAVEN_OPTS:-}" == *"-Danalyzer.dependencybundling.enabled=false"* ]] || exit 45
 printf '%s\\n' "$JAVA_HOME" "$(command -v java)" "$@" > invocation
 if [[ "$*" == *"-DautoUpdate=false"* ]]; then
   [[ -z "${NVD_API_KEY:-}" ]]
