@@ -31,6 +31,7 @@
     </scm>
 
     <properties>
+        <ddd4j.cve.skip>true</ddd4j.cve.skip>
         <kotlin-stdlib.version>2.4.21</kotlin-stdlib.version>
         <vertx.version>5.1.10</vertx.version>
         <mysql.version>26.10.0</mysql.version>
@@ -591,6 +592,10 @@
         <!-- 仅在全仓扫描时隔离父 POM 的默认跳过设置和历史 NVD 配置。 -->
         <profile>
             <id>ddd4j-release-cve</id>
+            <properties>
+                <!-- aggregate 会逐模块读取插件配置，必须同时覆盖子模块。 -->
+                <ddd4j.cve.skip>false</ddd4j.cve.skip>
+            </properties>
             <build>
                 <plugins>
                     <plugin>
