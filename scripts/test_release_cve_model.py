@@ -36,3 +36,20 @@ class ReleaseCveModelTests(unittest.TestCase):
                 if plugin.findtext("{*}artifactId") == "dependency-check-maven"]
             self.assertEqual("${ddd4j.cve.skip}", config.findtext("{*}skip"))
             self.assertEqual("NVD_API_KEY", config.findtext("{*}nvdApiKeyEnvironmentVariable"))
+
+    def test_java8_pulsar_consumers_use_the_shared_bouncy_castle_provider(self):
+        root = Path(__file__).resolve().parents[1] / 'ddd4j-boot-mq'
+        legacy = {('org.bouncycastle', name + '-jdk15on')
+                  for name in ('bcprov', 'bcprov-ext', 'bcpkix', 'bcutil')}
+        legacy.add(('org.apache.pulsar', 'bouncy-castle-bc'))
+        for broker in ('pulsar', 'tdmq'):
+            with self.subTest(broker=broker):
+                pom = ET.parse(root / ('ddd4j-boot-mq-' + broker) / 'pom.xml')
+                clients = [dep for dep in pom.findall('{*}dependencies/{*}dependency')
+                           if dep.findtext('{*}groupId') == 'io.ddd4j'
+                           and dep.findtext('{*}artifactId') == 'ddd4j-mq-' + broker]
+                self.assertEqual(1, len(clients))
+                self.assertEqual('compile', clients[0].findtext('{*}scope', 'compile'))
+                excluded = {(d.findtext('{*}groupId'), d.findtext('{*}artifactId'))
+                            for d in clients[0].findall('{*}exclusions/{*}exclusion')}
+                self.assertFalse(legacy - excluded, legacy - excluded)
