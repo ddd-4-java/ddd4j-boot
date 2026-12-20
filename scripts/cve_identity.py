@@ -127,17 +127,94 @@ def implementation_verified(required, scanned, parents, repository):
             and digest(path) == dep.get('sha256'))
 
 
+DUBBO = 'pkg:maven/org.apache.dubbo/dubbo@'
+DUBBO_JARS = {
+    '3.2.17': 'bf9759b2dde62e0b50bc92e678d49480e3b1d296341d0cac8ea29a1bb53dabb6',
+    '3.3.6': 'd40260c11f92a400ac8f10569e457eb60c5043f7239091f7f433d3a56722feb2',
+}
+MUTINY_SHA256 = '468035abda56638307e8dad7d4be3bd818b05725f0559140b32e087be017b83f'
+DUBBO_ADVISORIES = {
+    'apollo_project:apollo': {
+        'CVE-2015-10043': 'https://github.com/abreen/Apollo/commit/6206406630780bbd074aff34f4683fb764faba71',
+    },
+    'apache:zookeeper': {
+        'CVE-2016-5017': 'http://www.openwall.com/lists/oss-security/2016/09/17/3',
+        'CVE-2018-8012': 'https://lists.apache.org/thread.html/'
+                         'c75147028c1c79bdebd4f8fa5db2b77da85de2b05ecc0d54d708b393%40%3Cdev.zookeeper.apache.org%3E',
+        'CVE-2023-44981': 'https://lists.apache.org/thread/wf0yrk84dg1942z1o74kd8nycg6pgm5b',
+    },
+    'mutiny:mutiny': {
+        'CVE-2013-0136': 'http://www.kb.cert.org/vuls/id/701572',
+        'CVE-2018-15529': 'https://doddsecurity.com/135/remote-command-execution-on-the-monitoring-appliances/',
+        'CVE-2022-37832': 'https://labs.jumpsec.com/advisory-cve-2022-37832-mutiny-network-monitoring-'
+                          'appliance-hardcoded-credentials/',
+    },
+}
+
+
+def dubbo_identity(rule, finding, target, ids, graph):
+    """Only the non-Dubbo product may match the reviewed advisory."""
+    version = rule['container'].removeprefix(DUBBO)
+    if version not in DUBBO_JARS or rule['jar_sha256'] != DUBBO_JARS[version]:
+        return False
+    adapter = rule['package'].removeprefix('pkg:maven/org.apache.dubbo/').partition('@')[0]
+    if (rule['package'] != f'pkg:maven/org.apache.dubbo/{adapter}@{version}'
+            or rule['entry'] != f'META-INF/maven/org.apache.dubbo/{adapter}/pom.xml'):
+        return False
+    required = f'org.apache.dubbo:dubbo@{version}'
+    if adapter == 'dubbo-configcenter-apollo':
+        product = 'apollo_project:apollo'
+    elif adapter == 'dubbo-mutiny' and version == '3.3.6':
+        product = 'mutiny:mutiny'
+        required += ',io.smallrye.reactive:mutiny@3.3.0'
+    elif adapter in ('dubbo-configcenter-zookeeper', 'dubbo-metadata-report-zookeeper',
+                     'dubbo-registry-zookeeper', 'dubbo-remoting-zookeeper-curator5') or (
+            version == '3.2.17' and adapter == 'dubbo-remoting-zookeeper'):
+        product = 'apache:zookeeper'
+    else:
+        return False
+    if rule['implementations'] != required or any(
+            ga.startswith(('org.apache.zookeeper:', 'com.ctrip.framework.apollo:')) for ga in graph):
+        return False
+    other = f'cpe:2.3:a:{product}:{version}:*:*:*:*:*:*:*'
+    if (rule['cpe'] != other or len(ids) != 2
+            or set(ids) != {other, f'cpe:2.3:a:apache:dubbo:{version}:*:*:*:*:*:*:*'}
+            or target.get('id') != f'cpe:2.3:a:{product}:*:*:*:*:*:*:*:*'):
+        return False
+    url = DUBBO_ADVISORIES[product].get(finding['name'])
+    return (finding.get('source') == 'NVD' and url is not None
+            and any(ref.get('url') == url for ref in finding.get('references', [])))
+
+
+def dubbo_inventory(rule, deps):
+    """Check scanner-only and grouped binaries independently of the Maven tree."""
+    mutiny = []
+    for primary in deps:
+        for dep in [primary, *primary.get('relatedDependencies', [])]:
+            if (any(p.startswith(('pkg:maven/org.apache.zookeeper/', 'pkg:maven/com.ctrip.framework.apollo/'))
+                    for p in packages(dep))
+                    or re.search(r'(?:^|[/ ])(?:zookeeper|apollo-client)(?:-.*)?\.jar$', dep.get('fileName', ''))):
+                return False
+            if 'pkg:maven/io.smallrye.reactive/mutiny@3.3.0' in packages(dep):
+                mutiny.append(dep.get('sha256'))
+    return 'mutiny:mutiny:' not in rule['cpe'] or mutiny == [MUTINY_SHA256]
+
+
 def eligible(dep, finding, rule, parents, graph, repository):
     """Missing or ambiguous identity leaves the original match in force."""
     if finding['name'] != rule['cve'] or not exact_package(dep, rule['package']):
         return False
     if dep.get('relatedDependencies') or dep.get('sha256') != rule['scan_sha256']:
         return False
-    if [item['id'] for item in dep.get('vulnerabilityIds', [])] != [rule['cpe']]:
-        return False
+    ids = [item['id'] for item in dep.get('vulnerabilityIds', [])]
     matched = [item['software'] for item in finding.get('vulnerableSoftware', [])
                if item.get('software', {}).get('vulnerabilityIdMatched') in ('true', True)]
     if matched != [json.loads(rule['matched_range'])]:
+        return False
+    if rule['container'].startswith(DUBBO):
+        if not dubbo_identity(rule, finding, matched[0], ids, graph):
+            return False
+    elif ids != [rule['cpe']]:
         return False
     if 'avro_project:avro:' in rule['cpe']:
         advisory = 'https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45'
@@ -172,6 +249,9 @@ def eligible(dep, finding, rule, parents, graph, repository):
         return False
     # An embedded component needs its own hash as well as the outer scan record.
     if rule['entry'] != '-' and proof.get('entry_sha256') != rule['scan_sha256']:
+        return False
+    if rule['container'].startswith(DUBBO) and any(
+            '/zookeeper/' in marker or '/apollo/' in marker for marker in proof['markers']):
         return False
     if any('Controller' in marker or 'GrpcServer' in marker or '/ibatis/' in marker
            or '/mybatisplus/' in marker for marker in proof['markers']):
@@ -263,6 +343,8 @@ def derive(root, repository):
                 continue
             products = {pkg.partition('@')[0] for pkg in scanned}
             cpe = matched[0]['cpe']
+            if matched[0]['container'].startswith(DUBBO) and not dubbo_inventory(matched[0], deps):
+                continue
             if 'pf4j_project:pf4j:' in cpe and not verified_pf4j(deps):
                 continue
             if 'opentelemetry:opentelemetry:' in cpe:
@@ -313,6 +395,8 @@ def verify(root):
     stats = dict(reviewed_sha256=digest(dest / REPORT), original=len(inventory(raw)[2]),
                  corrected=len(review['approved']), remaining=len(inventory(reviewed)[2]))
     (dest / 'reconciled.json').write_text(json.dumps(stats, indent=2) + '\n')
+    from swagger_resources import verify_resources
+    verify_resources(dest)
     validate_scan_report(dest / REPORT)
 
 
@@ -320,6 +404,8 @@ if __name__ == '__main__':
     action, directory = sys.argv[1:]
     if action == 'coverage':
         record_coverage(Path(directory))
+        from swagger_resources import verify_resources
+        verify_resources(Path(directory))
     elif action == 'prepare':
         prepare(Path(directory), Path.home() / '.m2/repository')
     elif action == 'verify':

@@ -139,6 +139,11 @@ def convert(root, output, full_reactor=False):
     for ref, component in components.items():
         component["properties"] = [{"name": "maven:scope", "value": scope}
                                     for scope in sorted(scopes[ref])]
+    if full_reactor:
+        for ref in module_roots:
+            if components[ref]["name"] == "ddd4j-boot-sample-swagger-ui":
+                from swagger_resources import add_components
+                add_components(components, edges, ref)
     root_ref = next((ref for ref in module_roots
                      if components[ref]["name"] == "ddd4j-boot"), None)
     if root_ref is None:
