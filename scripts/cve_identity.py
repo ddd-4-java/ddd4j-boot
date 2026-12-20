@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
 
 from cve_evidence import digest, evidence, finding_metadata
 from dependencies.check_dependencies import ENGINE, validate_scan_report
@@ -200,6 +201,29 @@ def dubbo_inventory(rule, deps):
     return 'mutiny:mutiny:' not in rule['cpe'] or mutiny == [MUTINY_SHA256]
 
 
+AVRO_PROTOBUF = 'pkg:maven/org.apache.avro/avro-protobuf@1.11.4'
+
+
+def avro_pair(rule, finding, target, ids):
+    product = 'cpe:2.3:a:avro_project:avro:1.11.4:*:*:*:*:*:*:*'
+    return (finding.get('source') == 'NVD' and finding['name'] == rule['cve'] == 'CVE-2023-37475'
+            and rule['package'] == rule['container'] == AVRO_PROTOBUF and rule['entry'] == '-'
+            and rule['implementations'] == 'org.apache.avro:avro@1.11.4'
+            and rule['cpe'] == product and target == 'cpe:2.3:a:avro_project:avro:*:*:*:*:*:go:*:*'
+            and len(ids) == 2 and set(ids) == {product, 'cpe:2.3:a:protobuf:protobuf:1.11.4:*:*:*:*:*:*:*'}
+            and any(r.get('url') == 'https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45'
+                    for r in finding.get('references', [])))
+
+
+def adapter_only(path, coordinates):
+    if any(k.startswith(('org.apache.zookeeper:', 'com.ctrip.framework.apollo:')) for k in coordinates):
+        return False
+    with zipfile.ZipFile(path) as jar:
+        return not any(name.endswith('.class') and any(marker in '/' + name for marker in (
+            '/org/apache/zookeeper/', '/com/ctrip/framework/apollo/', '/io/smallrye/mutiny/'))
+            for name in jar.namelist())
+
+
 def eligible(dep, finding, rule, parents, graph, repository):
     """Missing or ambiguous identity leaves the original match in force."""
     if finding['name'] != rule['cve'] or not exact_package(dep, rule['package']):
@@ -211,12 +235,18 @@ def eligible(dep, finding, rule, parents, graph, repository):
                if item.get('software', {}).get('vulnerabilityIdMatched') in ('true', True)]
     if matched != [json.loads(rule['matched_range'])]:
         return False
+    if rule['container'].startswith(DUBBO) or rule['package'] == AVRO_PROTOBUF:
+        if dep.get('isVirtual') is not False or len(dep.get('packages', [])) != 1:
+            return False
     if rule['container'].startswith(DUBBO):
         if not dubbo_identity(rule, finding, matched[0], ids, graph):
             return False
+    elif rule['package'] == AVRO_PROTOBUF:
+        if not avro_pair(rule, finding, matched[0].get('id'), ids):
+            return False
     elif ids != [rule['cpe']]:
         return False
-    if 'avro_project:avro:' in rule['cpe']:
+    if 'avro_project:avro:' in rule['cpe'] and rule['package'] != AVRO_PROTOBUF:
         advisory = 'https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45'
         if finding['name'] != 'CVE-2023-37475' or not any(
                 r.get('url') == advisory for r in finding.get('references', [])):
@@ -241,6 +271,9 @@ def eligible(dep, finding, rule, parents, graph, repository):
     if 'apache:rocketmq:' in rule['cpe'] and SERVER.intersection(modules):
         return False
     if 'eclipse:vert.x:' in rule['cpe'] and 'io.vertx:vertx-grpc-server' in modules:
+        return False
+    if rule['container'].startswith(DUBBO) and (
+            dep['filePath'] != str(expected) + '/' + rule['entry'] or not adapter_only(expected, graph)):
         return False
     proof = evidence(dep, repository)
     if proof.get('jar_sha256') != rule['jar_sha256']:
@@ -307,6 +340,113 @@ def verified_pf4j(deps):
             and cores[0].get('sha256') == 'b56717cb6b864cc6b5a7c04b381861ea874805471bab43e8c6a2fe553aa8973d')
 
 
+SAMPLE = 'ddd4j-boot-sample-infrastructure-mybatis'
+SAMPLE_GROUP = 'io.ddd4j.boot'
+MYBATIS_TARGETS = {
+    'CVE-2020-26945': ('3.5.6', 'https://github.com/mybatis/mybatis-3/pull/2079'),
+    'CVE-2023-25330': ('3.5.3.1', 'https://baomidou.com/reference/about-cve/'),
+}
+
+
+def sample_proof(dep, rule, project):
+    """Bind the virtual Maven record to a pinned source POM and this reactor's compiled classes."""
+    package = rule['package']
+    version = package.partition('@')[2]
+    if (package != f'pkg:maven/{SAMPLE_GROUP}/{SAMPLE}@{version}' or not version.endswith('-SNAPSHOT')
+            or dep.get('fileName') != f'{SAMPLE_GROUP}:{SAMPLE}:{version}' or dep.get('isVirtual') is not True
+            or dep.get('sha256') or dep.get('sha1') or dep.get('relatedDependencies')
+            or [item['id'] for item in dep.get('packages', [])] != [package]
+            or [item['id'] for item in dep.get('vulnerabilityIds', [])] != [rule['cpe']]):
+        return None
+    module = project / 'ddd4j-boot-samples' / SAMPLE
+    pom = module / 'pom.xml'
+    jar = module / 'target' / f'{SAMPLE}-{version}.jar'
+    if (dep.get('filePath') != str(pom) or not pom.is_file() or not jar.is_file()
+            or pom.resolve() != pom or jar.resolve() != jar or digest(pom) != rule['pom_sha256']):
+        return None
+    prefix = 'io/ddd4j/boot/sample/trade/infrastructure/mybatis/'
+    output = module / 'target/classes'
+    classes = {p.relative_to(output).as_posix(): p for p in output.rglob('*.class')}
+    if prefix + 'MybatisTradeSession.class' not in classes or not all(k.startswith(prefix) for k in classes):
+        return None
+    metadata = f'META-INF/maven/{SAMPLE_GROUP}/{SAMPLE}/pom.properties'
+    with zipfile.ZipFile(jar) as archive:
+        names = archive.namelist()
+        if (len(names) != len(set(names)) or metadata not in names
+                or any(name.lower().endswith(('.jar', '.zip', '.war')) for name in names)
+                or {k for k in names if k.endswith('.class')} != set(classes)):
+            return None
+        props = [s for s in archive.read(metadata).decode('ascii').splitlines() if s and not s.startswith('#')]
+        if sorted(props) != sorted([f'groupId={SAMPLE_GROUP}', f'artifactId={SAMPLE}', f'version={version}']):
+            return None
+        for name, path in classes.items():
+            if (path.resolve() != path or path.stat().st_size != archive.getinfo(name).file_size
+                    or path.read_bytes() != archive.read(name)):
+                return None
+    return dict(package=package, pom_sha256=digest(pom), jar_sha256=digest(jar), classes=len(classes))
+
+
+def sample_advisory(finding):
+    if finding.get('source') != 'NVD' or finding['name'] not in MYBATIS_TARGETS:
+        return False
+    end, advisory = MYBATIS_TARGETS[finding['name']]
+    matched = [v['software'] for v in finding.get('vulnerableSoftware', [])
+               if v.get('software', {}).get('vulnerabilityIdMatched') in ('true', True)]
+    return (matched == [dict(id='cpe:2.3:a:mybatis:mybatis:*:*:*:*:*:*:*:*',
+                             vulnerabilityIdMatched='true', versionEndExcluding=end)]
+            and any(r.get('url') == advisory for r in finding.get('references', [])))
+
+
+def verify_sample_record(original, reviewed, proof):
+    if not proof:
+        return
+
+    def record(deps):
+        entries = [d for d in deps if proof['package'] in packages(d)]
+        if len(entries) != 1:
+            raise ValueError('Missing or duplicate reactor sample')
+        return {key: entries[0].get(key) for key in
+                ('isVirtual', 'fileName', 'filePath', 'packages', 'vulnerabilityIds', 'relatedDependencies')}
+
+    if record(original) != record(reviewed):
+        raise ValueError('Reactor sample identity changed in second scan')
+
+
+def review_sample(deps, bom, graph, scanned, parents, repository, xml, approved):
+    policy = POLICY.with_name('cve-mybatis-sample.json')
+    if not policy.is_file():
+        return None
+    rule = json.loads(policy.read_bytes())
+    package = rule['package']
+    module = package.removeprefix('pkg:maven/').replace('/', ':')
+    required = ['org.mybatis:mybatis@3.5.19', 'com.baomidou:mybatis-plus-core@' + rule['plus']]
+    versions = dict(implementations=','.join(required))
+    records = [d for d in deps if any(p.casefold() == package.casefold() for p in packages(d))]
+    edges = [edge for edge in bom['dependencies'] if edge['ref'] == package]
+    if (len(records) != 1 or len(edges) != 1 or scanned[module] != 1
+            or not any(ref.startswith('pkg:maven/io.ddd4j/ddd4j-data-mybatis@') for ref in edges[0]['dependsOn'])
+            or not all(exact_versions(module, versions, source) for source in (graph, scanned))
+            or not all(implementation_verified(gav, scanned, parents, repository) for gav in required)):
+        return None
+    dep = records[0]
+    proof = sample_proof(dep, rule, POLICY.parent.parent)
+    if not proof:
+        return None
+    before = len(approved)
+    for finding in dep.get('vulnerabilities', []):
+        name = finding['name']
+        if not sample_advisory(finding):
+            continue
+        # The engine's virtual POM has no SHA-1. Select only its unique, exact PURL and this CVE.
+        node = ET.SubElement(xml, 'suppress')
+        ET.SubElement(node, 'packageUrl', regex='false', caseSensitive='true').text = package
+        ET.SubElement(node, 'cve').text = name
+        approved.append([dep['fileName'], None, name])
+    if len(approved) == before:
+        return None
+    return dict(proof, policy=digest(policy), implementations=required)
+
+
 def derive(root, repository):
     source = root / 'cve' / REPORT
     raw = json.loads(source.read_bytes())
@@ -347,6 +487,10 @@ def derive(root, repository):
                 continue
             if 'pf4j_project:pf4j:' in cpe and not verified_pf4j(deps):
                 continue
+            if matched[0]['container'].startswith(DUBBO) or matched[0]['package'] == AVRO_PROTOBUF:
+                container = matched[0]['container'].removeprefix('pkg:maven/').replace('/', ':')
+                if not exact_versions(container, matched[0], scanned) or scanned[container] != 1:
+                    continue
             if 'opentelemetry:opentelemetry:' in cpe:
                 container = matched[0]['container'].removeprefix('pkg:maven/').replace('/', ':')
                 if not exact_versions(container, matched[0], scanned):
@@ -365,9 +509,10 @@ def derive(root, repository):
             ET.SubElement(node, 'sha1').text = sha1
             ET.SubElement(node, 'cve').text = finding['name']
             approved.append([dep['fileName'], dep['sha256'], finding['name']])
+    sample = review_sample(deps, bom, graph, scanned, parents, repository, xml, approved)
     if not approved:
         raise ValueError('No exact product correction applies')
-    return xml, dict(report=digest(source), sbom=digest(sbom), policy=digest(POLICY), approved=approved)
+    return xml, dict(report=digest(source), sbom=digest(sbom), policy=digest(POLICY), approved=approved, sample=sample)
 
 
 def prepare(root, repository):
@@ -391,6 +536,7 @@ def verify(root):
     raw = json.loads((root / 'cve' / REPORT).read_bytes())
     reviewed = json.loads((dest / REPORT).read_bytes())
     record_coverage(dest)
+    verify_sample_record(raw['dependencies'], reviewed['dependencies'], review['sample'])
     reconcile(raw, reviewed, review['approved'])
     stats = dict(reviewed_sha256=digest(dest / REPORT), original=len(inventory(raw)[2]),
                  corrected=len(review['approved']), remaining=len(inventory(reviewed)[2]))
