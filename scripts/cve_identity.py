@@ -7,7 +7,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-from cve_evidence import digest, evidence
+from cve_evidence import digest, evidence, finding_metadata
 from dependencies.check_dependencies import ENGINE, validate_scan_report
 
 
@@ -46,8 +46,17 @@ def runtime_coverage(deps):
 
 def record_coverage(directory):
     report = directory / REPORT
-    covered = runtime_coverage(json.loads(report.read_bytes())['dependencies'])
-    record = dict(report_sha256=digest(report), jars=covered)
+    deps = json.loads(report.read_bytes())['dependencies']
+    covered = runtime_coverage(deps)
+    # Keep alerts visible even when an earlier CVSS failure ends validation.
+    unscored = []
+    for dep in deps:
+        for finding in dep.get('vulnerabilities', []):
+            if not finding_metadata(finding)['scores']:
+                unscored.append(dict(file=dep['fileName'], sha256=dep.get('sha256'),
+                                     name=finding['name'], source=finding.get('source'),
+                                     severity=finding.get('severity')))
+    record = dict(report_sha256=digest(report), jars=covered, unscored=unscored)
     (directory / 'runtime-coverage.json').write_text(json.dumps(record, indent=2) + '\n')
 
 
@@ -189,7 +198,7 @@ def inventory(report):
             identity = (*key, item['name'])
             if identity in matches:
                 raise ValueError('Ambiguous finding')
-            matches[identity] = {k: v for k, v in item.items() if k.lower().startswith('cvss')}
+            matches[identity] = finding_metadata(item)
     return dates, files, matches
 
 

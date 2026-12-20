@@ -113,6 +113,12 @@ def evidence(dep, repository):
     return inspect_jar(path, suffix.removeprefix('/'), dep['sha256'])
 
 
+def finding_metadata(finding):
+    # RetireJS may provide a severity label without a numeric CVSS vector.
+    return dict(source=finding.get('source'), severity=finding.get('severity'),
+                scores={k: v for k, v in finding.items() if k.lower().startswith('cvss')})
+
+
 def collect(dependencies, repository):
     rows = []
     hashes = {}
@@ -141,7 +147,7 @@ def collect(dependencies, repository):
                              packages=dep.get('packages', []),
                              candidate_products=dep.get('vulnerabilityIds', []),
                              matched_ranges=ranges,
-                             scan_sha256=dep.get('sha256'), **proof))
+                             scan_sha256=dep.get('sha256'), **finding_metadata(finding), **proof))
     return rows
 
 
