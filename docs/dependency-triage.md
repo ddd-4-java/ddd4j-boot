@@ -89,7 +89,7 @@ Java 工件与其他语言 SDK 可能被映射到同一个产品名。Go SDK 的
 - Pulsar 内嵌的 Apache Avro Protobuf Java 模块与 [Hamba Go 公告](https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45) 涉及的实现不同。只有内外摘要和公告链接同时符合才允许纠错。
 - Easy4J 的 `dozer-extra-converters` 仅包含额外转换器，`CVE-2014-9515` 的版本范围到 Dozer 5.5.1 为止。纠错要求依赖图与扫描报告同时包含 `dozer-core` 6.5.2。
 
-若依赖图含多个版本、扫描给出多个候选产品或仅有项目 POM，保留原命中。不能用示例范围、可达性猜测或本地复核结论放行。
+若依赖图含多个版本或仅有项目 POM，保留原命中。多候选产品仅允许下文所列 Dubbo 适配器按完整证据复核。不能用示例范围、可达性猜测或本地复核结论放行。
 
 ### 扫描文件与示例依赖
 
@@ -107,10 +107,27 @@ WebFlux 示例通过 Spring Security BOM 对齐 6.5.11 的安全组件。回归�
 
 WebFlux 示例单独使用 Spring Data 2023.1.12，以便在本线 Spring Framework 下注册响应式仓储。保留旧 Boot 配置器需要的 MongoDB 驱动接口。
 
-示例使用 Swagger UI WebJar 5.36.0。检查内嵌脚本时需同时核对两个 bundle 里的 DOMPurify 版本，不能只看 WebJar 版本号。当前资源中的 3.4.17 仍需跟进 [CVE-2026-140391](https://github.com/cure53/DOMPurify/security/advisories/GHSA-qm7q-q8h9-jg8q) 和 [CVE-2026-144292](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)，保留扫描结果。
+示例已将官方 Swagger UI WebJar 5.36.0 替换为重建的静态资源。原包内嵌的 DOMPurify 3.4.17 涉及 [CVE-2026-140391](https://github.com/cure53/DOMPurify/security/advisories/GHSA-qm7q-q8h9-jg8q) 和 [CVE-2026-144292](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)，保留扫描结果。
 
 ## Swagger UI 中的 DOMPurify
 
 官方 WebJar `org.webjars:swagger-ui:5.36.0` 的 `swagger-ui-bundle.js` 和 `swagger-ui-es-bundle.js` 内嵌 DOMPurify 3.4.17。父 POM 单独管理 DOMPurify 不会替换已经打包到 JavaScript 的实现。升级后须直接检查这两个脚本的版本及 SHA-256，验证文档入口、静态资源和接口加载。
 
 [上游公告一](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)和[公告二](https://github.com/cure53/DOMPurify/security/advisories/GHSA-qm7q-q8h9-jg8q)涉及 `SAFE_FOR_TEMPLATES`。示例未显式开启这个选项不能作为全局豁免。原始及复扫目录的 `runtime-coverage.json` 用 `unscored` 单列无数值评分的告警。用文件名、摘要和编号与 `cve/binary-evidence.json` 对账。空的 `scores` 表示缺少数值评分，仍然阻断。已确认的旧包和两份旧脚本即使被扫描器漏报，也会触发独立校验。
+
+## Dubbo 适配器双候选
+
+`config/cve-product-identities.tsv` 逐条记录外层 Dubbo JAR 和内嵌适配器 POM 的坐标、路径、SHA-256、错误 CPE、CVE 与唯一区间。执行 `scripts/scan-cve.sh` 时保留原始报告，复扫只纠正同时满足上述条件和公告来源的非 Dubbo 命中。
+
+- `dubbo-configcenter-apollo` 对接携程 Apollo，CVE-2015-10043 指向 [abreen/Apollo](https://github.com/abreen/Apollo/commit/6206406630780bbd074aff34f4683fb764faba71)。
+- ZooKeeper 适配器的 POM 版本取自 Dubbo。[ZooKeeper 公告](https://zookeeper.apache.org/security/)涉及 ZooKeeper 本身。实际依赖图、扫描条目或外包类出现对应实现时保留阻断。
+- 仅 3.3.6 的 `dubbo-mutiny` 涉及同名监控设备。另行核验 SmallRye Mutiny 的版本、扫描记录和真实 JAR。
+- Dubbo 自身命中、第三个候选、新公告、其他区间和未列出的低分命中均保留。`cve-reviewed/review.json` 与 `reconciled.json` 可追踪原始扫描和复扫差异。
+
+## Swagger UI 示例资源
+
+11 个示例从 `ddd4j-boot-sample-swagger-ui` 读取 `META-INF/resources/webjars/swagger-ui/5.36.0/`。上游 WebJar 版本仅用于依赖管理，实际依赖树排除该包。示例资源 JAR 不安装或发布。保留文档入口、Knife4j 和 Springdoc。通过 webjars-locator.properties 提供版本映射，支持 Spring MVC 和 WebFlux 的 Lite 资源解析器。
+
+在仓库根用 Python 3.12+、Node 24.18.0 和 npm 12.2.0 执行 `python3 scripts/rebuild_swagger_ui.py`。脚本校验 [Swagger UI v5.36.0 源码](https://github.com/swagger-api/swagger-ui/releases/tag/v5.36.0) 的 SHA-256，仅替换锁文件中 [DOMPurify 3.5.1](https://github.com/cure53/DOMPurify/releases/tag/3.5.1) 的版本、来源和完整性，固定构建元数据，重编浏览器与 ES bundle。其余静态文件取自该标签。默认逐文件比较，`--archive` 可指定已下载的源码压缩包，`--write` 用于重新生成。Maven 构建无需 Node 或联网执行前端脚本。
+
+随包保留 Swagger UI 和 DOMPurify 的许可文本、NOTICE 和依赖声明，仅清理许可文本行尾空格。全仓 SBOM 记录两种 npm 组件及资源关系。`swagger-coverage.json` 记录 JAR、清单、脚本和扫描报告的 SHA-256。旧 WebJar、旧脚本哈希、未评分公告、缺失覆盖和非预期字节继续阻断。COLA 和 MySQL 的许可策略独立执行。
