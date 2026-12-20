@@ -39,6 +39,11 @@ class ReleaseReportTest(unittest.TestCase):
         self.verify([{'fileName': 'a.jar', 'vulnerabilities': [
             {'name': 'CVE-example', 'cvssv3': {'baseScore': 6.9}}]}])
 
+    def test_missing_and_invalid_scores_are_not_a_pass(self):
+        for score in ({}, {'cvssv3': {}}, {'cvssv2': {'score': 'NaN'}}, {'cvssv4': {'baseScore': 11}}):
+            with self.subTest(score=score), self.assertRaises(ValueError):
+                self.verify([{'fileName': 'a.jar', 'vulnerabilities': [{'name': 'CVE-example', **score}]}])
+
     def test_known_affected_package_without_its_advisory_is_not_clean(self):
         for name, package in [
                 ('shiro-core-1.13.0.jar', 'org.apache.shiro/shiro-core@1.13.0'),
