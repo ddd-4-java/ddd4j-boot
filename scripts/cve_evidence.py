@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import zipfile
+import zlib
 
 
 # Presence is evidence of packaging only, not of runtime reachability.
@@ -44,25 +45,53 @@ def entry_digest(stream):
     return sha.hexdigest()
 
 
+# A WebJar gzip resource is a single compressed file, not a ZIP directory.
+# Reject oversized input/output rather than producing partial evidence.
+MAX_GZIP_BYTES = 16 * 1024 * 1024
+MAX_PAYLOAD_BYTES = 64 * 1024 * 1024
+
+
+def gzip_entry(jar, entry):
+    prefix, _, name = entry.partition('.gz/')
+    member = prefix + '.gz'
+    if (not name or name != prefix.rsplit('/', 1)[-1] or '\\' in entry
+            or any(part in ('', '.', '..') for part in entry.split('/'))
+            or entry in jar.namelist() or jar.namelist().count(member) != 1):
+        raise ValueError(f'Invalid or ambiguous gzip path: {entry}')
+    info = jar.getinfo(member)
+    if info.file_size > MAX_GZIP_BYTES:
+        raise ValueError(f'Oversized gzip member: {member}')
+    packed, plain = hashlib.sha256(), hashlib.sha256()
+    stream = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    remaining = MAX_PAYLOAD_BYTES
+    with jar.open(info) as source:
+        for chunk in iter(lambda: source.read(65536), b''):
+            packed.update(chunk)
+            try:
+                data = stream.decompress(chunk, remaining + 1)
+            except zlib.error as error:
+                raise gzip.BadGzipFile(f'Invalid gzip member: {member}') from error
+            remaining -= len(data)
+            if remaining < 0 or stream.unused_data or stream.unconsumed_tail:
+                raise ValueError(f'Oversized or trailing gzip data: {member}')
+            plain.update(data)
+    if not stream.eof:
+        raise ValueError(f'Incomplete gzip member: {member}')
+    return plain.hexdigest(), dict(compressed_entry=member, compressed_sha256=packed.hexdigest())
+
+
 def inspect_jar(path, entry, expected):
     outer = digest(path)
     with zipfile.ZipFile(path) as jar:
         scanned, extra = outer, {}
-        if entry:
-            member, _, leaf = entry.rpartition('/')
-            virtual = member.endswith('.gz')
-            if virtual and (not leaf or leaf != member.split('/')[-1][:-3] or entry in jar.namelist()):
-                raise ValueError(f'Invalid or ambiguous gzip path: {entry}')
-            source = member if virtual else entry
-            if (jar.namelist().count(source) != 1 or set(entry.split('/')) & {'', '.', '..'}
+        if '.gz/' in entry:
+            scanned, extra = gzip_entry(jar, entry)
+        elif entry:
+            if (jar.namelist().count(entry) != 1 or set(entry.split('/')) & {'', '.', '..'}
                     or '\\' in entry):
-                raise ValueError(f'Missing, unsafe or ambiguous archive entry: {source}')
-            with jar.open(source) as stream:
+                raise ValueError(f'Missing, unsafe or ambiguous archive entry: {entry}')
+            with jar.open(entry) as stream:
                 scanned = entry_digest(stream)
-            if virtual:
-                extra = dict(compressed_entry=member, compressed_sha256=scanned)
-                with jar.open(member) as stream, gzip.GzipFile(fileobj=stream, mode='rb') as content:
-                    scanned = entry_digest(content)
         if scanned != expected:
             raise ValueError(f'Scan digest mismatch for {path.name} {entry}')
         markers = sorted(name for name in jar.namelist() if name.endswith(MARKERS))
@@ -78,22 +107,31 @@ def evidence(dep, repository):
     if repository.resolve() not in path.parents:
         return dict(evidence='OUTSIDE_REPOSITORY')
     if not dep.get('sha256'):
+        if '.gz/' in suffix:
+            raise ValueError('Missing decompressed payload digest')
         return dict(evidence='NO_DIGEST')
-    return inspect_jar(path, suffix.lstrip('/'), dep['sha256'])
+    return inspect_jar(path, suffix.removeprefix('/'), dep['sha256'])
 
 
 def collect(dependencies, repository):
     rows = []
-    hashes = {dep.get('filePath'): dep['sha256'] for dep in dependencies if dep.get('sha256')}
+    hashes = {}
+    for row in dependencies:
+        hashes.setdefault(row.get('filePath'), []).append(row.get('sha256'))
     for dep in dependencies:
         if not dep.get('vulnerabilities'):
             continue
         proof = evidence(dep, repository)
         if proof['evidence'] == 'EMBEDDED_ENTRY':
             outer = dep['filePath'].removesuffix('/' + proof['entry'])
-            if outer in hashes and hashes[outer] != proof['jar_sha256']:
+            if outer in hashes and hashes[outer] != [proof['jar_sha256']]:
                 raise ValueError(f"Outer JAR digest mismatch for {dep['fileName']}")
             proof['outer_digest_in_scan'] = outer in hashes
+            if 'compressed_entry' in proof:
+                member = outer + '/' + proof['compressed_entry']
+                if outer not in hashes or (member in hashes and hashes[member] != [proof['compressed_sha256']]):
+                    raise ValueError(f"Missing outer JAR or mismatched gzip digest for {dep['fileName']}")
+                proof['compressed_digest_in_scan'] = member in hashes
         for finding in dep['vulnerabilities']:
             # One dependency can carry multiple candidate CPEs. Only the
             # scanner's per-vulnerability match flag identifies a matched range.

@@ -14,6 +14,34 @@
     <description>Ddd4j Boot MQ rocketmq Spring Boot AutoConfiguration (thin adapter over ddd4j-mq-rocketmq)
     </description>
 
+    <properties>
+        <rocketmq-otel.version>1.67.0</rocketmq-otel.version>
+    </properties>
+
+    <!-- RocketMQ 传递引入的导出器，须与 SDK 同一版本，避免链接已移除的内部类。 -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${rocketmq-otel.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-exporter-prometheus</artifactId>
+                <version>${rocketmq-otel.version}-alpha</version>
+            </dependency>
+            <!-- OkHttp 5.5.0 使用 Okio.socket，RocketMQ 的旧版 Okio 不提供该方法。 -->
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>3.18.1</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>io.ddd4j.boot</groupId>
