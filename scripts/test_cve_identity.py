@@ -95,3 +95,30 @@ class IdentityTest(unittest.TestCase):
     def test_another_version_of_the_implementation_blocks_correction(self):
         self.graph.add('org.apache.rocketmq:rocketmq-client@4.9.0')
         self.assertFalse(self.matches())
+
+    def test_runtime_scan_requires_each_exact_licensed_binary(self):
+        from cve_identity import runtime_coverage
+        pins = Path(__file__).resolve().parents[1] / 'config/license-runtime-sha256.tsv'
+        entries = []
+        for line in pins.read_text().splitlines():
+            if not line or line.startswith('#'):
+                continue
+            gav, _, sha = line.split('\t')
+            group, name, version = gav.split(':')
+            entries.append(dict(fileName=f'{name}-{version}.jar', sha256=sha,
+                                packages=[dict(id=f'pkg:maven/{group}/{name}@{version}')]))
+        self.assertEqual(4, len(runtime_coverage(entries)))
+        for bad in [entries[1:], entries + entries[:1], entries[:-1] + [dict(entries[-1], sha256='0' * 64)],
+                    entries[:-1] + [dict(entries[-1], packages=[])]]:
+            with self.assertRaises(ValueError):
+                runtime_coverage(bad)
+
+    def test_go_advisory_requires_the_exact_upstream_reference(self):
+        cpe = 'cpe:2.3:a:opentelemetry:opentelemetry:1.19.0:*:*:*:*:*:*:*'
+        self.dep['vulnerabilityIds'] = [dict(id=cpe)]
+        self.rule['cpe'] = cpe
+        self.rule['cve'] = self.v['name'] = 'CVE-2026-39883'
+        self.assertFalse(self.matches())
+        self.v['references'] = [dict(url='https://github.com/open-telemetry/opentelemetry-go/'
+                                         'security/advisories/GHSA-9h8m-3fm2-qjrq')]
+        self.assertFalse(self.matches())

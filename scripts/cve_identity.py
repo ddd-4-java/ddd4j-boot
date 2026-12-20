@@ -20,6 +20,37 @@ def packages(dep):
     return {item['id'] for item in dep.get('packages', [])}
 
 
+def runtime_coverage(deps):
+    """Require each license-pinned runtime JAR in the actual scanner input."""
+    pins = POLICY.with_name('license-runtime-sha256.tsv')
+    covered = {}
+    for line in pins.read_text(encoding='utf-8').splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        coordinate, _, expected = line.split('\t')
+        group, artifact, version = coordinate.split(':')
+        purl = f'pkg:maven/{group}/{artifact}@{version}'
+        name = f'{artifact}-{version}.jar'
+        matches = [d for d in deps if d.get('fileName') == name or purl in packages(d)]
+        if len(matches) != 1 or matches[0].get('fileName') != name or purl not in packages(matches[0]):
+            raise ValueError(f'Missing or ambiguous runtime scan entry: {coordinate}')
+        if not re.fullmatch('[0-9a-f]{64}', expected) or matches[0].get('sha256') != expected:
+            raise ValueError(f'Runtime scan digest mismatch: {coordinate}')
+        if coordinate in covered:
+            raise ValueError(f'Duplicate runtime pin: {coordinate}')
+        covered[coordinate] = expected
+    if len(covered) != 4:
+        raise ValueError('Expected three COLA artifacts and Connector/J')
+    return covered
+
+
+def record_coverage(directory):
+    report = directory / REPORT
+    covered = runtime_coverage(json.loads(report.read_bytes())['dependencies'])
+    record = dict(report_sha256=digest(report), jars=covered)
+    (directory / 'runtime-coverage.json').write_text(json.dumps(record, indent=2) + '\n')
+
+
 def eligible(dep, finding, rule, parents, graph, repository):
     """Missing or ambiguous identity leaves the original match in force."""
     if finding['name'] != rule['cve'] or rule['package'] not in packages(dep):
@@ -32,6 +63,12 @@ def eligible(dep, finding, rule, parents, graph, repository):
                if item.get('software', {}).get('vulnerabilityIdMatched') in ('true', True)]
     if matched != [json.loads(rule['matched_range'])]:
         return False
+    if 'opentelemetry:opentelemetry:' in rule['cpe']:
+        advisory = {'CVE-2026-24051': 'GHSA-9h8m-3fm2-qjrq',
+                    'CVE-2026-39883': 'GHSA-hfvc-g4fc-pqhx'}.get(finding['name'])
+        base = 'https://github.com/open-telemetry/opentelemetry-go/security/advisories/'
+        if not advisory or not any(r.get('url') == base + advisory for r in finding.get('references', [])):
+            return False
     path = dep.get('filePath', '').partition('.jar')[0] + '.jar'
     parent = parents.get(path)
     if not parent or parent.get('sha256') != rule['jar_sha256'] or rule['container'] not in packages(parent):
@@ -170,6 +207,7 @@ def verify(root):
         raise ValueError('Changed review inputs or selectors')
     raw = json.loads((root / 'cve' / REPORT).read_bytes())
     reviewed = json.loads((dest / REPORT).read_bytes())
+    record_coverage(dest)
     reconcile(raw, reviewed, review['approved'])
     stats = dict(reviewed_sha256=digest(dest / REPORT), original=len(inventory(raw)[2]),
                  corrected=len(review['approved']), remaining=len(inventory(reviewed)[2]))
@@ -179,7 +217,9 @@ def verify(root):
 
 if __name__ == '__main__':
     action, directory = sys.argv[1:]
-    if action == 'prepare':
+    if action == 'coverage':
+        record_coverage(Path(directory))
+    elif action == 'prepare':
         prepare(Path(directory), Path.home() / '.m2/repository')
     elif action == 'verify':
         verify(Path(directory))
