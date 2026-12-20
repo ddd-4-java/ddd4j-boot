@@ -18,6 +18,9 @@ class ScanCveTest(unittest.TestCase):
         self.root = Path(tmp.name).resolve()
         (self.root / "scripts").mkdir()
         shutil.copyfile(SCRIPT, self.root / "scripts/scan-cve.sh")
+        dependencies = self.root / "scripts/dependencies"
+        dependencies.mkdir()
+        shutil.copy(SCRIPT.parent / "dependencies/check_dependencies.py", dependencies)
         self.report_dir = self.root / "quality reports"
         self.report = self.report_dir / "cve/dependency-check-report.json"
         self.trace = self.root / "invocation"
@@ -45,7 +48,8 @@ esac
 case "${TEST_RESULT:-ok}" in
   no-report) exit 0 ;;
   empty) : > "$output/dependency-check-report.json" ;;
-  *) echo '{}' > "$output/dependency-check-report.json" ;;
+  empty-json) echo '{}' > "$output/dependency-check-report.json" ;;
+  *) echo '{"scanInfo":{"engineVersion":"13.1.0","dataSource":[{"name":"NVD API Last Modified","timestamp":"2026-12-19T00:00:00Z"}]},"dependencies":[{"fileName":"a.jar"}]}' > "$output/dependency-check-report.json" ;;
 esac
 if [[ "${TEST_RESULT:-ok}" == "blocked" ]]; then exit 19; fi
 """, encoding="utf-8")
@@ -87,7 +91,7 @@ if [[ "${TEST_RESULT:-ok}" == "blocked" ]]; then exit 19; fi
         for arg in ("-Pddd4j-release-cve", "-DnvdApiKeyEnvironmentVariable=NVD_API_KEY",
                     "-DfailBuildOnCVSS=7", "-Dformat=ALL",
                     "-DoutputDirectory=" + str(self.report.parent),
-                    "org.owasp:dependency-check-maven:12.2.2:aggregate"):
+                    "org.owasp:dependency-check-maven:13.1.0:aggregate"):
             self.assertIn(arg, args)
         self.assertFalse(any(a.startswith("-DnvdApiKey=") for a in args))
 
@@ -128,7 +132,7 @@ if [[ "${TEST_RESULT:-ok}" == "blocked" ]]; then exit 19; fi
 
     def test_failures_and_stale_or_empty_reports_cannot_pass(self):
         current = self.jdk("17.0.12")
-        for outcome in ("no-report", "empty", "blocked"):
+        for outcome in ("no-report", "empty", "empty-json", "blocked"):
             with self.subTest(outcome=outcome):
                 self.report.parent.mkdir(parents=True, exist_ok=True)
                 self.report.write_text("stale", encoding="utf-8")
