@@ -1,5 +1,7 @@
 package io.ddd4j.boot.monitor;
 
+import ch.qos.logback.classic.LoggerContext;
+import ch.qos.logback.core.Context;
 import io.ddd4j.extension.monitor.config.BaseMonitorProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -19,6 +21,14 @@ class Ddd4jMonitorBootAutoConfigurationTest {
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(Ddd4jMonitorBootAutoConfiguration.class));
+
+    @Test
+    void shouldResolvePatchedReceiverAndCompatibleConfigurationLock() throws NoSuchMethodException {
+        // 1.4.14 修复接收器，当前 Boot 编译时依赖返回 Object 的锁方法。
+        assertThat(LoggerContext.class.getPackage().getImplementationVersion()).isEqualTo("1.4.14");
+        assertThat(Context.class.getPackage().getImplementationVersion()).isEqualTo("1.4.14");
+        assertThat(LoggerContext.class.getMethod("getConfigurationLock").getReturnType()).isEqualTo(Object.class);
+    }
 
     @Test
     void defaultAssemblyShouldBindMonitorProperties() {
