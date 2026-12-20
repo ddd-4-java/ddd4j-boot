@@ -164,6 +164,7 @@ CLAUDE.md
 ### Development tools ###
 .fastRequest
 *.json
+!/config/cve-mybatis-sample.json
 !cloud-agents-server/agents/maternal-recovery.json
 qodana.yaml
 
