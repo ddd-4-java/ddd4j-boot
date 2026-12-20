@@ -315,6 +315,25 @@ catalog_request "$base/orders/T001"
 
 </details>
 
+<details>
+<summary><strong>可选 · 在 MVC 中分页查商品，验证批量改价回滚</strong></summary>
+
+保持 MVC 应用运行，在刚才的请求终端继续操作。先查第一页，再把 `S1` 的售价改为 1,600 分。第二次调价同时提交 `S1` 和不存在的 `missing`，检查整批变更是否被拒绝。
+
+```bash
+catalog_request "$base/goods?page=1&size=10&name=Lun"
+catalog_request -X PUT "$base/goods/LUNCH/skus/prices" -d '{"prices":{"S1":1600}}'
+catalog_request -X PUT "$base/goods/LUNCH/skus/prices" -d '{"prices":{"S1":20,"missing":50}}'
+catalog_request "$base/goods/LUNCH"
+catalog_request "$base/orders/T001"
+```
+
+预期状态码为 `200 200 404 200 200`。第一页的 `data.records[0].spuCode` 为 `LUNCH`。第二次调价返回 `404` 后，商品的 `data.skus[0].salePriceCent` 仍是 `"1600"`。订单 `T001` 保留下单时的单价 `data.items[0].unitPriceCent = "1250"`，总额 `data.grossAmountCent` 仍是 `"2500"`。
+
+[分页与调价接口](ddd4j-boot-samples/ddd4j-boot-sample-adapter-http/src/main/java/io/ddd4j/boot/sample/trade/adapter/http/spring/CatalogManagementController.java) · [价格与订单快照测试](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/test/java/io/ddd4j/boot/sample/catalog/CatalogRequests.java)
+
+</details>
+
 ### 用 WebFlux 和 R2DBC 对比两种查询
 
 在第一个终端按 `Ctrl+C` 停止 MVC 应用并移除临时库。运行以下命令，启动独立的 CQRS 示例。
