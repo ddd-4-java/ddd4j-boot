@@ -194,3 +194,50 @@ class IdentityTest(unittest.TestCase):
             other = artifact.replace('@1.25.0', '@1.26.0')
             self.assertFalse(exact_versions(container, rule, coordinates | {other}))
             self.assertFalse(exact_versions(container, rule, coordinates - {artifact}))
+
+    def test_implementation_needs_a_unique_scan_record_and_real_binary(self):
+        from collections import Counter
+        from cve_identity import implementation_verified
+
+        required = 'com.aliyun.openservices:ons-client@2.0.11.Final'
+        scanned = Counter([required])
+        self.assertTrue(implementation_verified(required, scanned, self.parents, self.repo))
+        for entries in ([], [required, required], [required, 'com.aliyun.openservices:ons-client@1.0']):
+            self.assertFalse(implementation_verified(required, Counter(entries), self.parents, self.repo))
+        for record in (None, dict(self.parent, packages=[]), dict(self.parent, sha256='a' * 64),
+                       dict(self.parent, relatedDependencies=[self.parent])):
+            self.assertFalse(implementation_verified(required, scanned, {str(self.jar): record}, self.repo))
+        self.jar.write_bytes(b'different')
+        self.assertFalse(implementation_verified(required, scanned, self.parents, self.repo))
+
+    def test_missing_digest_or_grouped_parent_blocks_correction(self):
+        for dep in (self.dep, self.parent):
+            digest = dep.pop('sha256')
+            self.assertFalse(self.matches())
+            dep['sha256'] = digest
+        self.parent['relatedDependencies'] = [dict(fileName='peer.jar', sha256='a' * 64)]
+        self.assertFalse(self.matches())
+
+    def test_different_package_cannot_share_an_approved_product(self):
+        for dep in (self.dep, self.parent):
+            dep['packages'].append(dict(id='pkg:maven/org.apache.rocketmq/rocketmq-broker@4.9.0'))
+            self.assertFalse(self.matches())
+            dep['packages'].pop()
+
+    def test_snapshot_may_only_have_one_matching_timestamp_alias(self):
+        from cve_identity import exact_package
+
+        base = 'pkg:maven/io.ddd4j/ddd4j-extension-pf4j@3.0.x.20260630-'
+        version = base + 'SNAPSHOT'
+        alias = base + '20261216.072805-17'
+
+        def check(*values):
+            return exact_package(dict(packages=[dict(id=v) for v in values]), version)
+
+        self.assertTrue(check(version))
+        self.assertTrue(check(version, alias))
+        self.assertFalse(check(alias))
+        self.assertFalse(check(version, alias, base + '20261217.072805-18'))
+        self.assertFalse(check(version, alias.replace('3.0.x', '3.1.x')))
+        self.assertFalse(check(version, alias.replace('io.ddd4j', 'other')))
+        self.assertFalse(check(version, alias + '-classifier'))
