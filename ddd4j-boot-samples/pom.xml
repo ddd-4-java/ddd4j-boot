@@ -31,6 +31,7 @@
                 <artifactId>thymeleaf</artifactId>
                 <version>${thymeleaf.version}</version>
             </dependency>
+            <!-- Upstream version baseline only. The samples use the rebuilt resource JAR. -->
             <dependency>
                 <groupId>org.webjars</groupId>
                 <artifactId>swagger-ui</artifactId>
@@ -46,6 +47,7 @@
 
     <modules>
         <!-- 商品交易共享模块，使用本线 Java 8 与 javax API。 -->
+        <module>ddd4j-boot-sample-swagger-ui</module>
         <module>ddd4j-boot-sample-client</module>
         <module>ddd4j-boot-sample-domain</module>
         <module>ddd4j-boot-sample-app</module>

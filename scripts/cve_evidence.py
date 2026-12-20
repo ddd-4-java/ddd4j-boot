@@ -10,6 +10,10 @@ import zlib
 
 # Presence is evidence of packaging only, not of runtime reachability.
 MARKERS = (
+    'org/apache/zookeeper/ZooKeeper.class',
+    'org/apache/zookeeper/server/ZooKeeperServer.class',
+    'org/apache/zookeeper/server/quorum/QuorumPeer.class',
+    'com/ctrip/framework/apollo/ConfigService.class',
     'org/pf4j/util/Unzip.class',
     'org/pf4j/DefaultPluginManager.class',
     'org/redisson/Redisson.class',
