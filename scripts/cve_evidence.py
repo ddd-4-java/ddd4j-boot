@@ -1,4 +1,5 @@
 """Record the binaries behind Dependency-Check findings, without changing its verdict."""
+import gzip
 import hashlib
 import json
 import os
@@ -8,6 +9,8 @@ import zipfile
 
 # Presence is evidence of packaging only, not of runtime reachability.
 MARKERS = (
+    'org/pf4j/util/Unzip.class',
+    'org/pf4j/DefaultPluginManager.class',
     'org/redisson/Redisson.class',
     'org/apache/ibatis/io/Resources.class',
     'com/baomidou/mybatisplus/core/MybatisConfiguration.class',
@@ -30,15 +33,41 @@ def digest(path):
     return sha.hexdigest()
 
 
+def entry_digest(stream):
+    sha = hashlib.sha256()
+    size = 0
+    for block in iter(lambda: stream.read(1024 * 1024), b''):
+        size += len(block)
+        if size > 64 * 1024 * 1024:
+            raise ValueError('Archive entry exceeds evidence size limit')
+        sha.update(block)
+    return sha.hexdigest()
+
+
 def inspect_jar(path, entry, expected):
     outer = digest(path)
     with zipfile.ZipFile(path) as jar:
-        scanned = hashlib.sha256(jar.read(entry)).hexdigest() if entry else outer
+        scanned, extra = outer, {}
+        if entry:
+            member, _, leaf = entry.rpartition('/')
+            virtual = member.endswith('.gz')
+            if virtual and (not leaf or leaf != member.split('/')[-1][:-3] or entry in jar.namelist()):
+                raise ValueError(f'Invalid or ambiguous gzip path: {entry}')
+            source = member if virtual else entry
+            if (jar.namelist().count(source) != 1 or set(entry.split('/')) & {'', '.', '..'}
+                    or '\\' in entry):
+                raise ValueError(f'Missing, unsafe or ambiguous archive entry: {source}')
+            with jar.open(source) as stream:
+                scanned = entry_digest(stream)
+            if virtual:
+                extra = dict(compressed_entry=member, compressed_sha256=scanned)
+                with jar.open(member) as stream, gzip.GzipFile(fileobj=stream, mode='rb') as content:
+                    scanned = entry_digest(content)
         if scanned != expected:
             raise ValueError(f'Scan digest mismatch for {path.name} {entry}')
         markers = sorted(name for name in jar.namelist() if name.endswith(MARKERS))
     return dict(evidence='EMBEDDED_ENTRY' if entry else 'JAR', jar_sha256=outer,
-                entry=entry, entry_sha256=scanned if entry else None, markers=markers)
+                entry=entry, entry_sha256=scanned if entry else None, markers=markers, **extra)
 
 
 def evidence(dep, repository):
