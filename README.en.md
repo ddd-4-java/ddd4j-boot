@@ -129,7 +129,7 @@ In the same shell, run `java -cp "$target:$cp" OrderDemo retry`. The second call
 
 ### Spring MVC order endpoints · Source reference
 
-These endpoints use a separate order model and require the older DDD4J order components with `io.ddd4j.sample.order.application`. If your snapshot exposes only `io.ddd4j.sample.order.app`, use the domain example above to exercise payment.
+These endpoints use a separate order model. The controller imports `io.ddd4j.sample.order.application.OrderApplicationService` from the legacy `ddd4j-sample-order-application` module. DDD4J 2.0.x uses the `io.ddd4j.sample.app` package in [`ddd4j-sample-app`](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x/ddd4j-samples/ddd4j-sample-app), so that module cannot directly replace the legacy dependency. Snapshots that expose only `io.ddd4j.sample.order.app` also lack the required class. To try payment locally, start with the [price example](#quickstart) and then run `OrderDemo`.
 
 [OrderBootApplication](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderBootApplication.java) uses in-memory storage by default. The payment endpoint takes the order ID and an `Idempotency-Key` header. It calculates the total from the order lines.
 
