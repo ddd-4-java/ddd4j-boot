@@ -102,6 +102,11 @@ def eligible(dep, finding, rule, parents, graph, repository):
                if item.get('software', {}).get('vulnerabilityIdMatched') in ('true', True)]
     if matched != [json.loads(rule['matched_range'])]:
         return False
+    if 'avro_project:avro:' in rule['cpe']:
+        advisory = 'https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45'
+        if finding['name'] != 'CVE-2023-37475' or not any(
+                r.get('url') == advisory for r in finding.get('references', [])):
+            return False
     if 'opentelemetry:opentelemetry:' in rule['cpe']:
         if not java_otel_identity(rule, dep, finding, matched[0]):
             return False
@@ -132,6 +137,10 @@ def eligible(dep, finding, rule, parents, graph, repository):
         return False
     if any('Controller' in marker or 'GrpcServer' in marker or '/ibatis/' in marker
            or '/mybatisplus/' in marker for marker in proof['markers']):
+        return False
+    if 'pf4j_project:pf4j:' in rule['cpe'] and (
+            rule['implementations'] != 'org.pf4j:pf4j@3.15.0'
+            or any('/pf4j/' in marker for marker in proof['markers'])):
         return False
     return True
 
@@ -171,6 +180,15 @@ def reconcile(raw, reviewed, approved):
         raise ValueError('Changed NVD data, inventory, scores or unexpected difference in findings')
 
 
+def verified_pf4j(deps):
+    prefix = 'pkg:maven/org.pf4j/pf4j@'
+    cores = [d for d in deps if any(pkg.startswith(prefix) for pkg in packages(d))
+             or d.get('fileName') == 'pf4j-3.15.0.jar']
+    return (len(cores) == 1 and cores[0].get('fileName') == 'pf4j-3.15.0.jar'
+            and packages(cores[0]) == {prefix + '3.15.0'}
+            and cores[0].get('sha256') == 'b56717cb6b864cc6b5a7c04b381861ea874805471bab43e8c6a2fe553aa8973d')
+
+
 def derive(root, repository):
     source = root / 'cve' / REPORT
     raw = json.loads(source.read_bytes())
@@ -202,6 +220,8 @@ def derive(root, repository):
                 continue
             products = {pkg.partition('@')[0] for pkg in scanned}
             cpe = matched[0]['cpe']
+            if 'pf4j_project:pf4j:' in cpe and not verified_pf4j(deps):
+                continue
             if 'opentelemetry:opentelemetry:' in cpe:
                 container = matched[0]['container'].removeprefix('pkg:maven/').replace('/', ':')
                 if not exact_versions(container, matched[0], scanned):

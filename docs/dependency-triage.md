@@ -77,3 +77,16 @@ Java 工件与其他语言 SDK 可能被映射到同一个产品名。Go SDK 的
 - [Node.js 的 CVE-2026-54285](https://github.com/open-telemetry/opentelemetry-js/security/advisories/GHSA-8988-4f7v-96qf)
 
 只有本线表中固定的 Java JAR、文件摘要、公告、上游安全公告的完整链接和目标平台全部吻合，扫描报告及 SBOM 也确认 Java API 与 SDK 的确切版本时，才能生成逐文件复核项。新增版本先逐个检查 JAR 内的 Java 类、嵌套库及本机代码。目标平台不明、出现其他候选产品、同坐标多版本或 Java 平台公告时，保留原始结果。发布仍以实际复扫和完整对账为准。
+
+## 扩展与示例的取证
+
+对 `.js.gz` 保留外层 JAR、压缩成员和解压内容的 SHA-256。遇到路径歧义、解压错误、超出 64 MiB 或摘要不符时取证失败。相同脚本的明文与压缩命中均计入报告。
+
+按各分支实际扫描结果维护 `config/cve-product-identities.tsv`。以下判断仅适用于表内精确版本、文件和公告组合。
+
+- PF4J 扩展与 Spring 适配包不提供核心插件加载器。需在报告中确认唯一的 PF4J 3.15.0 核心包及其摘要，并排除包含核心实现的适配包。参见 [PF4J 解压路径修复](https://github.com/pf4j/pf4j/commit/20c2f80089d1ea779e22c2de5f109a0bce4e1b14)。
+- RocketMQ 协议模型和 Spring 启动器不含 Broker、Controller 或 NameServer。沿用服务端存在即阻断纠错的约束。MyBatis R2DBC 适配器需同时核对 MyBatis 与 MyBatis-Plus 的真实版本。
+- Pulsar 内嵌的 Apache Avro Protobuf Java 模块与 [Hamba Go 公告](https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45) 涉及的实现不同。只有内外摘要和公告链接同时符合才允许纠错。
+- Easy4J 的 `dozer-extra-converters` 仅包含额外转换器，`CVE-2014-9515` 的版本范围到 Dozer 5.5.1 为止。纠错要求依赖图与扫描报告同时包含 `dozer-core` 6.5.2。
+
+若依赖图含多个版本、扫描给出多个候选产品或仅有项目 POM，保留原命中。不能用示例范围、可达性猜测或本地复核结论放行。
