@@ -34,6 +34,10 @@
 | [CVE-2026-102477](https://github.com/eclipse-vertx/vertx-grpc/security/advisories/GHSA-4wvq-75mw-q6cg) | 1 | 公告对应 `vertx-grpc-server`，全仓图中未引入。被匹配的是 `vertx-core:5.1.10`。 |
 | [CVE-2023-6378](https://logback.qos.ch/news-archive.html) | 1 | `rocketmq-logback-classic:1.0.1` 内含 Logback 1.3.5 和接收器。风险取决于接收器启用和网络可达性。外层 BOM 管理的 Logback 不会替换这些类。 |
 
+## 许可证复核
+
+核对 `licenses/THIRD-PARTY.txt` 的完整声明、`sbom/ddd4j-sbom.json` 的依赖关系与 `config/license-selections.tsv` 中的精确版本。多许可证组件只能选择报告确实列出的独立许可。名称中含 MIT、Apache 或 EPL 的附条件条款不能按片段通过。GPL2、GPLv2 等紧凑写法也要检查。
+
 ## COLA 与 MySQL
 
 `scripts/verify-license-policy.sh` 将四个运行依赖的 POM 声明与 `config/license-runtime-evidence.tsv` 比对，并生成 `licenses/runtime-artifacts.json`。本地使用非默认 Maven 仓库时，设置 `DDD4J_RUNTIME_REPOSITORY` 为解析这些依赖的仓库根目录。完整 SBOM 与 `licenses/THIRD-PARTY.txt` 仍须通过原有检查。
