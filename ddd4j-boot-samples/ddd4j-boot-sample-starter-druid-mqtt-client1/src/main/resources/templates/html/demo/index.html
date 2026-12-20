@@ -7,44 +7,16 @@
 <body>
 
 <span shiro:authenticated="true">
-      <span>欢迎您：<span th:text="${session.mySessionAttribute}"></span></span>
+      <span>欢迎您：<span th:text="${session?.mySessionAttribute}"></span></span>
 </span>
 
 <br/>
 
-/*
-* ======================================================================
-* See javadoc API for class org.thymeleaf.context.IContext
-* ======================================================================
-*/
-
-${#ctx.locale}
-${#ctx.variableNames}
-
-/*
-* ======================================================================
-* See javadoc API for class org.thymeleaf.context.IWebContext
-* ======================================================================
-*/
-
-${#ctx.request}
-${#ctx.response}
-${#ctx.session}
-${#ctx.servletContext}
-
-<p th:text="${session.mySessionAttribute}" th:unless="${session == null}">[...]</p>
+<p th:text="${session?.mySessionAttribute}" th:unless="${session == null}">[...]</p>
 <table>
     <tr>
-        <th align="center">My context attribute</th>
-        <!-- Retrieves the ServletContext attribute 'myContextAttribute' -->
-        <td th:text="${#servletContext.getAttribute('myContextAttribute')}">42</td>
-    </tr>
-    <tr>
-        <th>ServletContext attributes</th>
-    </tr>
-    <tr th:each="attr : ${#servletContext.getAttributeNames()}">
-        <td th:text="${attr}">javax.servlet.context.tempdir</td>
-        <td th:text="${#servletContext.getAttribute(attr)}">/tmp</td>
+        <th scope="row">myContextAttribute</th>
+        <td th:text="${myContextAttribute != null ? myContextAttribute : application?.myContextAttribute}">42</td>
     </tr>
 </table>
 <div id="page-content">
