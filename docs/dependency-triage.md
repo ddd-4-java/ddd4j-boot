@@ -34,6 +34,14 @@
 | [CVE-2026-102477](https://github.com/eclipse-vertx/vertx-grpc/security/advisories/GHSA-4wvq-75mw-q6cg) | 1 | 公告对应 `vertx-grpc-server`，全仓图中未引入。被匹配的是 `vertx-core:5.1.10`。 |
 | [CVE-2023-6378](https://logback.qos.ch/news-archive.html) | 1 | `rocketmq-logback-classic:1.0.1` 内含 Logback 1.3.5 和接收器。风险取决于接收器启用和网络可达性。外层 BOM 管理的 Logback 不会替换这些类。 |
 
+## 许可证复核
+
+核对 `licenses/THIRD-PARTY.txt` 的完整声明、`sbom/ddd4j-sbom.json` 的依赖关系与 `config/license-selections.tsv` 中的精确版本。多许可证组件只能选择报告确实列出的独立许可。名称中含 MIT、Apache 或 EPL 的附条件条款不能按片段通过。GPL2、GPLv2 等紧凑写法也要检查。
+
+### Logback 接收器与启动兼容性
+
+本线使用 Logback 1.4.14，保留 `LoggerContext.getConfigurationLock()` 的 Object 返回类型。[上游版本说明](https://logback.qos.ch/news-archive.html)记录了接收器修复。运行 `./mvnw -pl :ddd4j-boot-extension-monitor -am clean test` 检查两个实际装载的 JAR 和锁方法。该版本 POM 的 EPL 1.0 与 LGPL 声明仍须按现行策略阻断，不能套用其他版本的 EPL 2.0 选择。
+
 ## COLA 与 MySQL
 
 `scripts/verify-license-policy.sh` 将四个运行依赖的 POM 声明与 `config/license-runtime-evidence.tsv` 比对，并生成 `licenses/runtime-artifacts.json`。本地使用非默认 Maven 仓库时，设置 `DDD4J_RUNTIME_REPOSITORY` 为解析这些依赖的仓库根目录。完整 SBOM 与 `licenses/THIRD-PARTY.txt` 仍须通过原有检查。
@@ -54,10 +62,18 @@ Verify 默认用 13.1.0 扫描。推送提交说明含 `[odc-compare]` 时，在
 
 `config/license-runtime-sha256.tsv` 逐坐标固定 Maven Central 发布的 POM、JAR 摘要。变更时从 [Maven Central](https://repo.maven.apache.org/maven2/) 独立取得两个原件，核对版本、许可声明、实际依赖边与 SHA-256。不要将本机缓存的值直接写回。摘要一致仅证明原件一致，不能解除许可阻断。
 
-## 扫描覆盖与跨语言匹配
+## 扫描覆盖
 
 发布和周度任务均启用 `ddd4j-release-cve`。Dependency-Check 的聚合目标读取各子项目的插件配置。仅修改根项目的 `skip` 会遗漏扩展和部分示例。普通构建仍跳过该插件，扫描凭据仅从 `NVD_API_KEY` 读取。
 
 发布验收对照 `config/license-runtime-sha256.tsv`，要求原始报告与复扫报告分别列出三个 COLA 构件和 Connector/J 的 Maven 坐标、文件名与精确摘要。查看各目录的 `runtime-coverage.json`。这只证明四个运行构件参与了扫描，许可证策略仍然独立执行。
 
-[CVE-2026-24051](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-9h8m-3fm2-qjrq) 和 [CVE-2026-39883](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-hfvc-g4fc-pqhx) 指向 Go SDK 的主机资源检测。在存在相应命中的分支，逐个核对 Java 构件、其实际 API 版本和原始公告链接，沿用精确身份及复扫对账要求。其他 OpenTelemetry 公告不适用此结论。
+## OpenTelemetry 的实现与平台
+
+Java 工件与其他语言 SDK 可能被映射到同一个产品名。Go SDK 的主机资源检测公告仅适用于对应的 Go 实现。判断时核对单条漏洞命中的目标平台。以下公告分别针对不同语言。
+
+- Go 的 [CVE-2026-24051](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-9h8m-3fm2-qjrq)、[CVE-2026-39883](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-hfvc-g4fc-pqhx)、[CVE-2026-39882](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-w8rr-5gcm-pp58) 和 [CVE-2026-41178](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-5wrp-cwcj-q835)
+- [C++ 的 CVE-2026-44967](https://github.com/open-telemetry/opentelemetry-cpp/security/advisories/GHSA-5qhm-4rfp-qqvj)
+- [Node.js 的 CVE-2026-54285](https://github.com/open-telemetry/opentelemetry-js/security/advisories/GHSA-8988-4f7v-96qf)
+
+只有本线表中固定的 Java JAR、文件摘要、公告、上游安全公告的完整链接和目标平台全部吻合，扫描报告及 SBOM 也确认 Java API 与 SDK 的确切版本时，才能生成逐文件复核项。新增版本先逐个检查 JAR 内的 Java 类、嵌套库及本机代码。目标平台不明、出现其他候选产品、同坐标多版本或 Java 平台公告时，保留原始结果。发布仍以实际复扫和完整对账为准。
