@@ -129,7 +129,9 @@ In the same shell, run `java -cp "$target:$cp" OrderDemo retry`. The second call
 
 ### Spring MVC order endpoints · Source reference
 
-The [sample build](ddd4j-boot-samples/pom.xml) on this branch omits `ddd4j-boot-sample-order`. These endpoints use a separate order model. Maven cannot select this module with `-pl` at the repository root.
+These endpoints use a separate order model. The controller imports `io.ddd4j.sample.order.application.OrderApplicationService` from the legacy `ddd4j-sample-order-application` module. DDD4J 1.0.x uses the `io.ddd4j.sample.app` package in [`ddd4j-sample-app`](https://github.com/ddd-4-java/ddd4j/tree/feature/1.0.x/ddd4j-samples/ddd4j-sample-app), so that module cannot directly replace the legacy dependency. Snapshots that expose only `io.ddd4j.sample.order.app` also lack the required class. To try payment locally, start with the [price example](#quickstart) and then run `OrderDemo`.
+
+The [sample build](ddd4j-boot-samples/pom.xml) omits `ddd4j-boot-sample-order`. Maven cannot select this module with `-pl` at the repository root.
 
 [OrderBootApplication](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderBootApplication.java) uses in-memory storage by default. The payment endpoint takes the order ID and an `Idempotency-Key` header. It calculates the total from the order lines.
 
