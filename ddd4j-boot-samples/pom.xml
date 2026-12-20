@@ -26,6 +26,14 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 四个消息示例经 RocketMQ ACL 引入 SDK 子模块，沿用 Boot 适配层的 API 与 SDK 版本。 -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi3-ui</artifactId>
@@ -34,7 +42,7 @@
             <dependency>
                 <groupId>org.mongodb</groupId>
                 <artifactId>mongodb-driver-bom</artifactId>
-                <version>5.13.0</version>
+                <version>5.17.0</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
