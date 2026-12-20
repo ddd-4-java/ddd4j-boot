@@ -35,6 +35,7 @@ class PolicyTests(unittest.TestCase):
 
     def test_scan_keeps_pinned_and_excluded_components(self):
         command = checker.scan_command({'cvss_threshold': 7}, pathlib.Path('/tmp/reports'))
+        self.assertIn('org.owasp:dependency-check-maven:13.1.0:aggregate', command)
         self.assertIn('-DfailBuildOnCVSS=7', command)
         self.assertFalse(any(arg.startswith('-Dexcludes') for arg in command))
 
@@ -114,7 +115,7 @@ class PipelineTests(unittest.TestCase):
                     directory.mkdir(parents=True, exist_ok=True)
                     if not missing_reports:
                         (directory / 'dependency-check-report.html').write_text('<html></html>')
-                        (directory / 'dependency-check-report.json').write_text('{"dependencies": [{"fileName": "fixture.jar"}]}')
+                        (directory / 'dependency-check-report.json').write_text('{"scanInfo":{"engineVersion":"13.1.0","dataSource":[{"name":"NVD API Last Modified","timestamp":"2026-12-19T00:00:00Z"}]},"dependencies":[{"fileName":"fixture.jar"}]}')
                     if len(scans) == failed_scan_index:
                         code = 1
                 if fail_update and any(arg.endswith(':update-properties') for arg in command):
