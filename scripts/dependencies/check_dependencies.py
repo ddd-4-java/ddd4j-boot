@@ -48,6 +48,15 @@ def maven_command(root):
     return ['bash', './mvnw'] if (root / 'mvnw').is_file() else ['mvn']
 
 
+# Both Swagger UI bundles in the published 5.36.0 WebJar contain DOMPurify 3.4.17.
+# A missing RetireJS alert or a renamed nested file must not turn them green.
+AFFECTED_SWAGGER_DIGESTS = {
+    '12aa334cf5b1d5e97820be2135b3d13e6cfebf79ead63697d599474d93c25a7d',
+    'b164c5a22535e40dae08c00271674a67e437ec195098c55fcedf8ffac7ac3c88',
+    'db5966c52032af9bcac817121cc5e25889c1fa5ea31125e51b490efb9a9f72cf',
+}
+
+
 def validate_scan_report(path, threshold=7):
     """独立核对实际扫描输入和分值。仅在引擎成功退出后判定能否放行。"""
     report = json.loads(path.read_text())
@@ -66,6 +75,11 @@ def validate_scan_report(path, threshold=7):
     for dep in dependencies:
         if not isinstance(dep, dict) or not dep.get('fileName'):
             raise ValueError('扫描条目缺少文件名')
+        packages = {p['id'].partition('?')[0].lower() for p in dep.get('packages', [])}
+        if (str(dep.get('sha256')).lower() in AFFECTED_SWAGGER_DIGESTS or
+                packages.intersection({'pkg:maven/org.webjars/swagger-ui@5.36.0',
+                                       'pkg:javascript/dompurify@3.4.17'})):
+            raise ValueError(f"{dep['fileName']} 包含 DOMPurify 3.4.17，CVE-2026-144292 与 CVE-2026-140391")
         findings = dep.get('vulnerabilities', [])
         for package in dep.get('packages', []):
             expected = required.get(package['id'].partition('?')[0])
