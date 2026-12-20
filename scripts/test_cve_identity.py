@@ -1,0 +1,88 @@
+"""Regression tests for the strict tuple used by the second scan."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+
+from cve_identity import eligible, reconcile
+
+
+class IdentityTest(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.repo = Path(work.name)
+        self.jar = (self.repo / 'com/aliyun/openservices/ons-client/2.0.11.Final/ons-client-2.0.11.Final.jar')
+        self.jar.parent.mkdir(parents=True)
+        entry = 'META-INF/maven/org.apache.rocketmq/rocketmq-proto/pom.xml'
+        with zipfile.ZipFile(self.jar, 'w') as jar:
+            jar.writestr(entry, 'inner')
+        self.parent = dict(fileName=self.jar.name, filePath=str(self.jar),
+                           sha256=hashlib.sha256(self.jar.read_bytes()).hexdigest(),
+                           packages=[dict(id='pkg:maven/com.aliyun.openservices/ons-client@2.0.11.Final')])
+        matched = dict(id='cpe:2.3:a:apache:rocketmq:*:*:*:*:*:*:*:*', vulnerabilityIdMatched='true')
+        self.v = dict(name='CVE-2023-33246', cvssv3=dict(baseScore=9.8),
+                      vulnerableSoftware=[dict(software=matched)])
+        self.dep = dict(fileName='inner', filePath=str(self.jar) + '/' + entry,
+                        packages=[dict(id='pkg:maven/org.apache.rocketmq/rocketmq-proto@5.0.0-alpha12')],
+                        vulnerabilityIds=[dict(id='cpe:2.3:a:apache:rocketmq:5.0.0:alpha12:*:*:*:*:*:*')],
+                        vulnerabilities=[self.v], sha256=hashlib.sha256(b'inner').hexdigest())
+        self.impl = 'org.apache.rocketmq:rocketmq-client@5.5.0'
+        self.rule = dict(package=self.dep['packages'][0]['id'], container=self.parent['packages'][0]['id'],
+                         cve=self.v['name'], cpe=self.dep['vulnerabilityIds'][0]['id'],
+                         jar_sha256=self.parent['sha256'], entry=entry, scan_sha256=self.dep['sha256'],
+                         matched_range=json.dumps(matched), implementations=self.impl)
+        self.graph = {self.impl, 'com.aliyun.openservices:ons-client@2.0.11.Final'}
+        self.parents = {str(self.jar): self.parent}
+
+    def matches(self):
+        return eligible(self.dep, self.v, self.rule, self.parents, self.graph, self.repo)
+
+    def test_all_identity_fields_and_actual_implementation_are_required(self):
+        self.assertTrue(self.matches())
+        for field in self.rule:
+            with self.subTest(field=field):
+                original = self.rule[field]
+                self.rule[field] = '{}' if field == 'matched_range' else 'changed'
+                self.assertFalse(self.matches())
+                self.rule[field] = original
+        self.graph.add('org.apache.rocketmq:rocketmq-broker@4.9.0')
+        self.assertFalse(self.matches())
+        self.graph.clear()
+        self.assertFalse(self.matches())
+
+    def test_additional_product_or_range_cannot_be_removed(self):
+        self.dep['vulnerabilityIds'].append(dict(id='other'))
+        self.assertFalse(self.matches())
+        self.dep['vulnerabilityIds'].pop()
+        self.v['vulnerableSoftware'] *= 2
+        self.assertFalse(self.matches())
+
+    def test_missing_parent_or_changed_container_cannot_pass(self):
+        self.parents.clear()
+        self.assertFalse(self.matches())
+        self.parents[str(self.jar)] = self.parent
+        with zipfile.ZipFile(self.jar, 'a') as jar:
+            jar.writestr('changed', 'changed')
+        with self.assertRaises(ValueError):
+            self.matches()
+
+    def test_lost_findings_or_changed_inputs_block_the_second_scan(self):
+        self.dep['vulnerabilities'].append(dict(name='CVE-2026-9999', cvssv3=dict(baseScore=5.0)))
+        raw = dict(scanInfo=dict(engineVersion='13.1.0', dataSource=[
+            dict(name='NVD API Last Modified', timestamp='2026-12-19T00:00:00Z')]), dependencies=[self.dep])
+        after = copy.deepcopy(raw)
+        after['dependencies'][0]['vulnerabilities'].pop(0)
+        allowed = [('inner', self.dep['sha256'], self.v['name'])]
+        reconcile(raw, after, allowed)
+        for key in ('sha256', 'fileName', 'vulnerabilities'):
+            changed = copy.deepcopy(after)
+            del changed['dependencies'][0][key]
+            with self.assertRaises(ValueError):
+                reconcile(raw, changed, allowed)
+        after['scanInfo']['dataSource'][0]['timestamp'] = 'changed'
+        with self.assertRaises(ValueError):
+            reconcile(raw, after, allowed)

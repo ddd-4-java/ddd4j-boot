@@ -39,8 +39,8 @@ fi
 scanner=(
   ./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:13.1.0:aggregate
   -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
-  -Dformat=ALL -DoutputDirectory="${CVE_DIR}"
-  -DfailBuildOnCVSS=7 -DfailOnError=true -Dodc.outputDirectory="$CVE_DIR"
+  -Dformat=ALL
+  -DfailBuildOnCVSS=7 -DfailOnError=true
 )
 if [[ -n "${DDD4J_CVE_DATA_DIRECTORY:-}" ]]; then
   # Wrapper 直接启动 Maven，显式传参使各代 Maven 使用相同的缓存目录和请求间隔。
@@ -49,27 +49,56 @@ if [[ -n "${DDD4J_CVE_DATA_DIRECTORY:-}" ]]; then
 fi
 
 rm -rf "${CVE_DIR}" && mkdir -p "${CVE_DIR}"
-if [[ -z "${DDD4J_CVE_DATA_DIRECTORY:-}" ]]; then
-  "${scanner[@]}"
-else
-  # 仅记失败类型，日志正常输出，不复制到报告或漏洞库。
-  transient=$(mktemp)
-  trap 'rm -f "$transient"' EXIT
-  if "${scanner[@]}" 2>&1 | awk -v flag="$transient" '
-    /NVD Returned Status Code: (429|502|503|504|522)([^0-9]|$)/ { print "retry" > flag }
-    { print; fflush() }
-  '; then
-    :
+root=$(dirname "$CVE_DIR")
+reviewed="$root/cve-reviewed"
+rm -rf "$reviewed"
+raw=("${scanner[@]}" -DoutputDirectory="$CVE_DIR" -Dodc.outputDirectory="$CVE_DIR")
+run_raw_scan() (
+  if [[ -z "${DDD4J_CVE_DATA_DIRECTORY:-}" ]]; then
+    "${raw[@]}"
   else
-    status=$?
-    if [[ ! -s "$transient" || -e "$CVE_DIR/dependency-check-report.json" ]]; then
-      exit "$status"
+    # 仅记失败类型，日志正常输出，不复制到报告或漏洞库。
+    transient=$(mktemp)
+    trap 'rm -f "$transient"' EXIT
+    if "${raw[@]}" 2>&1 | awk -v flag="$transient" '
+      /NVD Returned Status Code: (429|502|503|504|522)([^0-9]|$)/ { print "retry" > flag }
+      { print; fflush() }
+    '; then
+      :
+    else
+      status=$?
+      if [[ ! -s "$transient" || -e "$CVE_DIR/dependency-check-report.json" ]]; then
+        exit "$status"
+      fi
+      echo "[WARN] Transient NVD failure without a JSON report. Retrying once in 60 seconds." >&2
+      sleep 60
+      "${raw[@]}"
     fi
-    echo "[WARN] Transient NVD failure without a JSON report. Retrying once in 60 seconds." >&2
-    sleep 60
-    "${scanner[@]}"
   fi
-fi
+)
+
+# 仅允许 Dependency-Check 自身的阈值错误进入身份复核，其他错误原样返回。
+reason=$(mktemp)
+trap 'rm -f "$reason"' EXIT
+result=0
+run_raw_scan 2>&1 | awk -v flag="$reason" '
+  /Failed to execute goal org[.]owasp:dependency-check-maven:13[.]1[.]0:aggregate/ { goal = 1 }
+  goal && /CVSS score greater than or equal to .7[.]0./ { print "threshold" > flag }
+  { print; fflush() }
+' || result=$?
 unset NVD_API_KEY
-python3 -B scripts/dependencies/check_dependencies.py --root . --validate-scan "$CVE_DIR/dependency-check-report.json"
-echo "[PASS] CVE reports generated in ${CVE_DIR}; CVSS 7.0 or higher blocks the build."
+if (( result == 0 )); then
+  python3 -B scripts/dependencies/check_dependencies.py --root . --validate-scan "$CVE_DIR/dependency-check-report.json"
+elif (( result == 1 )) && [[ -s "$reason" && -s "$CVE_DIR/dependency-check-report.json" ]]; then
+  python3 -B scripts/cve_identity.py prepare "$root"
+  status=0
+  "${scanner[@]}" -DautoUpdate=false -DoutputDirectory="$reviewed" -Dodc.outputDirectory="$reviewed" \
+    -DsuppressionFiles="$reviewed/exact.xml" -DfailBuildOnUnusedSuppressionRule=true || status=$?
+  python3 -B scripts/cve_identity.py verify "$root"
+  if (( status != 0 )); then
+    exit "$status"
+  fi
+else
+  exit "$result"
+fi
+echo "[PASS] Original CVE reports retained in ${CVE_DIR}. CVSS 7.0 or higher blocks the build."
