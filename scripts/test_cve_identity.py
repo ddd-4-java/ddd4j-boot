@@ -75,10 +75,11 @@ class IdentityTest(unittest.TestCase):
         raw = dict(scanInfo=dict(engineVersion='13.1.0', dataSource=[
             dict(name='NVD API Last Modified', timestamp='2026-12-19T00:00:00Z')]), dependencies=[self.dep])
         after = copy.deepcopy(raw)
-        after['dependencies'][0]['vulnerabilities'].pop(0)
+        dep = after['dependencies'][0]
+        dep['suppressedVulnerabilities'] = [dep['vulnerabilities'].pop(0)]
         allowed = [('inner', self.dep['sha256'], self.v['name'])]
         reconcile(raw, after, allowed)
-        for key in ('sha256', 'fileName', 'vulnerabilities'):
+        for key in ('sha256', 'fileName', 'vulnerabilities', 'suppressedVulnerabilities'):
             changed = copy.deepcopy(after)
             del changed['dependencies'][0][key]
             with self.assertRaises(ValueError):
@@ -86,3 +87,11 @@ class IdentityTest(unittest.TestCase):
         after['scanInfo']['dataSource'][0]['timestamp'] = 'changed'
         with self.assertRaises(ValueError):
             reconcile(raw, after, allowed)
+
+    def test_related_files_require_independent_product_evidence(self):
+        self.dep['relatedDependencies'] = [dict(fileName='peer.jar', sha256='a' * 64)]
+        self.assertFalse(self.matches())
+
+    def test_another_version_of_the_implementation_blocks_correction(self):
+        self.graph.add('org.apache.rocketmq:rocketmq-client@4.9.0')
+        self.assertFalse(self.matches())
