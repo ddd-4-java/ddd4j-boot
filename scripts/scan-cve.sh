@@ -89,9 +89,14 @@ run_raw_scan 2>&1 | awk -v flag="$reason" '
   { print; fflush() }
 ' || result=$?
 unset NVD_API_KEY
+if (( result == 0 )) || { (( result == 1 )) && [[ -s "$reason" && -s "$CVE_DIR/dependency-check-report.json" ]]; }; then
+  python3 -B scripts/cve_identity.py coverage "$CVE_DIR"
+else
+  exit "$result"
+fi
 if (( result == 0 )); then
   python3 -B scripts/dependencies/check_dependencies.py --root . --validate-scan "$CVE_DIR/dependency-check-report.json"
-elif (( result == 1 )) && [[ -s "$reason" && -s "$CVE_DIR/dependency-check-report.json" ]]; then
+else
   python3 -B scripts/cve_identity.py prepare "$root"
   status=0
   "${scanner[@]}" -DautoUpdate=false -DoutputDirectory="$reviewed" -Dodc.outputDirectory="$reviewed" \
@@ -100,7 +105,5 @@ elif (( result == 1 )) && [[ -s "$reason" && -s "$CVE_DIR/dependency-check-repor
   if (( status != 0 )); then
     exit "$status"
   fi
-else
-  exit "$result"
 fi
 echo "[PASS] Original CVE reports retained in ${CVE_DIR}. CVSS 7.0 or higher blocks the build."
