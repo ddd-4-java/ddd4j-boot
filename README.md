@@ -129,7 +129,9 @@ OrderPaidEvent
 
 ### Spring MVC 订单接口 · 源码参考
 
-这些接口使用独立的订单模型，依赖包含 `io.ddd4j.sample.order.application` 的旧版 DDD4J 订单组件。如果你的快照只提供 `io.ddd4j.sample.order.app`，请用上面的领域示例验证支付流程。订单 JDBC 组件还需解析 `io.github.easy4j:mybatis-enhance-extension:4.0.x.20260630-SNAPSHOT`。
+以下接口使用独立的订单模型。控制器从旧版 `ddd4j-sample-order-application` 导入 `io.ddd4j.sample.order.application.OrderApplicationService`。DDD4J 3.0.x 的 [`ddd4j-sample-app`](https://github.com/ddd-4-java/ddd4j/tree/feature/3.0.x/ddd4j-samples/ddd4j-sample-app) 使用 `io.ddd4j.sample.app` 包，无法直接替换旧组件。若快照只包含 `io.ddd4j.sample.order.app`，同样无法编译该控制器。要在本地验证支付，请从[金额示例](#quickstart)开始，再运行 `OrderDemo`。
+
+订单 JDBC 组件还需解析 `io.github.easy4j:mybatis-enhance-extension:4.0.x.20260630-SNAPSHOT`。
 
 从 [OrderBootApplication](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderBootApplication.java) 启动的示例默认使用内存存储。支付接口接收订单 ID 和 `Idempotency-Key` 请求头，金额由订单明细计算。
 
