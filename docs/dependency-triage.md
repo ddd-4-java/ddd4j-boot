@@ -78,3 +78,15 @@ Verify 默认用 13.1.0 扫描。推送提交说明含 `[odc-compare]` 时，在
 - Easy4J 的 `dozer-extra-converters` 仅包含额外转换器，`CVE-2014-9515` 的版本范围到 Dozer 5.5.1 为止。纠错要求依赖图与扫描报告同时包含 `dozer-core` 6.5.2。
 
 若依赖图含多个版本、扫描给出多个候选产品或仅有项目 POM，保留原命中。不能用示例范围、可达性猜测或本地复核结论放行。
+
+### 扫描文件与示例依赖
+
+对 WebJar 中的压缩脚本，扫描路径应为 `<文件名>.gz/<文件名>`。每条记录都要能对应到唯一的外层 JAR 和实际压缩成员。若报告单列了压缩成员，也要逐一核对摘要。压缩成员限 16 MiB，解压内容限 64 MiB。截断、尾部多余数据、重复记录和摘要不符均使取证失败。
+
+[OpenTelemetry JavaScript 公告](https://github.com/open-telemetry/opentelemetry-js/security/advisories/GHSA-8988-4f7v-96qf)只适用于指定平台。只有公告来源、平台、Java 工件摘要、扫描报告与 SBOM 中的实际版本都能对应时，才可按身份表复核。Java 公告、跨平台歧义和同组件多版本仍按原门禁处理。
+
+WebFlux 示例同时使用同步和响应式 MongoDB 客户端。由示例父 POM 导入驱动 BOM 5.17.0，使两种客户端、驱动核心和 BSON 使用同一版本。可从仓库根目录运行 `./mvnw -pl :ddd4j-boot-sample-starter-r2dbc-webflux -am dependency:tree -Dincludes=org.mongodb`核对实际版本。
+
+RocketMQ 适配模块及四个包含其启动器的应用使用与本线 OpenTelemetry SDK 配套的 Prometheus 导出器，避免加载旧版 SDK 的内部类。通过本地回环端口验证指标输出。MQTT 与本线 Integration Core、Stream 一起验证。Sa-Token 使用的 `hutool-jwt` 跟随上游 Hutool 版本。
+
+WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同名的 `doc.html`。保留示例使用的 OpenAPI 3 启动器和 Knife4j 页面，移除重复的旧页面及其内嵌的 Axios 资源。保留新页面的依赖扫描及资源取证。

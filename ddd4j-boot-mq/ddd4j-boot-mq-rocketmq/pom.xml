@@ -13,6 +13,24 @@
     <description>Ddd4j Boot MQ rocketmq Spring Boot AutoConfiguration (thin adapter over ddd4j-mq-rocketmq)
     </description>
 
+    <!-- RocketMQ 传递引入的导出器，须与 SDK 同一版本，避免链接已移除的内部类。 -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-exporter-prometheus</artifactId>
+                <version>${spring-boot-opentelemetry.version}-alpha</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>io.ddd4j.boot</groupId>

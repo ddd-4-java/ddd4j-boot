@@ -158,7 +158,8 @@
         <dependency>
             <groupId>org.springframework.integration</groupId>
             <artifactId>spring-integration-mqtt</artifactId>
-            <version>7.1.4</version>
+            <!-- 与本线 Spring Boot 管理的 Integration Core 和 Stream 对齐。 -->
+            <version>7.0.9</version>
         </dependency>
         <!-- https://mvnrepository.com/artifact/org.eclipse.paho/org.eclipse.paho.client.mqttv3 -->
         <dependency>
