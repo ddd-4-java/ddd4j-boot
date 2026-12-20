@@ -122,3 +122,59 @@ class IdentityTest(unittest.TestCase):
         self.v['references'] = [dict(url='https://github.com/open-telemetry/opentelemetry-go/'
                                          'security/advisories/GHSA-9h8m-3fm2-qjrq')]
         self.assertFalse(self.matches())
+
+    def test_java_otel_must_not_waive_java_or_ambiguous_advisories(self):
+        name = 'opentelemetry-api'
+        jar = self.repo / 'io/opentelemetry' / name / '1.25.0' / (name + '-1.25.0.jar')
+        jar.parent.mkdir(parents=True)
+        with zipfile.ZipFile(jar, 'w') as archive:
+            archive.writestr('io/opentelemetry/api/OpenTelemetry.class', 'contract')
+        sha = hashlib.sha256(jar.read_bytes()).hexdigest()
+        package = 'pkg:maven/io.opentelemetry/opentelemetry-api@1.25.0'
+        cpe = 'cpe:2.3:a:opentelemetry:opentelemetry:1.25.0:*:*:*:*:*:*:*'
+        dep = dict(filePath=str(jar), fileName=jar.name, sha256=sha,
+                   packages=[dict(id=package)], vulnerabilityIds=[dict(id=cpe)])
+        implementations = 'io.opentelemetry:opentelemetry-api@1.25.0,io.opentelemetry:opentelemetry-sdk@1.25.0'
+        rule = dict(package=package, container=package, jar_sha256=sha, scan_sha256=sha,
+                    entry='-', cpe=cpe, implementations=implementations)
+        graph = set(implementations.split(','))
+
+        go = 'https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-9h8m-3fm2-qjrq'
+        node = 'https://github.com/open-telemetry/opentelemetry-js/security/advisories/GHSA-8988-4f7v-96qf'
+        cpp = 'https://github.com/open-telemetry/opentelemetry-cpp/security/advisories/GHSA-5qhm-4rfp-qqvj'
+
+        def check(cve, platform, url=go):
+            target = dict(id='cpe:2.3:a:opentelemetry:opentelemetry:*:*:*:*:*:' + platform + ':*:*',
+                          vulnerabilityIdMatched='true')
+            rule.update(cve=cve, matched_range=json.dumps(target))
+            finding = dict(name=cve, references=[dict(url=url)], vulnerableSoftware=[dict(software=target)])
+            return eligible(dep, finding, rule, {str(jar): dep}, graph, self.repo)
+
+        self.assertTrue(check('CVE-2026-24051', 'go'))
+        self.assertTrue(check('CVE-2026-54285', 'node.js', node))
+        self.assertTrue(check('CVE-2026-44967', r'c\+\+', cpp))
+        self.assertFalse(check('CVE-2026-24051', 'go', ''))
+        self.assertFalse(check('CVE-2026-24051', 'go', go + '/other'))
+        self.assertFalse(check('CVE-2026-54285', 'node.js', cpp))
+        self.assertFalse(check('CVE-2026-44967', r'c\+\+', go))
+        for platform in ('*', 'java', 'node.js'):
+            self.assertFalse(check('CVE-2026-24051', platform))
+        self.assertFalse(check('CVE-2099-00001', 'go'))
+        dep['packages'].append(dict(id='pkg:golang/go.opentelemetry.io/otel@1.25.0'))
+        self.assertFalse(check('CVE-2026-24051', 'go'))
+        dep['packages'].pop()
+        graph.add('io.opentelemetry:opentelemetry-sdk@1.26.0')
+        self.assertFalse(check('CVE-2026-24051', 'go'))
+
+    def test_scanner_and_sbom_must_each_pin_one_otel_version(self):
+        from cve_identity import exact_versions
+        container = 'io.opentelemetry:opentelemetry-context@1.25.0'
+        api = 'io.opentelemetry:opentelemetry-api@1.25.0'
+        sdk = 'io.opentelemetry:opentelemetry-sdk@1.25.0'
+        rule = dict(implementations=api + ',' + sdk)
+        coordinates = {container, api, sdk}
+        self.assertTrue(exact_versions(container, rule, coordinates))
+        for artifact in coordinates:
+            other = artifact.replace('@1.25.0', '@1.26.0')
+            self.assertFalse(exact_versions(container, rule, coordinates | {other}))
+            self.assertFalse(exact_versions(container, rule, coordinates - {artifact}))
