@@ -1,0 +1,181 @@
+"""Bind scanner product corrections to exact binaries and reconcile a second scan."""
+from collections import Counter
+import csv
+import json
+from pathlib import Path
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+from cve_evidence import digest, evidence
+from dependencies.check_dependencies import ENGINE, validate_scan_report
+
+
+POLICY = Path(__file__).resolve().parents[1] / 'config/cve-product-identities.tsv'
+REPORT = 'dependency-check-report.json'
+SERVER = {'org.apache.rocketmq:rocketmq-' + name for name in ('broker', 'controller', 'namesrv', 'all')}
+
+
+def packages(dep):
+    return {item['id'] for item in dep.get('packages', [])}
+
+
+def eligible(dep, finding, rule, parents, graph, repository):
+    """Missing or ambiguous identity leaves the original match in force."""
+    if finding['name'] != rule['cve'] or rule['package'] not in packages(dep):
+        return False
+    if dep.get('sha256') != rule['scan_sha256']:
+        return False
+    if [item['id'] for item in dep.get('vulnerabilityIds', [])] != [rule['cpe']]:
+        return False
+    matched = [item['software'] for item in finding.get('vulnerableSoftware', [])
+               if item.get('software', {}).get('vulnerabilityIdMatched') in ('true', True)]
+    if matched != [json.loads(rule['matched_range'])]:
+        return False
+    path = dep.get('filePath', '').partition('.jar')[0] + '.jar'
+    parent = parents.get(path)
+    if not parent or parent.get('sha256') != rule['jar_sha256'] or rule['container'] not in packages(parent):
+        return False
+    container = rule['container'].removeprefix('pkg:maven/').replace('/', ':')
+    group, coordinate = container.split(':')
+    artifact, version = coordinate.split('@')
+    expected = repository / group.replace('.', '/') / artifact / version / f'{artifact}-{version}.jar'
+    if Path(path) != expected or parent['fileName'] != expected.name:
+        return False
+    for required in [container, *rule['implementations'].split(',')]:
+        ga, sep, version = required.partition('@')
+        if not sep or not version or {g for g in graph if g.startswith(ga + '@')} != {required}:
+            return False
+    modules = {g.partition('@')[0] for g in graph}
+    if 'apache:rocketmq:' in rule['cpe'] and SERVER.intersection(modules):
+        return False
+    if 'eclipse:vert.x:' in rule['cpe'] and 'io.vertx:vertx-grpc-server' in modules:
+        return False
+    proof = evidence(dep, repository)
+    if proof.get('jar_sha256') != rule['jar_sha256']:
+        raise ValueError('Outer JAR changed or unavailable')
+    if (proof.get('entry') or '-') != rule['entry']:
+        return False
+    # An embedded component needs its own hash as well as the outer scan record.
+    if rule['entry'] != '-' and proof.get('entry_sha256') != rule['scan_sha256']:
+        return False
+    if any('Controller' in marker or 'GrpcServer' in marker or '/ibatis/' in marker
+           or '/mybatisplus/' in marker for marker in proof['markers']):
+        return False
+    return True
+
+
+def inventory(report):
+    if report['scanInfo']['engineVersion'] != ENGINE or not report['dependencies']:
+        raise ValueError('Incomplete scan or wrong engine')
+    dates = {s['name']: s['timestamp'] for s in report['scanInfo']['dataSource']
+             if s['name'].startswith('NVD')}
+    if not dates.get('NVD API Last Modified'):
+        raise ValueError('Missing NVD timestamp')
+    files, matches = Counter(), {}
+    for dep in report['dependencies']:
+        key = (dep.get('fileName'), dep.get('sha256'))
+        files[key] += 1
+        for item in dep.get('vulnerabilities', []):
+            identity = (*key, item['name'])
+            if identity in matches:
+                raise ValueError('Ambiguous finding')
+            matches[identity] = {k: v for k, v in item.items() if k.lower().startswith('cvss')}
+    return dates, files, matches
+
+
+def reconcile(raw, reviewed, approved):
+    dates, files, matches = inventory(raw)
+    for identity in approved:
+        if matches.pop(tuple(identity), None) is None:
+            raise ValueError('Correction not present in original report')
+    if inventory(reviewed) != (dates, files, matches):
+        raise ValueError('Changed NVD data, inventory, scores or unexpected difference in findings')
+
+
+def derive(root, repository):
+    source = root / 'cve' / REPORT
+    raw = json.loads(source.read_bytes())
+    inventory(raw)
+    sbom = root / 'sbom/ddd4j-sbom.json'
+    bom = json.loads(sbom.read_bytes())
+    if bom.get('bomFormat') != 'CycloneDX' or not bom.get('dependencies'):
+        raise ValueError('Full reactor SBOM required')
+    graph = {c.get('group', '') + ':' + c['name'] + '@' + c['version'] for c in bom['components']}
+    deps = raw['dependencies']
+    parents = {}
+    for dep in deps:
+        path = dep.get('filePath', '')
+        if path.endswith('.jar'):
+            if path in parents:
+                raise ValueError('Duplicate JAR path in scan')
+            parents[path] = dep
+    scanned = {pkg.removeprefix('pkg:maven/').replace('/', ':').partition('?')[0]
+               for d in deps for pkg in packages(d) if pkg.startswith('pkg:maven/')}
+    with POLICY.open(encoding='utf-8') as stream:
+        rules = list(csv.DictReader(stream, delimiter='\t', quoting=csv.QUOTE_NONE))
+    approved = []
+    xml = ET.Element('suppressions', xmlns='https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd')
+    for dep in deps:
+        for finding in dep.get('vulnerabilities', []):
+            matched = [r for r in rules if eligible(dep, finding, r, parents, graph, repository)]
+            if not matched:
+                continue
+            if any(required not in scanned for required in matched[0]['implementations'].split(',')):
+                continue
+            products = {pkg.partition('@')[0] for pkg in scanned}
+            cpe = matched[0]['cpe']
+            if ('apache:rocketmq:' in cpe and SERVER.intersection(products)) or (
+                    'eclipse:vert.x:' in cpe and 'io.vertx:vertx-grpc-server' in products):
+                continue
+            sha1 = dep.get('sha1', '')
+            if len(matched) != 1 or not re.fullmatch('[0-9a-f]{40}', sha1):
+                raise ValueError('Ambiguous rule or missing scanner selector')
+            # The XML schema only supports SHA-1. It is a selector for this run,
+            # never the approval key. SHA-256 is checked above and after scanning.
+            if sum(d.get('sha1') == sha1 for d in deps) != 1:
+                raise ValueError('Non-unique scanner selector')
+            node = ET.SubElement(xml, 'suppress')
+            ET.SubElement(node, 'sha1').text = sha1
+            ET.SubElement(node, 'cve').text = finding['name']
+            approved.append([dep['fileName'], dep['sha256'], finding['name']])
+    if not approved:
+        raise ValueError('No exact product correction applies')
+    return xml, dict(report=digest(source), sbom=digest(sbom), policy=digest(POLICY), approved=approved)
+
+
+def prepare(root, repository):
+    xml, record = derive(root, repository)
+    dest = root / 'cve-reviewed'
+    dest.mkdir(exist_ok=True)
+    ET.ElementTree(xml).write(dest / 'exact.xml', encoding='utf-8', xml_declaration=True)
+    record['selectors'] = digest(dest / 'exact.xml')
+    (dest / 'review.json').write_text(json.dumps(record, indent=2) + '\n')
+    print(f'Prepared {len(record["approved"])} exact product checks for an independent scan')
+
+
+def verify(root):
+    dest = root / 'cve-reviewed'
+    review = json.loads((dest / 'review.json').read_bytes())
+    xml, expected = derive(root, Path.home() / '.m2/repository')
+    expected['selectors'] = digest(dest / 'exact.xml')
+    if review != expected or (dest / 'exact.xml').read_bytes() != ET.tostring(
+            xml, encoding='utf-8', xml_declaration=True):
+        raise ValueError('Changed review inputs or selectors')
+    raw = json.loads((root / 'cve' / REPORT).read_bytes())
+    reviewed = json.loads((dest / REPORT).read_bytes())
+    reconcile(raw, reviewed, review['approved'])
+    stats = dict(reviewed_sha256=digest(dest / REPORT), original=len(inventory(raw)[2]),
+                 corrected=len(review['approved']), remaining=len(inventory(reviewed)[2]))
+    (dest / 'reconciled.json').write_text(json.dumps(stats, indent=2) + '\n')
+    validate_scan_report(dest / REPORT)
+
+
+if __name__ == '__main__':
+    action, directory = sys.argv[1:]
+    if action == 'prepare':
+        prepare(Path(directory), Path.home() / '.m2/repository')
+    elif action == 'verify':
+        verify(Path(directory))
+    else:
+        raise SystemExit('Expected prepare or verify')
