@@ -36,6 +36,8 @@ if (( major < 11 )); then
   echo "[FAIL] Dependency-Check 13.1.0 requires Java 11 or later" >&2
   exit 1
 fi
+# 只关闭 FINAL 阶段的同产品文件分组。两次都逐文件报告，避免代表文件变化掩盖其他命中。
+export MAVEN_OPTS="${MAVEN_OPTS:-} -Danalyzer.dependencybundling.enabled=false"
 scanner=(
   ./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:13.1.0:aggregate
   -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
