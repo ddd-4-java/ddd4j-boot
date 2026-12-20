@@ -99,7 +99,7 @@ Java 工件与其他语言 SDK 可能被映射到同一个产品名。Go SDK 的
 - Pulsar 内嵌的 Apache Avro Protobuf Java 模块与 [Hamba Go 公告](https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45) 涉及的实现不同。只有内外摘要和公告链接同时符合才允许纠错。
 - Easy4J 的 `dozer-extra-converters` 仅包含额外转换器，`CVE-2014-9515` 的版本范围到 Dozer 5.5.1 为止。纠错要求依赖图与扫描报告同时包含 `dozer-core` 6.5.2。
 
-若依赖图含多个版本或仅有项目 POM，保留原命中。多候选产品仅允许下文所列 Dubbo 适配器按完整证据复核。不能用示例范围、可达性猜测或本地复核结论放行。
+若依赖图含多个版本或仅有项目 POM，保留原命中。双候选复核只适用于下文列出的 Dubbo 适配器和 `org.apache.avro:avro-protobuf:1.11.4`。每条记录必须恰好包含已核实的两个候选，实际命中的版本范围只能指向错误产品。不能用示例范围、可达性猜测或本地复核结论放行。
 
 ### 扫描文件与示例依赖
 
@@ -148,7 +148,7 @@ WebFlux 示例通过 Spring Data 2021.2.18 对齐 MongoDB、Redis、R2DBC 与 Co
 
 核对 Dubbo JAR 的摘要和内嵌 POM 路径，再检查全部类路径。发现适配器同时携带对应实现时，不能用适配器身份纠错。
 
-Avro Protobuf 的 Java 工件须与 [Hamba 的 Go 公告](https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45) 区分。额外核实实际加载的 Apache Avro 和 Protobuf 适配器版本，不能用语言标签批准其他公告。
+Avro Protobuf 的 Java 工件须与 [Hamba 的 Go 公告](https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45) 区分。`CVE-2023-37475` 的命中范围必须明确指向 Go。复核时同时检查 Avro 与 Protobuf 两个候选、Java 适配器的精确摘要，以及 SBOM 和扫描报告中独立的 `org.apache.avro:avro:1.11.4`。其他版本、公告或候选组合保留原命中。
 
 MyBatis 示例的项目版本与 MyBatis 和 MyBatis-Plus 的库版本分别核验。先完整构建，再生成全量 SBOM。扫描器对本地项目只给出虚拟坐标时，核验固定源码 POM、当前打包的类及编译输出。只有经过核实的唯一示例包与具体公告才能进入复扫，两个文件的 SHA-256 记在 `cve-reviewed/review.json` 的 `sample` 字段。实际 MyBatis 依赖仍独立扫描。
 
