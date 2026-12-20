@@ -90,3 +90,5 @@ WebFlux 示例同时使用同步和响应式 MongoDB 客户端。由示例父 PO
 RocketMQ 适配模块及四个包含其启动器的应用使用与本线 OpenTelemetry SDK 配套的 Prometheus 导出器，避免加载旧版 SDK 的内部类。通过本地回环端口验证指标输出。MQTT 与本线 Integration Core、Stream 一起验证。Sa-Token 使用的 `hutool-jwt` 跟随上游 Hutool 版本。
 
 WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同名的 `doc.html`。保留示例使用的 OpenAPI 3 启动器和 Knife4j 页面，移除重复的旧页面及其内嵌的 Axios 资源。保留新页面的依赖扫描及资源取证。
+
+示例使用 Swagger UI WebJar 5.36.0。检查内嵌脚本时需同时核对两个 bundle 里的 DOMPurify 版本，不能只看 WebJar 版本号。当前资源中的 3.4.17 仍需跟进 [CVE-2026-140391](https://github.com/cure53/DOMPurify/security/advisories/GHSA-qm7q-q8h9-jg8q) 和 [CVE-2026-144292](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)，保留扫描结果。
