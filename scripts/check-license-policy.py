@@ -4,6 +4,8 @@
 import argparse
 import hashlib
 import json
+import io
+import zipfile
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -97,12 +99,23 @@ RUNTIME_OWNERS = {
 }
 
 
+COLA_API = {
+    "cola-component-catchlog-starter": "com/alibaba/cola/catchlog/ResponseHandlerI.class",
+    "cola-component-dto": "com/alibaba/cola/dto/Response.class",
+    "cola-component-exception": "com/alibaba/cola/exception/BaseException.class",
+}
+
+
 def runtime_artifact(repository, coordinate):
     """Verify the four pinned releases against their own published POMs."""
     group, artifact, version = coordinate.split(":")
     directory = repository.joinpath(*group.split("."), artifact, version)
     if repository.resolve() not in directory.resolve().parents:
         raise ValueError("Runtime dependency is outside the Maven repository")
+    for suffix in ("pom", "jar"):
+        path = directory / f"{artifact}-{version}.{suffix}"
+        if repository.resolve() not in path.resolve().parents:
+            raise ValueError("Published file is outside the Maven repository")
     pom = (directory / f"{artifact}-{version}.pom").read_bytes()
     project = ET.fromstring(pom)
     actual = (project.findtext("{*}groupId") or project.findtext("{*}parent/{*}groupId"),
@@ -111,7 +124,18 @@ def runtime_artifact(repository, coordinate):
     if actual != (group, artifact, version):
         raise ValueError("Resolved POM has different coordinates")
     jar = (directory / f"{artifact}-{version}.jar").read_bytes()
-    return {"pom_sha256": hashlib.sha256(pom).hexdigest(),
+    proof = {}
+    if group == "com.alibaba.cola" and artifact in COLA_API:
+        entry = f"META-INF/maven/{group}/{artifact}/pom.xml"
+        api = COLA_API[artifact]
+        with zipfile.ZipFile(io.BytesIO(jar)) as archive:
+            names = archive.namelist()
+            if names.count(entry) != 1 or names.count(api) != 1:
+                raise ValueError("Missing or ambiguous COLA POM or API")
+            if archive.getinfo(entry).file_size != len(pom) or archive.read(entry) != pom:
+                raise ValueError("COLA embedded POM differs from its published declaration")
+            proof = {"embedded_pom_sha256": hashlib.sha256(pom).hexdigest(), "api": api}
+    return {**proof, "pom_sha256": hashlib.sha256(pom).hexdigest(),
             "jar_sha256": hashlib.sha256(jar).hexdigest(),
             "licenses": [(node.text or "").strip() for node in
                          project.findall("{*}licenses/{*}license/{*}name")]}
@@ -187,7 +211,7 @@ def main():
         for coordinate, expected in declarations.items():
             try:
                 record = runtime_artifact(args.runtime_repository, coordinate)
-            except (OSError, ValueError, ET.ParseError) as exc:
+            except (OSError, ValueError, ET.ParseError, zipfile.BadZipFile) as exc:
                 errors.append(f"{coordinate}: cannot verify runtime artifact ({type(exc).__name__})")
                 continue
             evidence[coordinate] = record
