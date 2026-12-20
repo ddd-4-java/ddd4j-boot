@@ -24,7 +24,7 @@ def eligible(dep, finding, rule, parents, graph, repository):
     """Missing or ambiguous identity leaves the original match in force."""
     if finding['name'] != rule['cve'] or rule['package'] not in packages(dep):
         return False
-    if dep.get('sha256') != rule['scan_sha256']:
+    if dep.get('relatedDependencies') or dep.get('sha256') != rule['scan_sha256']:
         return False
     if [item['id'] for item in dep.get('vulnerabilityIds', [])] != [rule['cpe']]:
         return False
@@ -84,11 +84,18 @@ def inventory(report):
     return dates, files, matches
 
 
+def corrections(report):
+    return Counter((d.get('fileName'), d.get('sha256'), v['name'])
+                   for d in report['dependencies'] for v in d.get('suppressedVulnerabilities', []))
+
+
 def reconcile(raw, reviewed, approved):
     dates, files, matches = inventory(raw)
     for identity in approved:
         if matches.pop(tuple(identity), None) is None:
             raise ValueError('Correction not present in original report')
+    if corrections(reviewed) != corrections(raw) + Counter(map(tuple, approved)):
+        raise ValueError('Missing or unexpected product correction in second report')
     if inventory(reviewed) != (dates, files, matches):
         raise ValueError('Changed NVD data, inventory, scores or unexpected difference in findings')
 
@@ -107,9 +114,8 @@ def derive(root, repository):
     for dep in deps:
         path = dep.get('filePath', '')
         if path.endswith('.jar'):
-            if path in parents:
-                raise ValueError('Duplicate JAR path in scan')
-            parents[path] = dep
+            # Duplicate paths cannot serve as a unique parent for a correction.
+            parents[path] = dep if path not in parents else None
     scanned = {pkg.removeprefix('pkg:maven/').replace('/', ':').partition('?')[0]
                for d in deps for pkg in packages(d) if pkg.startswith('pkg:maven/')}
     with POLICY.open(encoding='utf-8') as stream:
