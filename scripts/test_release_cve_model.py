@@ -13,6 +13,7 @@ class ReleaseCveModelTests(unittest.TestCase):
         plugin = profiles[0].find("{*}build/{*}plugins/{*}plugin")
         self.assertEqual("org.owasp", plugin.findtext("{*}groupId"))
         self.assertEqual("dependency-check-maven", plugin.findtext("{*}artifactId"))
+        self.assertEqual("13.1.0", plugin.findtext("{*}version"))
         config = plugin.find("{*}configuration")
         self.assertEqual("override", config.get("combine.self"))
         self.assertEqual("false", config.findtext("{*}skip"))
