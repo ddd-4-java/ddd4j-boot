@@ -242,6 +242,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 对齐上游受管 Hutool 版本，覆盖 Sa-Token 等旧传递版本。 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-jwt</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
             <!-- Explicit overrides prevent inherited platform entries from mixing Testcontainers major versions. -->
             <dependency>
                 <groupId>org.testcontainers</groupId>
