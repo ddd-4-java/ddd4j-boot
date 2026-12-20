@@ -228,15 +228,12 @@
         <!--
             链路追踪版本 pin（对应 change: establish-boot-observability / 家族规格 family-observability）。
             Micrometer Tracing 继续使用本分支 Spring Boot BOM 管理的版本。
-            当前 ddd4j-mq-pulsar 的 Pulsar Client 4.2.2 发布 POM 要求
-            OpenTelemetry API/Context/Common 1.56.0 与 API Incubator 1.56.0-alpha。
-            Boot 3.0.x CI 已实测旧版本在 Pulsar producer 启动时因
-            DoubleHistogramBuilder#setExplicitBucketBoundariesAdvice 缺失而报 NoSuchMethodError。
-            本分支原版本也低于该客户端发布 POM 的明确要求。
-            显式对齐真实客户端发布构件，兼容性由观测链路契约与真实 broker CI 验证。
+            Pulsar Client 4.2.2 要求的 API 1.56.0 已包含 DoubleHistogramBuilder 的分桶方法。
+            RocketMQ 路径的 Prometheus 导出器 1.67.0-alpha 还依赖同期 SDK 内部的 ThrottlingLogger。
+            统一稳定组件与两个 alpha 组件的发布版本，避免在创建导出器或生产者时出现链接错误。
         -->
         <spring-boot-micrometer-tracing.version>1.1.13</spring-boot-micrometer-tracing.version>
-        <spring-boot-opentelemetry.version>1.56.0</spring-boot-opentelemetry.version>
+        <spring-boot-opentelemetry.version>1.67.0</spring-boot-opentelemetry.version>
     </properties>
 
     <dependencyManagement>
@@ -301,7 +298,12 @@
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-api-incubator</artifactId>
-                <version>1.56.0-alpha</version>
+                <version>${spring-boot-opentelemetry.version}-alpha</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-exporter-prometheus</artifactId>
+                <version>${spring-boot-opentelemetry.version}-alpha</version>
             </dependency>
             <dependency>
                 <groupId>io.opentelemetry</groupId>

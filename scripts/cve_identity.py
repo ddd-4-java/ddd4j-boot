@@ -90,9 +90,37 @@ def exact_versions(container, rule, graph):
     return True
 
 
+def exact_package(dep, package):
+    """Only one timestamped spelling of the same Maven SNAPSHOT may coexist."""
+    ids = packages(dep)
+    if ids == {package}:
+        return True
+    if package not in ids or len(ids) != 2 or not package.endswith('-SNAPSHOT'):
+        return False
+    alias, = ids - {package}
+    prefix = re.escape(package.removesuffix('SNAPSHOT'))
+    return re.fullmatch(prefix + r'[0-9]{8}\.[0-9]{6}-[0-9]+', alias) is not None
+
+
+def implementation_verified(required, scanned, parents, repository):
+    """Resolve an implementation to one exact, independently scanned Maven binary."""
+    ga, _, version = required.partition('@')
+    if scanned[required] != 1 or any(item.startswith(ga + '@') and item != required for item in scanned):
+        return False
+    group, artifact = ga.split(':')
+    name = f'{artifact}-{version}.jar'
+    path = repository / group.replace('.', '/') / artifact / version / name
+    dep = parents.get(str(path))
+    purl = f'pkg:maven/{group}/{artifact}@{version}'
+    if not dep or dep.get('fileName') != name or packages(dep) != {purl} or dep.get('relatedDependencies'):
+        return False
+    return (repository.resolve() in path.resolve().parents and path.is_file()
+            and digest(path) == dep.get('sha256'))
+
+
 def eligible(dep, finding, rule, parents, graph, repository):
     """Missing or ambiguous identity leaves the original match in force."""
-    if finding['name'] != rule['cve'] or rule['package'] not in packages(dep):
+    if finding['name'] != rule['cve'] or not exact_package(dep, rule['package']):
         return False
     if dep.get('relatedDependencies') or dep.get('sha256') != rule['scan_sha256']:
         return False
@@ -112,7 +140,8 @@ def eligible(dep, finding, rule, parents, graph, repository):
             return False
     path = dep.get('filePath', '').partition('.jar')[0] + '.jar'
     parent = parents.get(path)
-    if not parent or parent.get('sha256') != rule['jar_sha256'] or rule['container'] not in packages(parent):
+    if (not parent or parent.get('relatedDependencies') or parent.get('sha256') != rule['jar_sha256']
+            or not exact_package(parent, rule['container'])):
         return False
     container = rule['container'].removeprefix('pkg:maven/').replace('/', ':')
     group, coordinate = container.split(':')
@@ -205,8 +234,9 @@ def derive(root, repository):
         if path.endswith('.jar'):
             # Duplicate paths cannot serve as a unique parent for a correction.
             parents[path] = dep if path not in parents else None
-    scanned = {pkg.removeprefix('pkg:maven/').replace('/', ':').partition('?')[0]
-               for d in deps for pkg in packages(d) if pkg.startswith('pkg:maven/')}
+    scanned = Counter(pkg.removeprefix('pkg:maven/').replace('/', ':').partition('?')[0]
+                      for d in deps for pkg in packages(d) if pkg.startswith('pkg:maven/'))
+    verified = {}
     with POLICY.open(encoding='utf-8') as stream:
         rules = list(csv.DictReader(stream, delimiter='\t', quoting=csv.QUOTE_NONE))
     approved = []
@@ -216,7 +246,11 @@ def derive(root, repository):
             matched = [r for r in rules if eligible(dep, finding, r, parents, graph, repository)]
             if not matched:
                 continue
-            if any(required not in scanned for required in matched[0]['implementations'].split(',')):
+            implementations = matched[0]['implementations'].split(',')
+            for required in implementations:
+                if required not in verified:
+                    verified[required] = implementation_verified(required, scanned, parents, repository)
+            if not all(verified[required] for required in implementations):
                 continue
             products = {pkg.partition('@')[0] for pkg in scanned}
             cpe = matched[0]['cpe']

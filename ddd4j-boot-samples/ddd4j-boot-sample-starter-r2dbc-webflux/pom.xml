@@ -15,6 +15,27 @@
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- 兼容 Spring 6.2 的仓储类型校验，保留驱动 4 所需接口。 -->
+            <dependency>
+                <groupId>org.springframework.data</groupId>
+                <artifactId>spring-data-bom</artifactId>
+                <version>2023.1.12</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- 仅为此 WebFlux 示例统一 Spring Security 组件版本，保留当前 Spring Framework 代际。 -->
+            <dependency>
+                <groupId>org.springframework.security</groupId>
+                <artifactId>spring-security-bom</artifactId>
+                <version>${spring-security.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
 
         <!-- For Jeebiz -->
@@ -80,10 +101,6 @@
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-openapi3-webflux-spring-boot-starter</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>swagger-bootstrap-ui</artifactId>
         </dependency>
         <!-- For Validation -->
         <dependency>
