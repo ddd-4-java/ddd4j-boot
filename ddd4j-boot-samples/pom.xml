@@ -25,6 +25,7 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Upstream version baseline only. The samples use the rebuilt resource JAR. -->
             <dependency>
                 <groupId>org.webjars</groupId>
                 <artifactId>swagger-ui</artifactId>
@@ -47,6 +48,7 @@
 
     <subprojects>
         <!-- 本地交易仓储、共享 HTTP 接口和 MVC / WebFlux 宿主。 -->
+        <subproject>ddd4j-boot-sample-swagger-ui</subproject>
         <subproject>ddd4j-boot-sample-client</subproject>
         <subproject>ddd4j-boot-sample-domain</subproject>
         <subproject>ddd4j-boot-sample-app</subproject>
