@@ -34,6 +34,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- Upstream version baseline only. The samples use the rebuilt resource JAR. -->
             <dependency>
                 <groupId>org.webjars</groupId>
                 <artifactId>swagger-ui</artifactId>
@@ -56,6 +57,7 @@
 
     <modules>
         <!-- 商品交易示例。两种 Spring 宿主使用同一套本地业务模块。 -->
+        <module>ddd4j-boot-sample-swagger-ui</module>
         <module>ddd4j-boot-sample-client</module>
         <module>ddd4j-boot-sample-domain</module>
         <module>ddd4j-boot-sample-app</module>
