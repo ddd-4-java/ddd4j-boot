@@ -102,3 +102,5 @@ WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同�
 WebFlux 示例通过 Spring Security BOM 对齐 6.5.11 的安全组件。回归时检查健康探针可访问，并确认未认证的业务请求返回 401。
 
 WebFlux 示例通过 Spring Data 2025.0.13 统一 Commons、MongoDB、Redis 与 R2DBC。[CVE-2026-41717](https://spring.io/security/cve-2026-41717/) 的修复依赖与 MongoDB 配套的 Commons 类型。
+
+示例使用 Swagger UI WebJar 5.36.0。检查内嵌脚本时需同时核对两个 bundle 里的 DOMPurify 版本，不能只看 WebJar 版本号。当前资源中的 3.4.17 仍需跟进 [CVE-2026-140391](https://github.com/cure53/DOMPurify/security/advisories/GHSA-qm7q-q8h9-jg8q) 和 [CVE-2026-144292](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)，保留扫描结果。
