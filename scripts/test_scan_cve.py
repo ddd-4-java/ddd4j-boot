@@ -28,7 +28,12 @@ class ScanCveTest(unittest.TestCase):
         wrapper.write_text("""#!/usr/bin/env bash
 set -eu
 printf '%s\\n' "$JAVA_HOME" "$(command -v java)" "$@" > invocation
-[[ "$NVD_API_KEY" == "offline-cve-test-value" ]]
+if [[ "$*" == *"-DautoUpdate=false"* ]]; then
+  [[ -z "${NVD_API_KEY:-}" ]]
+  [[ "$*" == *"-DfailBuildOnCVSS=7"* && "$*" == *"-DfailBuildOnUnusedSuppressionRule=true"* ]]
+else
+  [[ "$NVD_API_KEY" == "offline-cve-test-value" ]]
+fi
 for arg in "$@"; do
   case "$arg" in
     -DoutputDirectory=*) output="${arg#*=}" ;;
@@ -42,6 +47,16 @@ case "${TEST_RESULT:-ok}" in
       echo "NVD Returned Status Code: ${TEST_STATUS:-503}" >&2
       exit 31
     fi ;;
+  threshold|engine-error)
+    if [[ "$output" == */cve ]]; then
+      echo "raw" > "$output/dependency-check-report.json"
+      echo "[ERROR] Failed to execute goal org.owasp:dependency-check-maven:13.1.0:aggregate"
+      if [[ "$TEST_RESULT" == threshold ]]; then
+        echo "[ERROR] CVSS score greater than or equal to '7.0'"
+      fi
+      exit 1
+    fi
+    exit "${SECOND_EXIT:-0}" ;;
   forbidden) echo "NVD Returned Status Code: 403" >&2; exit 32 ;;
   finding) echo "NVD Returned Status Code: ${TEST_STATUS:-503}" >&2; echo '{}' > "$output/dependency-check-report.json"; exit 19 ;;
 esac
@@ -168,3 +183,29 @@ if [[ "${TEST_RESULT:-ok}" == "blocked" ]]; then exit 19; fi
                     self.assertEqual(expected, result.returncode, result.stderr)
                     self.assertEqual(count, len(attempts.read_text().splitlines()))
         self.assertEqual(["60"] * 4, (self.root / "delays").read_text().splitlines())
+
+    def test_only_threshold_failure_can_trigger_separate_scan(self):
+        stub = self.root / "scripts/cve_identity.py"
+        stub.write_text("""import sys
+from pathlib import Path
+dest = Path(sys.argv[2]) / 'cve-reviewed'
+if sys.argv[1] == 'prepare':
+    dest.mkdir(exist_ok=True)
+    (dest / 'exact.xml').write_text('fixture')
+else:
+    assert sys.argv[1] == 'verify'
+    (dest / 'verified').touch()
+""")
+        home = self.jdk("17.0.12")
+        self.assertNotEqual(0, self.scan(home, TEST_RESULT="engine-error").returncode)
+        self.assertFalse((self.report_dir / "cve-reviewed/exact.xml").exists())
+        for code in (0, 17):
+            with self.subTest(code=code):
+                result = self.scan(home, TEST_RESULT="threshold", SECOND_EXIT=str(code),
+                                   DDD4J_CVE_DATA_DIRECTORY=str(self.root / "nvd"))
+                self.assertEqual(code, result.returncode, result.stderr)
+                self.assertEqual("raw", self.report.read_text().strip())
+                reviewed = self.report_dir / "cve-reviewed"
+                self.assertTrue((reviewed / "verified").exists())
+                self.assertIn("-DsuppressionFiles=" + str(reviewed / "exact.xml"), self.trace.read_text())
+                self.assertIn("-Dodc.outputDirectory=" + str(reviewed), self.trace.read_text())
