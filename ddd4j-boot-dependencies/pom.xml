@@ -234,6 +234,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 已发布的上游快照尚未管理 Sa-Token 引入的 JWT 模块，沿用上游 Hutool 版本。 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-jwt</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.apache.artemis</groupId>
                 <artifactId>artemis-jakarta-client</artifactId>
