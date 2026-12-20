@@ -41,6 +41,13 @@ class IdentityTest(unittest.TestCase):
     def matches(self):
         return eligible(self.dep, self.v, self.rule, self.parents, self.graph, self.repo)
 
+    def test_hamba_advisory_must_be_present(self):
+        self.rule['cve'] = self.v['name'] = 'CVE-2023-37475'
+        self.rule['cpe'] = self.dep['vulnerabilityIds'][0]['id'] = 'cpe:2.3:a:avro_project:avro:1.11.3:*:*:*:*:*:*:*'
+        self.assertFalse(self.matches())
+        self.v['references'] = [dict(url='https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45')]
+        self.assertTrue(self.matches())
+
     def test_all_identity_fields_and_actual_implementation_are_required(self):
         self.assertTrue(self.matches())
         for field in self.rule:
@@ -122,6 +129,15 @@ class IdentityTest(unittest.TestCase):
         self.v['references'] = [dict(url='https://github.com/open-telemetry/opentelemetry-go/'
                                          'security/advisories/GHSA-9h8m-3fm2-qjrq')]
         self.assertFalse(self.matches())
+
+    def test_pf4j_adapter_requires_unique_verified_core(self):
+        from cve_identity import verified_pf4j
+        core = dict(fileName='pf4j-3.15.0.jar', packages=[dict(id='pkg:maven/org.pf4j/pf4j@3.15.0')],
+                    sha256='b56717cb6b864cc6b5a7c04b381861ea874805471bab43e8c6a2fe553aa8973d')
+        self.assertTrue(verified_pf4j([core, self.dep]))
+        for deps in [[], [core, core], [dict(core, sha256='0' * 64)], [dict(core, packages=[])],
+                     [core, dict(core, packages=[dict(id='pkg:maven/org.pf4j/pf4j@3.9.0')])]]:
+            self.assertFalse(verified_pf4j(deps))
 
     def test_java_otel_must_not_waive_java_or_ambiguous_advisories(self):
         name = 'opentelemetry-api'
