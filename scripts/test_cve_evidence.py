@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 
 from cve_evidence import inspect_jar, collect, entry_digest
 
@@ -43,6 +44,65 @@ class EvidenceTest(unittest.TestCase):
             jar.writestr('extra', b'changed')
         with self.assertRaises(ValueError):
             collect([inner, outer], self.root)
+
+    def gzip_records(self, payload=b'web bundle', compressed=None):
+        name = 'META-INF/resources/webjars/js/chunk.js.gz'
+        raw = gzip.compress(payload) if compressed is None else compressed
+        with zipfile.ZipFile(self.jar, 'a') as jar:
+            jar.writestr(name, raw)
+            # The ordinary JS is an independent finding, never a substitute.
+            jar.writestr(name[:-3], payload)
+        outer = dict(filePath=str(self.jar), sha256=hashlib.sha256(self.jar.read_bytes()).hexdigest())
+        archive = dict(filePath=str(self.jar) + '/' + name, sha256=hashlib.sha256(raw).hexdigest())
+        inner = dict(filePath=archive['filePath'] + '/chunk.js', fileName='virtual',
+                     sha256=hashlib.sha256(payload).hexdigest(), vulnerabilities=[dict(name='test')])
+        return outer, archive, inner
+
+    def test_gzip_evidence_binds_the_outer_jar_stream_and_payload(self):
+        outer, archive, inner = self.gzip_records()
+        plain = dict(inner, filePath=archive['filePath'][:-3], fileName='ordinary')
+        compressed, ordinary = collect([outer, inner, plain], self.root)
+        self.assertEqual('EMBEDDED_ENTRY', compressed['evidence'])
+        self.assertEqual('EMBEDDED_ENTRY', ordinary['evidence'])
+        self.assertEqual(outer['sha256'], compressed['jar_sha256'])
+        self.assertEqual(archive['sha256'], compressed['compressed_sha256'])
+        self.assertEqual(inner['sha256'], compressed['entry_sha256'])
+        self.assertTrue(compressed['outer_digest_in_scan'])
+        self.assertFalse(compressed['compressed_digest_in_scan'])
+        self.assertTrue(collect([outer, archive, inner], self.root)[0]['compressed_digest_in_scan'])
+        for records in ([inner], [outer, dict(inner, sha256=None)], [outer, outer, inner],
+                        [outer, archive, archive, inner],
+                        [dict(outer, sha256='0' * 64), inner],
+                        [outer, dict(archive, sha256='0' * 64), inner],
+                        [outer, dict(inner, sha256='0' * 64)]):
+            with self.assertRaises(ValueError):
+                collect(records, self.root)
+
+    def test_gzip_virtual_path_must_be_unique_and_exact(self):
+        outer, archive, inner = self.gzip_records()
+        for suffix in ('/other.js', '//chunk.js', '/../chunk.js', '/path/chunk.js', '/chunk.js/extra'):
+            with self.assertRaises(ValueError):
+                collect([outer, dict(inner, filePath=archive['filePath'] + suffix)], self.root)
+        with zipfile.ZipFile(self.jar, 'a') as jar:
+            jar.writestr('META-INF/resources/webjars/js/chunk.js.gz/chunk.js', b'web bundle')
+        outer['sha256'] = hashlib.sha256(self.jar.read_bytes()).hexdigest()
+        with self.assertRaises(ValueError):
+            collect([outer, inner], self.root)
+
+    def test_gzip_refuses_corrupt_streams_and_never_substitutes_the_plain_sibling(self):
+        payload = gzip.compress(b'web bundle')
+        for broken in (payload[:-1], payload + b'junk', payload + gzip.compress(b''),
+                       gzip.compress(b'other'), b'not gzip'):
+            with self.subTest(size=len(broken)):
+                self.jar.unlink()
+                with self.assertRaises((ValueError, gzip.BadGzipFile)):
+                    collect(self.gzip_records(compressed=broken), self.root)
+
+    def test_gzip_limits_compressed_and_decompressed_bytes(self):
+        records = self.gzip_records(b'0' * 1024)
+        for limit in ('MAX_GZIP_BYTES', 'MAX_PAYLOAD_BYTES'):
+            with patch('cve_evidence.' + limit, 16), self.assertRaises(ValueError):
+                collect(records, self.root)
 
     def test_unscored_and_project_findings_are_never_dropped(self):
         dep = dict(filePath='/build/pom.xml', fileName='test:module:1',
