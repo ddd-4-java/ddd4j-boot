@@ -65,3 +65,16 @@ Verify 默认用 13.1.0 扫描。推送提交说明含 `[odc-compare]` 时，在
 发布验收对照 `config/license-runtime-sha256.tsv`，要求原始报告与复扫报告分别列出三个 COLA 构件和 Connector/J 的 Maven 坐标、文件名与精确摘要。查看各目录的 `runtime-coverage.json`。这只证明四个运行构件参与了扫描，许可证策略仍然独立执行。
 
 [CVE-2026-24051](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-9h8m-3fm2-qjrq) 和 [CVE-2026-39883](https://github.com/open-telemetry/opentelemetry-go/security/advisories/GHSA-hfvc-g4fc-pqhx) 指向 Go SDK 的主机资源检测。在存在相应命中的分支，逐个核对 Java 构件、其实际 API 版本和原始公告链接，沿用精确身份及复扫对账要求。其他 OpenTelemetry 公告不适用此结论。
+
+## 扩展与示例的取证
+
+对 `.js.gz` 保留外层 JAR、压缩成员和解压内容的 SHA-256。遇到路径歧义、解压错误、超出 64 MiB 或摘要不符时取证失败。相同脚本的明文与压缩命中均计入报告。
+
+按各分支实际扫描结果维护 `config/cve-product-identities.tsv`。以下判断仅适用于表内精确版本、文件和公告组合。
+
+- PF4J 扩展与 Spring 适配包不提供核心插件加载器。需在报告中确认唯一的 PF4J 3.15.0 核心包及其摘要，并排除包含核心实现的适配包。参见 [PF4J 解压路径修复](https://github.com/pf4j/pf4j/commit/20c2f80089d1ea779e22c2de5f109a0bce4e1b14)。
+- RocketMQ 协议模型和 Spring 启动器不含 Broker、Controller 或 NameServer。沿用服务端存在即阻断纠错的约束。MyBatis R2DBC 适配器需同时核对 MyBatis 与 MyBatis-Plus 的真实版本。
+- Pulsar 内嵌的 Apache Avro Protobuf Java 模块与 [Hamba Go 公告](https://github.com/hamba/avro/security/advisories/GHSA-9x44-9pgq-cf45) 涉及的实现不同。只有内外摘要和公告链接同时符合才允许纠错。
+- Easy4J 的 `dozer-extra-converters` 仅包含额外转换器，`CVE-2014-9515` 的版本范围到 Dozer 5.5.1 为止。纠错要求依赖图与扫描报告同时包含 `dozer-core` 6.5.2。
+
+若依赖图含多个版本、扫描给出多个候选产品或仅有项目 POM，保留原命中。不能用示例范围、可达性猜测或本地复核结论放行。
