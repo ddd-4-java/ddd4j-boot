@@ -172,3 +172,59 @@ class ModuleReviewTest(unittest.TestCase):
             self.assertEqual([key], mod.decisions([row]))
             for other in ('IMPLEMENTATION', 'RELATED_MODULE', 'UNVERIFIED'):
                 self.assertEqual([], mod.decisions([row, ['pkg:maven/other/file@1', key[1], other]]))
+
+    def test_actuator_starter_has_only_distribution_metadata(self):
+        names = ['META-INF/', 'META-INF/MANIFEST.MF', 'META-INF/LICENSE.txt', 'META-INF/NOTICE.txt']
+        mod.verify_starter(names)
+        for changed in (names[:-1], names + ['extra.class'], names + ['app.jar'], names + [names[0]]):
+            with self.assertRaises(ValueError):
+                mod.verify_starter(changed)
+
+    def test_starter_requires_direct_same_version_owner_and_keeps_actuator(self):
+        prefix = 'pkg:maven/org.springframework.boot/spring-boot-'
+        pkg = prefix + 'starter-actuator@3.4.13'
+        owner = prefix + 'actuator-autoconfigure@3.4.13'
+        for cve in ('CVE-2026-22731', 'CVE-2026-22733'):
+            rule = mod.policy()['advisories'][cve]
+            self.assertEqual('OTHER_MODULE', mod.classify('spring-boot-starter-actuator', [], rule))
+            self.assertEqual('RELATED_MODULE', mod.classify('spring-boot-actuator', [], rule))
+            records = [[pkg, cve, 'OWNER_ELSEWHERE'], [owner, cve, 'IMPLEMENTATION']]
+            entries = {owner: ['org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.class']}
+            for deps in ([], [owner + '0']):
+                with self.assertRaises(ValueError):
+                    mod.verify_spring_owners(records, entries, [{'ref': pkg, 'dependsOn': deps}])
+            mod.verify_spring_owners(records, entries, [{'ref': pkg, 'dependsOn': [owner]}])
+            self.assertEqual([[pkg, cve]], mod.decisions(records))
+
+    def test_spring_exact_owner_paths_and_retained_matches(self):
+        rules = mod.policy()['advisories']
+        for cve, (candidate, paths) in mod.SPRING_FILES.items():
+            if candidate == 'spring-boot-starter-actuator':
+                continue
+            with self.subTest(cve=cve):
+                def package(name):
+                    return 'pkg:maven/org.springframework/' + name + '@6.2.19'
+                self.assertEqual('OTHER_MODULE', mod.classify(candidate, [], rules[cve]))
+                pkg = package(candidate)
+                records = [[pkg, cve, 'OWNER_ELSEWHERE']]
+                entries = {}
+                for owner, path in paths.items():
+                    records.append([package(owner), cve, 'IMPLEMENTATION'])
+                    entries[package(owner)] = [path]
+                mod.verify_spring_owners(records, entries, [])
+                self.assertEqual([[pkg, cve]], mod.decisions(records))
+                for owner, path in paths.items():
+                    name = package(owner)
+                    with self.assertRaises(ValueError):
+                        mod.verify_spring_owners([r for r in records if r[0] != name], entries, [])
+                    for changed in ([], ['different/' + path], [path, path]):
+                        with self.assertRaises(ValueError):
+                            mod.verify_spring_owners(records, dict(entries, **{name: changed}), [])
+                for state in ('UNVERIFIED', 'RELATED_MODULE', 'IMPLEMENTATION'):
+                    self.assertEqual([], mod.decisions([[pkg, cve, state]] + records[1:]))
+
+    def test_related_modules_without_class_level_evidence_stay_blocked(self):
+        rules = mod.policy()['advisories']
+        for cve, artifact in (('47893', 'spring-web'), ('47890', 'spring-webflux'),
+                              ('59282', 'spring-web'), ('40973', 'spring-boot-autoconfigure')):
+            self.assertEqual('RELATED_MODULE', mod.classify(artifact, [], rules['CVE-2026-' + cve]))
