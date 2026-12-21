@@ -22,11 +22,11 @@ NETTY_DIGEST = '6d389cab868344dfe7299f5aa24f82fc0a2cac0e43fd207dd178b334c27601d8
 ONS = 'pkg:maven/com.aliyun.openservices/ons-client@1.9.7.Final'
 # Exact full reactor graph. A newly resolved dependency needs a new review.
 GRAPHS = {
-    '2.3.x': '94c569ed0504c363e737d56700c32d95e19db494f30066ff43938b4af18c722e',
+    '2.3.x': 'acd47300d63dff230a7e34b39797eb52187a78fd30ff882f160da0e807c922f5',
     '2.4.x': '6ad8dd2fbe95889c1fdee283b8046f409a08919438855d58723a552ff10e6437',
-    '2.5.x': '2430e7bb38b018c9c08cd80b29fd4c0fd1fe93650a7aafc713009471c1549839',
-    '2.6.x': 'f51f79f2804386827d17d2d603667d3aaa3f063b1cb7bb1c68fa795df57f3db9',
-    '2.7.x': '1f70588c4af3bd726a79d90db70f7f9dda71601fda15010ab04e4807df837003',
+    '2.5.x': 'e535eb9bddc33a103d16524c9788819bdc96f920050bc2ee145fe2c6294b1a3a',
+    '2.6.x': '4e162e6b8fa3e0ecc1bec13b6726f888cff31b5dab49f1c0555744eb338d19d5',
+    '2.7.x': '712ed75fface877bea30126155da721b22aeb27d46a305cd4cfe30e66c48152a',
 }
 CURRENT = {
     '3.40.1.2': ('04a64a69f62483e2c809a42181d81eadb633906dfd6051957b44ec3cbd5a80f7', '9.7.0'),
