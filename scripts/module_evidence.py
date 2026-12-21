@@ -60,6 +60,66 @@ def graph_id(bom):
                         sorted((edge['ref'], sorted(edge['dependsOn'])) for edge in bom['dependencies'])])
 
 
+# The artifact name and the Spring project name can refer to different layers.
+# Require these precise binaries in addition to the signed-off inventory and notice.
+ACTUATOR_STARTER = 'spring-boot-starter-actuator'
+ACTUATOR_OWNER = {
+    'spring-boot-actuator-autoconfigure':
+        'org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.class',
+}
+SPRING_FILES = {
+    'CVE-2026-22731': (ACTUATOR_STARTER, ACTUATOR_OWNER),
+    'CVE-2026-22733': (ACTUATOR_STARTER, ACTUATOR_OWNER),
+    'CVE-2026-41842': ('spring-web', {
+        'spring-webmvc': 'org/springframework/web/servlet/resource/VersionResourceResolver.class',
+        'spring-webflux': 'org/springframework/web/reactive/resource/VersionResourceResolver.class',
+    }),
+    'CVE-2026-47885': ('spring-webflux', {
+        'spring-web': 'org/springframework/http/codec/multipart/PartEventHttpMessageReader.class',
+    }),
+    'CVE-2026-47889': ('spring-webflux', {
+        'spring-web': 'org/springframework/http/server/reactive/JettyCoreServerHttpResponse.class',
+    }),
+    'CVE-2026-47891': ('spring-webflux', {
+        'spring-web': 'org/springframework/http/codec/xml/XmlEventDecoder$AaltoDataBufferToXmlEvent.class',
+    }),
+    'CVE-2026-47892': ('spring-web', {
+        'spring-webmvc': 'org/springframework/web/servlet/function/RequestPredicates$HeadersPredicate.class',
+        'spring-webflux': 'org/springframework/web/reactive/function/server/RequestPredicates$HeadersPredicate.class',
+    }),
+    'CVE-2026-59313': ('spring-web', {
+        'spring-webmvc': 'org/springframework/web/servlet/function/SseServerResponse$DefaultSseBuilder.class',
+    }),
+}
+
+
+def verify_starter(names):
+    expected = ['META-INF/', 'META-INF/MANIFEST.MF', 'META-INF/LICENSE.txt', 'META-INF/NOTICE.txt']
+    require(sorted(names) == sorted(expected), 'Unexpected Actuator starter contents')
+
+
+def verify_spring_owners(records, binaries, dependencies):
+    retained = Counter((pkg, cve) for pkg, cve, state in records if state == 'IMPLEMENTATION')
+    for pkg, cve, state in records:
+        if cve not in SPRING_FILES or state != 'OWNER_ELSEWHERE':
+            continue
+        candidate, owners = SPRING_FILES[cve]
+        group, gav = pkg.rsplit('/', 1)
+        artifact, version = gav.rsplit('@', 1)
+        if artifact != candidate:
+            continue
+        for name, path in owners.items():
+            owner = f'{group}/{name}@{version}'
+            require(retained[owner, cve] == 1 and binaries.get(owner, []).count(path) == 1,
+                    'Missing same-version Spring implementation: ' + owner + ' ' + cve)
+            require(not any(entry.endswith(path) for entry in binaries.get(pkg, [])),
+                    'Spring implementation also present in candidate: ' + pkg)
+            if candidate == ACTUATOR_STARTER:
+                edges = [edge['dependsOn'] for edge in dependencies if edge['ref'] == pkg]
+                require(len(edges) == 1 and edges[0].count(owner) == 1,
+                        'Actuator starter must directly reference its implementation')
+
+
 def inspect_inventory(deps, bom, repository, rules):
     graph = graph_id(bom)
     baseline = rules['graphs'][graph]
@@ -80,7 +140,10 @@ def inspect_inventory(deps, bom, repository, rules):
         require(sorted(v['id'] for v in dep.get('vulnerabilityIds', [])) == candidates,
                 'Changed product candidates: ' + pkg)
         with ZipFile(path) as jar:
-            entries = classes(jar.namelist())
+            names = jar.namelist()
+            if pkg.startswith('pkg:maven/org.springframework.boot/spring-boot-starter-actuator@'):
+                verify_starter(names)
+            entries = classes(names)
         binaries[pkg] = entries
     return graph, indexed, binaries
 
@@ -115,6 +178,7 @@ def prove(deps, bom, repository):
             if state == 'OTHER_MODULE':
                 state = 'OWNER_ELSEWHERE' if present[cve] else 'NO_OWNER_IN_GRAPH'
             records.append([pkg, cve, state])
+    verify_spring_owners(records, binaries, bom['dependencies'])
     return dict(status='verified', graph=graph, policy=fingerprint(
         [sorted(table.values(), key=fingerprint) for table in rules.values()]),
         modules=present, classes={k: len(v) for k, v in binaries.items()}, records=sorted(records))
