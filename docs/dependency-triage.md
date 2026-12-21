@@ -131,3 +131,11 @@ WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同�
 - `runtime-artifacts.json` 保留 COLA 内嵌 POM 和 API 的核验结果。Connector/J 另查实际数据源、JDBC 驱动注册和 JAR 内的 LICENSE 摘要。POM 摘要与固定值不同时，应使用隔离仓库重新取得原始制品，不要覆盖本机缓存或替换固定值。
 
 从模块路径确认分发范围。更换依赖或选择双许可证前，核对精确版本的原始授权。补充报告不会改变许可证选择或降低发布门槛。
+
+### Thymeleaf 与 Connector/J 的实物核验
+
+Verify 用 Maven Central 的 SHA-256 核对 Thymeleaf 3.1.5.RELEASE 核心及当前 Spring 适配器的 POM、JAR。只有 GitHub 托管运行器使用临时缓存修复，替换前校验两个文件，把未通过的缓存移到本次运行的临时目录。原始和复核报告分别记录 `thymeleaf-coverage.json`，绑定扫描报告哈希和实物摘要。开发机不会自动替换文件。
+
+只有 2.3.x 至 2.7.x 及 3.0.x 已核实的空 Starter 有对应规则。完整依赖图必须能从 Starter 直接追到适配器，再到引擎。只有 Boot 和 Thymeleaf 两个候选同时出现，且 CVE-2023-38286、CVE-2026-40477 或 CVE-2026-40478 的产品、区间、公告和实物证据完全对应时，复核才可纠正该条归属。Boot 自身、引擎和适配器上的命中保留。原始报告、逐条对账及 CVSS 7.0 门槛保持不变。
+
+`licenses/runtime-artifacts.json` 还核对 Connector/J 的 LICENSE 摘要、JDBC 服务提供者和驱动类。COLA 的三个组件和 MySQL 驱动保持在运行时依赖图中。核验结果不能替代许可批准，现有许可策略继续阻断这四项。
