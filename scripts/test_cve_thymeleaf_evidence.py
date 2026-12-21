@@ -102,3 +102,33 @@ class StarterEvidenceTest(unittest.TestCase):
                 jar.write_bytes(b'replaced')
                 with self.assertRaises(ValueError):
                     th.verify_implementations(deps, root)
+
+    def test_download_can_recover_from_central_rate_limiting(self):
+        error = th.subprocess.CalledProcessError(22, ['curl'])
+        with patch.object(th.subprocess, 'check_output', side_effect=[error, error, b'payload']) as fetch:
+            self.assertEqual(b'payload', th.download(th.relative('thymeleaf', 'jar')))
+            urls = [call.args[0][-1] for call in fetch.call_args_list]
+            self.assertEqual(3, len(set(urls)))
+            self.assertTrue(all(u.startswith('https://') and u.endswith('/thymeleaf-3.1.5.RELEASE.jar')
+                                for u in urls))
+
+    def test_mirror_never_retries_untrusted_bytes_or_tls_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            with patch.object(th.subprocess, 'check_output', return_value=b'bad') as fetch:
+                with self.assertRaises(ValueError):
+                    th.prepare(root / 'repo', root, 'thymeleaf')
+                fetch.assert_called_once()
+                self.assertFalse((root / 'repo').exists())
+        with patch.object(th.subprocess, 'check_output',
+                          side_effect=th.subprocess.CalledProcessError(60, ['curl'])) as fetch:
+            with self.assertRaises(th.subprocess.CalledProcessError):
+                th.download(th.relative('thymeleaf', 'pom'))
+            fetch.assert_called_once()
+
+    def test_unavailable_mirrors_cannot_succeed(self):
+        with patch.object(th.subprocess, 'check_output',
+                          side_effect=th.subprocess.CalledProcessError(28, ['curl'])) as fetch:
+            with self.assertRaises(th.subprocess.CalledProcessError):
+                th.download(th.relative('thymeleaf', 'pom'))
+            self.assertEqual(3, fetch.call_count)
