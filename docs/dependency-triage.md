@@ -197,6 +197,20 @@ Boot 2.x 的独立 Panache 示例只提供持久化适配，排除 `quarkus-ide-
 
 复核时先确认 `modules.selected` 中的每个包和公告都出现在首次原始报告。完整图、二进制清单、逐文件判定集合、实际实现或 NVD 公告任一不吻合，均不能沿用原来的批准。
 
-- `OWNER_ELSEWHERE` 还要求同一 Maven 组、同一版本、同一 CVE 的实现记录保留在复扫中。不同版本之间不能互相作证。
-- `NO_OWNER_IN_GRAPH` 限于核实过的 DevTools、spring-websocket 和 10 个 Quarkus 模块公告。只对固定图、固定文件和公告组合生效。引入这些模块后须重新核验。
+- `OWNER_ELSEWHERE` 还要求同一 Maven 组、同一版本、同一 CVE 的实现记录（Jetty 的两个例外见下文）保留在复扫中。不同版本之间不能互相作证。
+- `NO_OWNER_IN_GRAPH` 限于核实过的 DevTools、spring-websocket、10 个 Quarkus 模块公告和下列独立模块公告。只对固定图、固定文件和公告组合生效。引入这些模块后须重新核验。
 - `IMPLEMENTATION`、`RELATED_MODULE` 以及无法确认的匹配一律不作纠正。复扫需逐项还原批准记录，并与原始扫描的文件、NVD 时间和所有剩余匹配对账。
+
+### Spring Security、Jetty 与 Artemis 的归属依据
+
+在 `config/cve-module-advisories.tsv` 按 CVE 查上游公告、扫描器原始引用和实现类。每次复核须同时核验完整依赖图、同版本实现和文件摘要。即使没有 CPE，Jetty 的 `websocket-api` 也要核对实物。任一文件出现实现类或无法归类的记录时，不能再用该公告的“模块不存在”结论。
+
+| 公告 | 复核依据 | 继续阻断的边界 |
+| --- | --- | --- |
+| Spring Security 2026-22732、47838、47841 | Servlet 响应头、X.509 与 WebAuthn 位于 `spring-security-web` | 保留包含相应实现的 Web 模块 |
+| Spring Security 2026-40988、41707、59270 | 分别查 SAML 服务提供者、OAuth2 JOSE 的 DPoP 解码工厂、LDAP 的 UnboundIdContainer | 仅在已核实的图中未引入对应独立模块时纠正 |
+| Jetty 2026-2332、10050 | `org.eclipse.jetty.websocket` 与 `org.eclipse.jetty` 的关联记录须分别保留同版本 `jetty-http`、`jetty-security` 的同一公告 | 其他组、其他版本、其他实现均不能替代。仅 2026-5795 可按独立 JASPI 模块缺失复核 |
+| Artemis 2023-50780、2026-27446、49362、49363、57967、67593 | 依次检查管理端、服务端联合连接、队列及拓扑处理、会话重连与 OpenWire 协议模块 | 仅对未引入相应服务端实现的客户端依赖图纠正，外部 Broker 需独立检查 |
+| Artemis 2026-49364 | `artemis-core-client` 内有 DiscoveryGroup 和 ServerLocatorImpl | 即使未打包服务端，也保留客户端发现链路的风险记录 |
+
+原报告和独立复扫都保留 CVSS 7.0。模块复核不替代 Spring 安全基线或许可证审核。

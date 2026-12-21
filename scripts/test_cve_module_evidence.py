@@ -1,4 +1,4 @@
-"""Regression cases for file-level attribution across Spring and Quarkus modules."""
+"""Regression cases for file-level attribution across product modules."""
 import unittest
 from unittest.mock import patch
 
@@ -93,3 +93,47 @@ class ModuleReviewTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.selectors([], {'status': 'verified', 'records': [['x', 'CVE-2999-0000', 'UNVERIFIED']],
                                'graph': '0' * 64})
+
+    def test_security_jetty_and_artemis_owners(self):
+        rules = mod.policy()['advisories']
+        for cve, owner, marker in (
+                ('2026-22732', 'spring-security-web', 'HeaderWriterFilter'),
+                ('2026-47838', 'spring-security-web', 'SubjectDnX509PrincipalExtractor'),
+                ('2026-47841', 'spring-security-web', 'UserVerificationRequirement'),
+                ('2026-40988', 'spring-security-saml2-service-provider', 'OpenSaml4LogoutRequestValidator'),
+                ('2026-41707', 'spring-security-oauth2-jose', 'DPoPProofJwtDecoderFactory'),
+                ('2026-59270', 'spring-security-ldap', 'UnboundIdContainer'),
+                ('2026-10050', 'jetty-security', 'DigestAuthenticator'),
+                ('2026-2332', 'jetty-http', 'HttpParser'),
+                ('2026-5795', 'jetty-jaspi', 'JASPIAuthenticator'),
+                ('2026-49362', 'artemis-server', 'ActiveMQPacketHandler'),
+                ('2026-49364', 'artemis-core-client', 'DiscoveryGroup'),
+                ('2026-67593', 'artemis-openwire-protocol', 'OpenWireConnection')):
+            with self.subTest(cve=cve):
+                rule = rules['CVE-' + cve]
+                self.assertEqual('IMPLEMENTATION', mod.classify('shaded', ['x/' + marker + '.class'], rule))
+                self.assertEqual('RELATED_MODULE', mod.classify(owner, [], rule))
+                self.assertEqual('OTHER_MODULE', mod.classify('unrelated', [], rule))
+
+    def test_websocket_requires_the_exact_jetty_owner(self):
+        pkg = 'pkg:maven/org.eclipse.jetty.websocket/websocket-client@9.4.58.v20250814'
+        row = [pkg, 'CVE-2026-2332', 'OWNER_ELSEWHERE']
+        http = 'pkg:maven/org.eclipse.jetty/jetty-http@9.4.58.v20250814'
+        owner = [http, row[1], 'IMPLEMENTATION']
+        self.assertEqual([row[:2]], mod.decisions([row, owner]))
+        for other in (http.replace('jetty-http', 'jetty-server'), http.replace('9.4.58', '9.4.57'),
+                      http.replace('org.eclipse.jetty', 'other')):
+            self.assertEqual([], mod.decisions([row, [other, row[1], 'IMPLEMENTATION']]))
+        self.assertEqual([], mod.decisions([row, [http, 'CVE-2026-10050', 'IMPLEMENTATION']]))
+
+    def test_cluster_discovery_and_web_filters_cannot_use_absence(self):
+        for cve in ('CVE-2026-49364', 'CVE-2026-47838', 'CVE-2026-2332'):
+            self.assertEqual([], mod.decisions([['pkg:maven/test/unknown@1', cve, 'NO_OWNER_IN_GRAPH']]))
+
+
+    def test_absence_cannot_override_a_shaded_or_unknown_record(self):
+        row = ['pkg:maven/org.springframework.security/spring-security-core@6.5.11',
+               'CVE-2026-59270', 'NO_OWNER_IN_GRAPH']
+        self.assertEqual([row[:2]], mod.decisions([row]))
+        for state in ('IMPLEMENTATION', 'RELATED_MODULE', 'UNVERIFIED'):
+            self.assertEqual([], mod.decisions([row, ['pkg:maven/group/shaded@1', row[1], state]]))
