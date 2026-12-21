@@ -1,4 +1,4 @@
-"""Attribute product-wide matches to actual Spring and Quarkus binaries."""
+"""Attribute product-wide matches to the binaries that implement each advisory."""
 from collections import Counter
 import csv
 from zipfile import BadZipFile, ZipFile
@@ -19,9 +19,9 @@ def index(name, fields, count):
 
 def policy():
     return dict(graphs=index('graphs', ('graph_sha256',), 11),
-                artifacts=index('artifacts', ('package',), 274),
-                advisories=index('advisories', ('cve',), 39),
-                ranges=index('ranges', ('product', 'version', 'cve'), 85))
+                artifacts=index('artifacts', ('package',), 307),
+                advisories=index('advisories', ('cve',), 56),
+                ranges=index('ranges', ('product', 'version', 'cve'), 105))
 
 
 def classes(names):
@@ -76,7 +76,8 @@ def inspect_inventory(deps, bom, repository, rules):
         pin = rules['artifacts'][pkg]
         path = verified_file(pkg, pin['sha256'], indexed, paths, repository)
         dep, = indexed[pkg]
-        require(sorted(v['id'] for v in dep['vulnerabilityIds']) == pin['candidates'].split(','),
+        candidates = pin['candidates'].split(',') if pin['candidates'] != 'NONE' else []
+        require(sorted(v['id'] for v in dep.get('vulnerabilityIds', [])) == candidates,
                 'Changed product candidates: ' + pkg)
         with ZipFile(path) as jar:
             entries = classes(jar.namelist())
@@ -85,6 +86,8 @@ def inspect_inventory(deps, bom, repository, rules):
 
 
 PRODUCTS = {'org.springframework': 'spring_framework', 'org.springframework.boot': 'spring_boot',
+            'org.springframework.security': 'spring_security', 'org.apache.activemq': 'artemis',
+            'org.eclipse.jetty': 'jetty', 'org.eclipse.jetty.websocket': 'jetty',
             'io.quarkus': 'quarkus', 'io.quarkus.arc': 'quarkus'}
 
 
@@ -131,6 +134,9 @@ ABSENT = frozenset({
     'CVE-2026-40972', 'CVE-2026-41838',
     'CVE-2022-0981', 'CVE-2022-4116', 'CVE-2023-1584', 'CVE-2023-4853',
     'CVE-2023-6267', 'CVE-2023-6394', 'CVE-2024-12225', 'CVE-2025-66560',
+    'CVE-2026-40988', 'CVE-2026-41707', 'CVE-2026-59270', 'CVE-2026-5795',
+    'CVE-2023-50780', 'CVE-2026-27446', 'CVE-2026-49362', 'CVE-2026-49363',
+    'CVE-2026-57967', 'CVE-2026-67593',
     'CVE-2026-39852', 'CVE-2026-50559',
 })
 
@@ -140,10 +146,22 @@ def decisions(records):
     def key(pkg, cve):
         return pkg.rsplit('/', 1)[0], pkg.rsplit('@', 1)[-1], cve
 
-    retained = {key(p, c) for p, c, state in records if state == 'IMPLEMENTATION'}
+    retained = {(pkg, cve) for pkg, cve, state in records if state == 'IMPLEMENTATION'}
+    families = {key(pkg, cve) for pkg, cve in retained}
+    uncertain = {cve for _, cve, state in records if state != 'NO_OWNER_IN_GRAPH'}
+
+    def has_owner(pkg, cve):
+        group, version, _ = key(pkg, cve)
+        # Jetty ships its WebSocket adapters in a different Maven group. Only the
+        # exact HTTP parser or digest authentication module can prove ownership.
+        if group in ('pkg:maven/org.eclipse.jetty.websocket', 'pkg:maven/org.eclipse.jetty'):
+            owner = {'CVE-2026-2332': 'jetty-http', 'CVE-2026-10050': 'jetty-security'}.get(cve)
+            return bool(owner and (f'pkg:maven/org.eclipse.jetty/{owner}@{version}', cve) in retained)
+        return key(pkg, cve) in families
+
     return [[pkg, cve] for pkg, cve, state in records
-            if (state == 'OWNER_ELSEWHERE' and key(pkg, cve) in retained)
-            or (state == 'NO_OWNER_IN_GRAPH' and cve in ABSENT)]
+            if (state == 'OWNER_ELSEWHERE' and has_owner(pkg, cve))
+            or (state == 'NO_OWNER_IN_GRAPH' and cve in ABSENT and cve not in uncertain)]
 
 
 def announcement(finding, rule):
