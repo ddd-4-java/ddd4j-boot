@@ -180,3 +180,9 @@ COLA 的声明须同时与发布 POM、JAR 内唯一的原始 POM 和实际 API 
 - Maven Central 的固定版本 POM 与 JAR 摘要作为 Thymeleaf 引擎和 Spring 适配器的基准。Verify 仅在 GitHub 托管的临时运行器中准备这两组发布文件。复核时按实际扫描、全量依赖图和构件字节三方核验，不认可只有版本号一致的替代文件。
 - 只有不含实现代码的 Boot Starter 可按已核实的两项候选产品、精确坐标、摘要、公告和唯一区间纠正 Thymeleaf 误匹配。引擎、适配器和 Spring Boot 的真实命中、未知公告、额外候选及证据冲突保持阻断。
 - 另核对 Connector/J 实际 JAR 内唯一的 LICENSE、JDBC 服务声明和驱动类。保留 POM 与 JAR 原始哈希及许可阻断，不将文件验证成功视作许可批准。
+
+### Panache 依赖与 Quarkus 发行版关联
+
+- 仅 Boot 2.x 独立 Panache 示例从 ddd4j-data-panache 的传递依赖中排除含旧 jsoup 与 Gradle 的 quarkus-ide-launcher。保留 ORM、Arc、仓储、实体、SPI 与测试。IDE/JBang 开发启动不再由该示例提供。
+- 仅对 1.13.7.Final 已核对的独立第三方公告，在完整依赖图、每个实际构件与扫描摘要、候选、公告、匹配区间和独立实现全部吻合后才可逐项复扫。核对重定位 Netty 的载体和内嵌条目。拒绝额外实现、开发启动器回流、缺失证据或新增公告的自动放行。Quarkus 自身公告继续阻断。
+- 15 条线保留原始报告、独立复扫和精确对账。两次 CVSS 阈值为 7.0。许可证和四项运行依赖的校验继续独立执行。
