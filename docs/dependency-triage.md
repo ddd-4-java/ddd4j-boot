@@ -191,4 +191,10 @@ Boot 2.x 的独立 Panache 示例只提供持久化适配，排除 `quarkus-ide-
 | `UNVERIFIED` 或 `unverified` | 证据不完整或版本、图、文件、候选、公告区间变化，回到原始报告。 |
 | `no_matches` | 没有本清单中的匹配。其他公告仍按原有门禁执行。 |
 
-例如 `PartEventHttpMessageReader` 位于 `spring-web`，不能只核对 `spring-webflux`。Actuator Starter 的空 JAR 仍可能带入运行模块。复核记录不参与放行。发布还要独立检查 Spring 补丁下限和许可证。
+例如 `PartEventHttpMessageReader` 位于 `spring-web`，不能只核对 `spring-webflux`。Actuator Starter 的空 JAR 仍可能带入运行模块。只有下述精确组合可以进入独立复扫。发布仍须独立检查 Spring 补丁下限和许可证。
+
+复核时先确认 `modules.selected` 中的每个包和公告都出现在首次原始报告。完整图、二进制清单、逐文件判定集合、实际实现或 NVD 公告任一不吻合，均不能沿用原来的批准。
+
+- `OWNER_ELSEWHERE` 还要求同一 Maven 组、同一版本、同一 CVE 的实现记录保留在复扫中。不同版本之间不能互相作证。
+- `NO_OWNER_IN_GRAPH` 限于核实过的 DevTools、spring-websocket 和 10 个 Quarkus 模块公告。只对固定图、固定文件和公告组合生效。引入这些模块后须重新核验。
+- `IMPLEMENTATION`、`RELATED_MODULE` 以及无法确认的匹配一律不作纠正。复扫需逐项还原批准记录，并与原始扫描的文件、NVD 时间和所有剩余匹配对账。
