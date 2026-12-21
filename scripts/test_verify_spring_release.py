@@ -4,13 +4,45 @@ from verify_spring_release import check
 
 
 def inventory(framework="7.0.12", boot="4.1.4"):
+    integration = {"2.7": "5.5.22", "3.4": "6.5.11", "3.5": "6.5.11",
+                   "4.0": "7.0.6", "4.1": "7.1.1", "4.2": "7.2.1"}.get(boot[:3], "5.5.20")
     return {"bomFormat": "CycloneDX", "components": [
         {"group": "org.springframework", "name": name, "version": framework}
         for name in ("spring-core", "spring-beans", "spring-web")
-    ] + [{"group": "org.springframework.boot", "name": "spring-boot", "version": boot}]}
+    ] + [{"group": "org.springframework.boot", "name": "spring-boot", "version": boot}] + [
+        {"group": "org.springframework.integration", "name": "spring-integration-" + name,
+         "version": integration} for name in ("core", "stream", "mqtt")
+    ]}
 
 
 class SpringReleaseTests(unittest.TestCase):
+    def test_integration_minimum_is_independent_of_boot_and_framework(self):
+        for boot, framework, version in (("2.7.36", "5.3.51", "5.5.21"),
+                                         ("3.5.18", "6.2.21", "6.5.10"),
+                                         ("4.0.11", "7.0.12", "7.0.5"),
+                                         ("4.1.4", "7.0.12", "7.1.0"),
+                                         ("4.2.1", "7.1.1", "7.2.1-RC1")):
+            data = inventory(framework, boot)
+            for item in data["components"][-3:]:
+                item["version"] = version
+            self.assertTrue(any("org.springframework.integration" in e for e in check(data, boot)), boot)
+
+    def test_missing_excluded_and_mixed_integration_modules(self):
+        for name in ("core", "stream", "mqtt"):
+            data = inventory()
+            component = next(c for c in data["components"] if c["name"] == "spring-integration-" + name)
+            component["scope"] = "excluded"
+            self.assertTrue(check(data, "4.1.4"), name)
+            data["components"].remove(component)
+            self.assertTrue(check(data, "4.1.4"), name)
+        data = inventory()
+        data["components"][-1]["version"] = "7.1.4"
+        self.assertTrue(any("混用" in e for e in check(data, "4.1.4")))
+        data = inventory()
+        data["components"].append({"group": "org.springframework.integration",
+                                   "name": "spring-integration-http", "scope": "excluded", "version": "6.5.10"})
+        self.assertTrue(check(data, "4.1.4"))
+
     def test_patched_versions(self):
         for boot, framework in (("2.7.36", "5.3.51"), ("3.4.19", "6.2.21"),
                                 ("3.5.18", "6.2.21"), ("4.0.11", "7.0.12"), ("4.1.4", "7.0.12")):
@@ -50,6 +82,13 @@ class SpringReleaseTests(unittest.TestCase):
         data["components"].append({"group": "org.springframework.boot",
                                    "name": "spring-boot-starter-aop", "version": "3.1.0"})
         self.assertTrue(check(data, "4.1.4"))
+
+    def test_unsupported_boot_does_not_hide_framework_or_integration(self):
+        for boot, framework, required in (("2.6.15", "5.3.39", "5.5.22"), ("3.0.13", "6.2.19", "6.5.11")):
+            errors = check(inventory(framework, boot), boot)
+            self.assertTrue(any("Boot " in e for e in errors))
+            self.assertTrue(any("org.springframework " in e and framework in e for e in errors))
+            self.assertTrue(any("org.springframework.integration " in e and required in e for e in errors))
 
     def test_unlisted_or_prerelease(self):
         for boot in ("3.3.13", "2.3.12.RELEASE", "4.1.4-RC1", "4.1.4-SNAPSHOT"):
