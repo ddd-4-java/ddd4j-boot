@@ -6,7 +6,7 @@ import io.ddd4j.core.cqrs.readmodel.ProjectionCommitResult;
 import io.ddd4j.core.cqrs.readmodel.ProjectionCommitter;
 import io.ddd4j.core.cqrs.readmodel.ProjectionRunner;
 import io.ddd4j.core.cqrs.readmodel.ProjectionService;
-import io.ddd4j.data.projection.jpa.JpaProjectionCommitter;
+import io.ddd4j.data.event.store.jpa.JpaProjectionCommitter;
 import io.ddd4j.spring.projection.SpringProjectionCommitter;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.Test;
@@ -93,6 +93,16 @@ class Ddd4jProjectionAutoConfigurationTest {
                 .withUserConfiguration(JpaProjectionInfrastructure.class)
                 .run(context -> {
                     assertThat(context).hasNotFailed();
+                    assertThat(context).doesNotHaveBean(ProjectionRunner.class);
+                });
+    }
+
+    @Test
+    void missingSpringOrmBacksOffWholeConfiguration() {
+        enabledRunner().withClassLoader(new FilteredClassLoader("org.springframework.orm.jpa"))
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).doesNotHaveBean(ProjectionCommitter.class);
                     assertThat(context).doesNotHaveBean(ProjectionRunner.class);
                 });
     }

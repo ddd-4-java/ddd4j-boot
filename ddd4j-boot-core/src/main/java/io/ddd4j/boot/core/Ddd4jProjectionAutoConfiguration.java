@@ -22,7 +22,8 @@ import org.springframework.transaction.PlatformTransactionManager;
  */
 @AutoConfiguration(after = Ddd4jRepositoryAutoConfiguration.class)
 @ConditionalOnClass(value = {ProjectionRunner.class, SpringProjectionCommitter.class},
-        name = {"io.ddd4j.data.projection.jpa.JpaProjectionCommitter", "jakarta.persistence.EntityManagerFactory"})
+        name = {"io.ddd4j.data.event.store.jpa.JpaProjectionCommitter", "jakarta.persistence.EntityManagerFactory",
+                "org.springframework.orm.jpa.SharedEntityManagerCreator"})
 @ConditionalOnProperty(prefix = "ddd4j.projection.durable", name = "enabled", havingValue = "true")
 public class Ddd4jProjectionAutoConfiguration {
 
