@@ -121,3 +121,13 @@ WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同�
 核对 Dubbo JAR 的摘要和内嵌 POM 路径，再检查全部类路径。发现适配器同时携带对应实现时，不能用适配器身份纠错。
 
 查看 `licenses/runtime-artifacts.json` 中的 `embedded_pom_sha256` 和 `api`，可复核 COLA 的三个 JAR、内嵌 POM 及对应接口。发布 POM 与内嵌声明不一致时检查失败。两者一致仍须通过原有许可策略。
+
+## 复核许可证阻断
+
+构建后执行 `./scripts/generate-sbom.sh --full-reactor`、`./scripts/generate-license-report.sh` 和 `./scripts/verify-license-policy.sh`。在同一份发布报告的 `licenses/` 下核对三个文件。
+
+- `THIRD-PARTY-policy-violations.txt` 保留策略阻断和证据校验错误。
+- `license-conflicts.json` 按坐标保留清单的全部许可名称、触发阻断的名称、已有选择和一条模块依赖路径。`declared` 标明直接或继承声明所在的 POM 及其 SHA-256。清单可能简写许可名称。空路径或 `declaration_error` 表示证据不完整，不能据此放行。
+- `runtime-artifacts.json` 保留 COLA 内嵌 POM 和 API 的核验结果。Connector/J 另查实际数据源、JDBC 驱动注册和 JAR 内的 LICENSE 摘要。POM 摘要与固定值不同时，应使用隔离仓库重新取得原始制品，不要覆盖本机缓存或替换固定值。
+
+从模块路径确认分发范围。更换依赖或选择双许可证前，核对精确版本的原始授权。补充报告不会改变许可证选择或降低发布门槛。
