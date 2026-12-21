@@ -50,9 +50,21 @@ def adapter(boot):
 
 
 def download(path):
-    url = 'https://repo.maven.apache.org/maven2/' + path.as_posix()
-    return subprocess.check_output(['curl', '-q', '--fail', '--silent', '--show-error',
-                                    '--max-time', '60', '--retry', '3', url])
+    """Use only public Maven Central replicas. prepare() verifies bytes before staging."""
+    sources = ('https://repo.maven.apache.org/maven2/',
+               'https://maven-central.storage-download.googleapis.com/maven2/',
+               'https://repo1.maven.org/maven2/')
+    for index, source in enumerate(sources):
+        try:
+            return subprocess.check_output([
+                'curl', '-q', '--fail', '--silent', '--show-error', '--connect-timeout', '10',
+                '--max-time', '60', '--retry', '3', '--retry-max-time', '45', source + path.as_posix()])
+        except subprocess.CalledProcessError as exc:
+            # DNS, connect, partial body, HTTP failure, timeout or broken connection.
+            # Never retry invalid certificates or a digest mismatch against another mirror.
+            if exc.returncode not in (6, 7, 18, 22, 28, 52, 55, 56) or index == len(sources) - 1:
+                raise
+            print(f'Central download failed for {path.name}, trying the next public replica')
 
 
 def prepare(cache, temp, artifact):
