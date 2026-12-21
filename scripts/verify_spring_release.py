@@ -21,6 +21,16 @@ MINIMUM = {
 }
 
 
+# https://spring.io/security/cve-2026-47864/ 和 https://spring.io/security/cve-2026-59324/
+# 7.2 不在上述受影响区间内，仍校验本线正式版本、必需模块和版本一致性。
+INTEGRATION_MINIMUM = {
+    "2.5": "5.5.22", "2.6": "5.5.22", "2.7": "5.5.22",
+    "3.0": "6.5.11", "3.1": "6.5.11", "3.2": "6.5.11",
+    "3.3": "6.5.11", "3.4": "6.5.11", "3.5": "6.5.11",
+    "4.0": "7.0.6", "4.1": "7.1.1", "4.2": "7.2.0",
+}
+
+
 def supported(version, minimum):
     if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         return False
@@ -37,9 +47,16 @@ def check(bom, boot):
     errors = []
     if not minimum:
         errors.append(f"Boot {line} 尚无已核实的同线安全补丁基线")
-    for index, (group, required) in enumerate((
-            ("org.springframework.boot", {"spring-boot"}),
-            ("org.springframework", {"spring-core", "spring-beans"}))):
+    integration = INTEGRATION_MINIMUM.get(line)
+    if not integration:
+        errors.append(f"Boot {line} 缺少 Spring Integration 安全补丁基线")
+    # 即使旧 Boot 没有可核实的补丁，也单独报告其实际使用的 Framework 基线。
+    framework = minimum[1] if minimum else {"2": "5.3.51", "3": "6.2.21"}.get(line.partition(".")[0])
+    for group, required, floor in (
+            ("org.springframework.boot", {"spring-boot"}, minimum[0] if minimum else None),
+            ("org.springframework", {"spring-core", "spring-beans"}, framework),
+            ("org.springframework.integration", {"spring-integration-core", "spring-integration-stream",
+                                                 "spring-integration-mqtt"}, integration)):
         components = [item for item in bom["components"]
                       if isinstance(item, dict) and item.get("group") == group]
         included = {item.get("name") for item in components
@@ -53,10 +70,10 @@ def check(bom, boot):
         versions = sorted({str(item.get("version")) for item in components})
         if len(versions) > 1:
             errors.append(f"{group} 存在混用版本 {versions}")
-        if index == 0 and versions != [boot]:
+        if group == "org.springframework.boot" and versions != [boot]:
             errors.append(f"Boot 根版本 {boot} 与实际清单 {versions} 不一致")
-        if minimum and any(not supported(v, minimum[index]) for v in versions):
-            errors.append(f"{group} 解析版本 {versions} 未满足同线正式版下限 {minimum[index]}")
+        if floor and any(not supported(v, floor) for v in versions):
+            errors.append(f"{group} 解析版本 {versions} 未满足同线正式版下限 {floor}")
     return errors
 
 
@@ -74,7 +91,7 @@ def main():
         print(f"[FAIL] {error}", file=sys.stderr)
     if errors:
         return 1
-    print(f"[PASS] Boot {boot} 及 Framework 满足已核实的安全补丁下限")
+    print(f"[PASS] Boot {boot}、Framework 和 Integration 满足已核实的安全补丁下限")
     return 0
 
 
