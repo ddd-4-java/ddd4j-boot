@@ -169,3 +169,11 @@ Verify 用 Maven Central 的 SHA-256 核对 Thymeleaf 3.1.5.RELEASE 核心及当
 只有 2.3.x 至 2.7.x 及 3.0.x 已核实的空 Starter 有对应规则。完整依赖图必须能从 Starter 直接追到适配器，再到引擎。只有 Boot 和 Thymeleaf 两个候选同时出现，且 CVE-2023-38286、CVE-2026-40477 或 CVE-2026-40478 的产品、区间、公告和实物证据完全对应时，复核才可纠正该条归属。Boot 自身、引擎和适配器上的命中保留。原始报告、逐条对账及 CVSS 7.0 门槛保持不变。
 
 `licenses/runtime-artifacts.json` 还核对 Connector/J 的 LICENSE 摘要、JDBC 服务提供者和驱动类。COLA 的三个组件和 MySQL 驱动保持在运行时依赖图中。核验结果不能替代许可批准，现有许可策略继续阻断这四项。
+
+### Panache 与 Quarkus 发行版公告
+
+Boot 2.x 的独立 Panache 示例只提供持久化适配，排除 `quarkus-ide-launcher:1.13.7.Final`。该包把 jsoup 1.11.3 和 Gradle 6.8.3 封装为 `.ide-launcher-res`，升级外层依赖不会改变这些字节。需要 IDE 或 JBang 启动的 Quarkus 宿主应自行提供经过安全验证的匹配工具链。普通 Boot 启动、ORM、Arc、仓储与 SPI 的验收保持不变。运行 `./mvnw -pl :ddd4j-boot-sample-infrastructure-panache -am package` 可验证独立适配器。
+
+检查 `cve-reviewed/review.json` 中的 `quarkus` 字段。Boot 2.x 复核绑定完整依赖图、18 个 Quarkus 构件和 7 个实际实现或载体，额外核对 ONS 内 Netty 的重定位解码器和内嵌 POM。`config/cve-quarkus-advisories.tsv` 列出 10 条第三方公告及其上游依据。实际包、候选产品集合、NVD 软件范围、公告链接和二进制摘要必须一致。Gradle 与 CBOR 还须在已核验的依赖图、扫描坐标和 Quarkus 载荷中均不存在。仅对 Quarkus 文件上的精确发行版关联逐条复扫，独立库的报告和 Quarkus 自身公告不变。
+
+其他版本线只核对实际启动器及内嵌 Gradle 版本，不套用旧线纠错。依赖升级后原证据失效，应逐项核对原始报告、全量 SBOM、发布构件和新增范围，禁止直接用新摘要替换审计基准。
