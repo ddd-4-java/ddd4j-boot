@@ -19,9 +19,9 @@ def index(name, fields, count):
 
 def policy():
     return dict(graphs=index('graphs', ('graph_sha256',), 11),
-                artifacts=index('artifacts', ('package',), 307),
-                advisories=index('advisories', ('cve',), 56),
-                ranges=index('ranges', ('product', 'version', 'cve'), 105))
+                artifacts=index('artifacts', ('package',), 334),
+                advisories=index('advisories', ('cve',), 61),
+                ranges=index('ranges', ('product', 'version', 'cve'), 121))
 
 
 def classes(names):
@@ -88,6 +88,7 @@ def inspect_inventory(deps, bom, repository, rules):
 PRODUCTS = {'org.springframework': 'spring_framework', 'org.springframework.boot': 'spring_boot',
             'org.springframework.security': 'spring_security', 'org.apache.activemq': 'artemis',
             'org.eclipse.jetty': 'jetty', 'org.eclipse.jetty.websocket': 'jetty',
+            'org.springframework.integration': 'spring_integration', 'org.apache.shiro': 'shiro',
             'io.quarkus': 'quarkus', 'io.quarkus.arc': 'quarkus'}
 
 
@@ -137,6 +138,7 @@ ABSENT = frozenset({
     'CVE-2026-40988', 'CVE-2026-41707', 'CVE-2026-59270', 'CVE-2026-5795',
     'CVE-2023-50780', 'CVE-2026-27446', 'CVE-2026-49362', 'CVE-2026-49363',
     'CVE-2026-57967', 'CVE-2026-67593',
+    'CVE-2026-40987', 'CVE-2026-47864', 'CVE-2026-59307',
     'CVE-2026-39852', 'CVE-2026-50559',
 })
 

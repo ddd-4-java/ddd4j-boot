@@ -16,6 +16,22 @@
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
+    <!-- 此应用沿用 DDD4J 的 MQTT 适配器版本，避免 Core 和 Stream 回退到受 CVE-2026-40987 影响的版本。 -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.integration</groupId>
+                <artifactId>spring-integration-core</artifactId>
+                <version>${spring-integration.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.integration</groupId>
+                <artifactId>spring-integration-stream</artifactId>
+                <version>${spring-integration.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
 
         <!-- For Embedded Web -->
