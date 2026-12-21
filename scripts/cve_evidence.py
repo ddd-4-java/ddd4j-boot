@@ -165,6 +165,10 @@ def main():
     if sbom.is_file():
         result['sbom_sha256'] = digest(sbom)
     (report.parent / 'binary-evidence.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+    from thymeleaf_evidence import record_implementations
+    record_implementations(report.parent)
+    if (root / 'cve-reviewed' / report.name).is_file():
+        record_implementations(root / 'cve-reviewed')
     print(f'Recorded evidence for {len(rows)} findings, without waiving any matches')
 
 
