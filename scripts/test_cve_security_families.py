@@ -24,7 +24,7 @@ class SampleDependencySecurityTests(unittest.TestCase):
         self.assertIn("spring-boot-starter-data-mongodb-reactive", starters)
         samples = ET.parse(SAMPLES / "pom.xml")
         managed = samples.findall("./{*}dependencyManagement/{*}dependencies/{*}dependency")
-        # Boot's reactive Netty customizer requires getStreamFactoryFactory(), removed by driver 5.
+        # The sample uses TransportSettings and must keep the two clients on the same patched driver.
         drivers = [dep for dep in managed if dep.findtext("{*}groupId") == "org.mongodb"]
         expected = {"bson", "bson-record-codec", "mongodb-driver-core", "mongodb-driver-sync",
                     "mongodb-driver-reactivestreams"}
@@ -32,8 +32,8 @@ class SampleDependencySecurityTests(unittest.TestCase):
         self.assertEqual(expected, {dep.findtext("{*}artifactId") for dep in drivers})
         self.assertEqual({"${sample.mongodb-driver.version}"}, {dep.findtext("{*}version") for dep in drivers})
         release = version(samples.findtext("./{*}properties/{*}sample.mongodb-driver.version"))
-        self.assertGreaterEqual(release, (4, 11, 5))
-        self.assertEqual(4, release[0])
+        self.assertGreaterEqual(release, (5, 13, 0))
+        self.assertEqual((5, 13, 0), release)
         self.assertIsNone(pom.find("./{*}properties/{*}sample.mongodb-driver.version"))
         for dep in pom.findall("./{*}dependencyManagement/{*}dependencies/{*}dependency"):
             self.assertNotEqual("org.mongodb", dep.findtext("{*}groupId"))
