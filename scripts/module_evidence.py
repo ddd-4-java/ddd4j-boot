@@ -106,7 +106,7 @@ def prove(deps, bom, repository):
             rule = rules['advisories'][cve]
             interval = rules['ranges'].get((PRODUCTS[group], version, cve))
             state = 'UNVERIFIED'
-            if interval and matches(finding, rule, interval):
+            if interval and matches(finding, rule, interval) and announcement(finding, rule):
                 state = classify(artifact, entries, rule)
             if state == 'OTHER_MODULE':
                 state = 'OWNER_ELSEWHERE' if present[cve] else 'NO_OWNER_IN_GRAPH'
@@ -124,3 +124,68 @@ def review(deps, bom, repository):
         return prove(deps, bom, repository)
     except (KeyError, TypeError, ValueError, OSError, BadZipFile) as exc:
         return dict(status='unverified', reason=str(exc), records=[])
+
+
+# Only these separately distributed modules were confirmed absent from the approved graphs.
+ABSENT = frozenset({
+    'CVE-2026-40972', 'CVE-2026-41838',
+    'CVE-2022-0981', 'CVE-2022-4116', 'CVE-2023-1584', 'CVE-2023-4853',
+    'CVE-2023-6267', 'CVE-2023-6394', 'CVE-2024-12225', 'CVE-2025-66560',
+    'CVE-2026-39852', 'CVE-2026-50559',
+})
+
+
+def decisions(records):
+    """Keep every actual owner, including mixed-version and inconclusive cases."""
+    def key(pkg, cve):
+        return pkg.rsplit('/', 1)[0], pkg.rsplit('@', 1)[-1], cve
+
+    retained = {key(p, c) for p, c, state in records if state == 'IMPLEMENTATION'}
+    return [[pkg, cve] for pkg, cve, state in records
+            if (state == 'OWNER_ELSEWHERE' and key(pkg, cve) in retained)
+            or (state == 'NO_OWNER_IN_GRAPH' and cve in ABSENT)]
+
+
+def announcement(finding, rule):
+    scores = {k: v for k, v in finding.items() if k.lower().startswith('cvss')}
+    return (finding.get('source') == 'NVD' and finding.get('name') == rule['cve']
+            and any(r.get('url') == rule['scan_reference'] for r in finding.get('references', []))
+            and fingerprint([finding.get('description'), scores]) == rule['notice_sha256'])
+
+
+def selectors(deps, proof):
+    if proof['status'] != 'verified':
+        return []
+    rules = policy()
+    graph = rules['graphs'].get(proof['graph'])
+    require(graph is not None, 'Missing module graph')
+    if fingerprint(proof['records']) != graph['records_sha256']:
+        return []
+    selected = []
+    indexed = index_files(deps)
+    for pkg, cve in decisions(proof['records']):
+        dep, = indexed[pkg]
+        require(dep['sha256'] == rules['artifacts'][pkg]['sha256'], 'Changed implementation')
+        finding, = [v for v in dep['vulnerabilities'] if v['name'] == cve]
+        rule = rules['advisories'][cve]
+        require(announcement(finding, rule), 'Unverified advisory')
+        selected.append((dep, cve))
+    return selected
+
+
+def reviewed_evidence(deps, bom, repository, expected):
+    """Recheck the actual second-scan files, including only our exact reviewed CVE records."""
+    if not expected['selected']:
+        return review(deps, bom, repository)
+    pending = {tuple(pair) for pair in expected['selected']}
+    restored = []
+    for dep in deps:
+        alerts = list(dep.get('vulnerabilities', []))
+        for v in dep.get('suppressedVulnerabilities', []):
+            ids = [p['id'] for p in dep.get('packages', [])]
+            if len(ids) == 1 and (ids[0], v['name']) in pending:
+                alerts.append(v)
+                pending.remove((ids[0], v['name']))
+        restored.append(dict(dep, vulnerabilities=alerts))
+    require(not pending, 'Missing exact module correction in second scan')
+    return review(restored, bom, repository)
