@@ -145,6 +145,9 @@ def declared_license(repository, coordinate):
     raise ValueError("Circular Maven license inheritance")
 
 
+CONNECTOR_LICENSE_SHA256 = "0e9d31307fe04e2b7683cca011c54c06989f185cb665d6e8945f17f86a0fb58c"
+
+
 def connector_evidence(jar):
     """Check the actual Connector/J distribution, including JDBC discovery and its notice."""
     provider = "META-INF/services/java.sql.Driver"
@@ -153,12 +156,13 @@ def connector_evidence(jar):
     with zipfile.ZipFile(io.BytesIO(jar)) as archive:
         names = archive.namelist()
         for entry in ("LICENSE", provider, driver, source):
-            if names.count(entry) != 1 or not archive.getinfo(entry).file_size:
+            if names.count(entry) != 1 or not 0 < archive.getinfo(entry).file_size <= 1024 * 1024:
                 raise ValueError("Missing or ambiguous Connector/J entry")
-        if archive.read(provider).strip() != b"com.mysql.cj.jdbc.Driver":
+        provider_name = archive.read(provider).decode("utf-8").strip()
+        if provider_name != "com.mysql.cj.jdbc.Driver":
             raise ValueError("Unexpected Connector/J driver provider")
         return {"license_sha256": hashlib.sha256(archive.read("LICENSE")).hexdigest(),
-                "driver": driver, "data_source": source}
+                "driver": driver, "data_source": source, "provider": provider_name}
 
 
 def conflict_record(coordinate, names, chosen, edges):
@@ -193,6 +197,9 @@ def runtime_artifact(repository, coordinate):
         # Retain the observed digests and POM even if the JAR is invalid.
         try:
             proof.update(connector_evidence(jar))
+            if (coordinate != "com.mysql:mysql-connector-j:26.10.0"
+                    or proof["license_sha256"] != CONNECTOR_LICENSE_SHA256):
+                proof["connector_error"] = "unverified Connector/J license digest"
         except (ValueError, zipfile.BadZipFile):
             proof["connector_error"] = "cannot verify Connector/J license and JDBC entries"
     if group == "com.alibaba.cola" and artifact in COLA_API:

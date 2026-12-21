@@ -8,6 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
+import thymeleaf_evidence as thymeleaf
 from cve_evidence import digest, evidence, finding_metadata
 from dependencies.check_dependencies import ENGINE, validate_scan_report
 
@@ -244,6 +245,10 @@ def eligible(dep, finding, rule, parents, graph, repository):
     elif rule['package'] == AVRO_PROTOBUF:
         if not avro_pair(rule, finding, matched[0].get('id'), ids):
             return False
+    elif rule['package'].startswith(thymeleaf.STARTER):
+        if (dep.get('isVirtual') is not False or len(dep.get('packages', [])) != 1
+                or not thymeleaf.is_starter_match(rule, finding, matched[0], ids)):
+            return False
     elif ids != [rule['cpe']]:
         return False
     if 'avro_project:avro:' in rule['cpe'] and rule['package'] != AVRO_PROTOBUF:
@@ -274,6 +279,9 @@ def eligible(dep, finding, rule, parents, graph, repository):
         return False
     if rule['container'].startswith(DUBBO) and (
             dep['filePath'] != str(expected) + '/' + rule['entry'] or not adapter_only(expected, graph)):
+        return False
+    if rule['package'].startswith(thymeleaf.STARTER) and (
+            dep['filePath'] != str(expected) or not thymeleaf.metadata_only(expected)):
         return False
     proof = evidence(dep, repository)
     if proof.get('jar_sha256') != rule['jar_sha256']:
@@ -498,6 +506,13 @@ def derive(root, repository):
             if ('apache:rocketmq:' in cpe and SERVER.intersection(products)) or (
                     'eclipse:vert.x:' in cpe and 'io.vertx:vertx-grpc-server' in products):
                 continue
+            starter = matched[0]['package']
+            if starter.startswith(thymeleaf.STARTER):
+                container = starter.removeprefix('pkg:maven/').replace('/', ':')
+                if scanned[container] != 1 or not exact_versions(container, matched[0], scanned):
+                    continue
+                if not thymeleaf.proven(starter, bom['dependencies'], deps, repository):
+                    continue
             sha1 = dep.get('sha1', '')
             if len(matched) != 1 or not re.fullmatch('[0-9a-f]{40}', sha1):
                 raise ValueError('Ambiguous rule or missing scanner selector')
