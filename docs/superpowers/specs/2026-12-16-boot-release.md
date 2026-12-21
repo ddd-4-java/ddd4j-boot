@@ -181,3 +181,9 @@ GitHub 安全作业在许可证检查后单独执行 `Check Spring release basel
 
 - 对 Actuator 空 Starter、版本化静态资源、分段消息读取、Jetty 响应、Aalto 解码、函数式请求头谓词和 MVC 函数式 SSE 逐文件验证。只对已知坐标和公告组合按实际实现归属纠正。Starter 必须只有清单和许可文件，且直接依赖同版本自动配置。MVC 和 WebFlux 各有实现时两者都须保留。
 - 沿用完整图、公告、候选产品、范围、包摘要和逐文件判定集合。新增核验要求同版实现包的确切类路径与复扫命中，类缺失、同名文件、实现内嵌、文件变动和未决关联均不放行。保留两轮 CVSS 7.0、Spring 版本下限、COLA 和 MySQL 依赖及许可证门禁。
+
+### WebFlux 示例 MongoDB 驱动兼容性
+
+- 在 Boot 2.3.x、2.5.x 至 3.2.x 的 R2DBC WebFlux 示例中验证 MongoDB Driver 5.13.0。保留同步和响应式客户端、数据库属性、用户自定义传输、模板及事件仓储。仅在示例内适配旧 Netty 配置，保留各线 JDK 与 Spring Data 基线。
+- 核验独立数据库读写、依赖收敛及完整 SBOM 变化。仅更新已验证的依赖图摘要，保留原有文件归属规则、许可证、Spring 补丁下限与两轮 CVSS 7.0 检查。驱动升级不解决 Spring Data 自身公告。
+- 2.4.x 上 Reactor Core 3.4.12 缺少新驱动使用的 `FluxSink.contextView()`，必须经真实事件流读写验证后才能升级。保留原驱动及发布阻断。
