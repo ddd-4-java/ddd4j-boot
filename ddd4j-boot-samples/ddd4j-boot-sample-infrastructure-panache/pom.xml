@@ -62,6 +62,11 @@
             <artifactId>ddd4j-data-panache</artifactId>
             <version>${ddd4j.version}</version>
             <exclusions>
+                <!-- 仅提供持久化适配器，不分发内嵌旧 Gradle 和 jsoup 的开发启动器。 -->
+                <exclusion>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-ide-launcher</artifactId>
+                </exclusion>
                 <exclusion>
                     <groupId>javax.annotation</groupId>
                     <artifactId>javax.annotation-api</artifactId>
