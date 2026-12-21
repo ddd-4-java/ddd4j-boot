@@ -137,3 +137,38 @@ class ModuleReviewTest(unittest.TestCase):
         self.assertEqual([row[:2]], mod.decisions([row]))
         for state in ('IMPLEMENTATION', 'RELATED_MODULE', 'UNVERIFIED'):
             self.assertEqual([], mod.decisions([row, ['pkg:maven/group/shaded@1', row[1], state]]))
+
+    def test_integration_and_shiro_implementation_ownership(self):
+        rules = mod.policy()['advisories']
+        for cve, owner, marker in (
+                ('40987', 'spring-integration-file', 'AbstractInboundFileSynchronizer'),
+                ('47864', 'spring-integration-http', 'SerializingHttpMessageConverter'),
+                ('59307', 'spring-integration-jdbc', 'JdbcMessageStore'),
+                ('59324', 'spring-integration-core', 'BaseIntegrationFlowDefinition'),
+                ('49268', 'shiro-core', 'DefaultLdapRealm')):
+            with self.subTest(cve=cve):
+                rule = rules['CVE-2026-' + cve]
+                self.assertEqual('RELATED_MODULE', mod.classify(owner, [], rule))
+                self.assertEqual('IMPLEMENTATION', mod.classify('shaded', ['lib/' + marker + '.class'], rule))
+                self.assertEqual('OTHER_MODULE', mod.classify('unrelated', [], rule))
+
+    def test_shiro_and_flux_transform_require_an_implementation_in_the_same_version(self):
+        for group, name, version, cve in (
+                ('org.apache.shiro', 'shiro', '1.13.0', 'CVE-2026-49268'),
+                ('org.springframework.integration', 'spring-integration', '6.5.10', 'CVE-2026-59324')):
+            prefix = f'pkg:maven/{group}/{name}-'
+            module = [prefix + 'other@' + version, cve]
+            owner = [prefix + 'core@' + version, cve, 'IMPLEMENTATION']
+            item = module + ['OWNER_ELSEWHERE']
+            self.assertEqual([], mod.decisions([module + ['NO_OWNER_IN_GRAPH']]))
+            self.assertEqual([], mod.decisions([item, [prefix + 'core@0', cve, 'IMPLEMENTATION']]))
+            self.assertEqual([module], mod.decisions([item, owner]))
+
+    def test_integration_absence_requires_complete_agreement(self):
+        for cve in ('40987', '47864', '59307'):
+            key = ['pkg:maven/org.springframework.integration/spring-integration-mqtt@6.5.10',
+                   'CVE-2026-' + cve]
+            row = key + ['NO_OWNER_IN_GRAPH']
+            self.assertEqual([key], mod.decisions([row]))
+            for other in ('IMPLEMENTATION', 'RELATED_MODULE', 'UNVERIFIED'):
+                self.assertEqual([], mod.decisions([row, ['pkg:maven/other/file@1', key[1], other]]))
