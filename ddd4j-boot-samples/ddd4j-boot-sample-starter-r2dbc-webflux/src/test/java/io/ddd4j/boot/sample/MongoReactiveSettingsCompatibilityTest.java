@@ -1,7 +1,9 @@
 package io.ddd4j.boot.sample;
 
+import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
+import com.mongodb.connection.TransportSettings;
 import io.ddd4j.boot.sample.repository.MyEventRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -9,7 +11,6 @@ import org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfigurat
 import org.springframework.boot.autoconfigure.data.mongo.MongoReactiveDataAutoConfiguration;
 import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.boot.autoconfigure.mongo.MongoClientSettingsBuilderCustomizer;
-import org.springframework.boot.autoconfigure.mongo.MongoReactiveAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -30,9 +31,9 @@ class MongoReactiveSettingsCompatibilityTest {
     @Test
     void configuresSyncAndReactiveMongoWithoutNetworkAccess() {
         new ApplicationContextRunner()
-                .withUserConfiguration(Repositories.class)
+                .withUserConfiguration(Repositories.class, SampleMongoConfiguration.class)
                 .withConfiguration(AutoConfigurations.of(MongoAutoConfiguration.class,
-                        MongoReactiveAutoConfiguration.class, MongoDataAutoConfiguration.class,
+                        MongoDataAutoConfiguration.class,
                         MongoReactiveDataAutoConfiguration.class))
                 .withPropertyValues("spring.data.mongodb.database=sample")
                 .withBean("syncClient", MongoClient.class, () -> mock(MongoClient.class))
@@ -44,7 +45,28 @@ class MongoReactiveSettingsCompatibilityTest {
                     MongoClientSettings.Builder builder = MongoClientSettings.builder();
                     context.getBeanProvider(MongoClientSettingsBuilderCustomizer.class)
                             .orderedStream().forEach(customizer -> customizer.customize(builder));
-                    assertThat(builder.build()).isNotNull();
+                    assertThat(builder.build().getTransportSettings()).isNotNull();
+                });
+    }
+
+    @Test
+    void keepsExplicitTransportAndCreatesBothClients() {
+        TransportSettings transport = TransportSettings.nettyBuilder().build();
+        MongoClientSettings supplied = MongoClientSettings.builder()
+                .applyConnectionString(new ConnectionString("mongodb://127.0.0.1:1/sample"))
+                .transportSettings(transport).build();
+        new ApplicationContextRunner()
+                .withUserConfiguration(SampleMongoConfiguration.class)
+                .withConfiguration(AutoConfigurations.of(MongoAutoConfiguration.class))
+                .withBean(MongoClientSettings.class, () -> supplied)
+                .withPropertyValues("spring.data.mongodb.uri=mongodb://127.0.0.1:1/sample")
+                .run(context -> {
+                    assertThat(context).hasNotFailed().hasSingleBean(MongoClient.class)
+                            .hasSingleBean(com.mongodb.reactivestreams.client.MongoClient.class);
+                    MongoClientSettings.Builder builder = MongoClientSettings.builder(supplied);
+                    context.getBean("nettyDriverCustomizer", MongoClientSettingsBuilderCustomizer.class)
+                            .customize(builder);
+                    assertThat(builder.build().getTransportSettings()).isSameAs(transport);
                 });
     }
 }
