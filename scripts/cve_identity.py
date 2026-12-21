@@ -8,6 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
+import quarkus_evidence as quarkus
 import thymeleaf_evidence as thymeleaf
 from cve_evidence import digest, evidence, finding_metadata
 from dependencies.check_dependencies import ENGINE, validate_scan_report
@@ -478,6 +479,19 @@ def derive(root, repository):
         rules = list(csv.DictReader(stream, delimiter='\t', quoting=csv.QUOTE_NONE))
     approved = []
     xml = ET.Element('suppressions', xmlns='https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd')
+    selectors = Counter(d.get('sha1') for d in deps)
+
+    def add_selector(dep, cve):
+        # SHA-1 is only the XML selector. Approval requires independent SHA-256 evidence.
+        sha1 = dep.get('sha1', '')
+        identity = [dep['fileName'], dep['sha256'], cve]
+        if not re.fullmatch('[0-9a-f]{40}', sha1) or selectors[sha1] != 1 or identity in approved:
+            raise ValueError('Missing, duplicate or ambiguous scanner selector')
+        node = ET.SubElement(xml, 'suppress')
+        ET.SubElement(node, 'sha1').text = sha1
+        ET.SubElement(node, 'cve').text = cve
+        approved.append(identity)
+
     for dep in deps:
         for finding in dep.get('vulnerabilities', []):
             matched = [r for r in rules if eligible(dep, finding, r, parents, graph, repository)]
@@ -513,21 +527,17 @@ def derive(root, repository):
                     continue
                 if not thymeleaf.proven(starter, bom['dependencies'], deps, repository):
                     continue
-            sha1 = dep.get('sha1', '')
-            if len(matched) != 1 or not re.fullmatch('[0-9a-f]{40}', sha1):
-                raise ValueError('Ambiguous rule or missing scanner selector')
-            # The XML schema only supports SHA-1. It is a selector for this run,
-            # never the approval key. SHA-256 is checked above and after scanning.
-            if sum(d.get('sha1') == sha1 for d in deps) != 1:
-                raise ValueError('Non-unique scanner selector')
-            node = ET.SubElement(xml, 'suppress')
-            ET.SubElement(node, 'sha1').text = sha1
-            ET.SubElement(node, 'cve').text = finding['name']
-            approved.append([dep['fileName'], dep['sha256'], finding['name']])
+            if len(matched) != 1:
+                raise ValueError('Ambiguous correction')
+            add_selector(dep, finding['name'])
+    distribution = quarkus.review(deps, bom, repository)
+    for dep, cve in quarkus.selectors(deps, distribution):
+        add_selector(dep, cve)
     sample = review_sample(deps, bom, graph, scanned, parents, repository, xml, approved)
     if not approved:
         raise ValueError('No exact product correction applies')
-    return xml, dict(report=digest(source), sbom=digest(sbom), policy=digest(POLICY), approved=approved, sample=sample)
+    return xml, dict(report=digest(source), sbom=digest(sbom), policy=digest(POLICY), approved=approved,
+                     sample=sample, quarkus=distribution)
 
 
 def prepare(root, repository):
@@ -558,6 +568,10 @@ def verify(root):
     (dest / 'reconciled.json').write_text(json.dumps(stats, indent=2) + '\n')
     from swagger_resources import verify_resources
     verify_resources(dest)
+    bom = json.loads((root / 'sbom/ddd4j-sbom.json').read_bytes())
+    second = quarkus.prove(reviewed['dependencies'], bom, Path.home() / '.m2/repository')
+    if second != review['quarkus']:
+        raise ValueError('Changed Quarkus distribution evidence')
     validate_scan_report(dest / REPORT)
 
 
