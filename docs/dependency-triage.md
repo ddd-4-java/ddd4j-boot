@@ -97,7 +97,7 @@ Java 工件与其他语言 SDK 可能被映射到同一个产品名。Go SDK 的
 
 [OpenTelemetry JavaScript 公告](https://github.com/open-telemetry/opentelemetry-js/security/advisories/GHSA-8988-4f7v-96qf)只适用于指定平台。只有公告来源、平台、Java 工件摘要、扫描报告与 SBOM 中的实际版本都能对应时，才可按身份表复核。Java 公告、跨平台歧义和同组件多版本仍按原门禁处理。
 
-WebFlux 示例同时使用同步和响应式 MongoDB 客户端。本线 Boot 的响应式配置依赖 5.x 驱动已移除的 `StreamFactoryFactory`。两个客户端、核心与 BSON 统一使用兼容的 4.11.5。需要新版驱动的安全告警继续阻断发布。可从仓库根目录运行 `./mvnw -pl :ddd4j-boot-sample-starter-r2dbc-webflux -am dependency:tree -Dincludes=org.mongodb`核对实际版本。
+R2DBC WebFlux 示例的同步、响应式客户端、核心与 BSON 统一使用 5.13.0。`SampleMongoConfiguration` 复用 Boot 的客户端创建逻辑，改用 `TransportSettings` 配置 Netty，保留用户指定的传输。Spring Data MongoDB 的独立风险仍按实际版本检查。可从仓库根目录运行 `./mvnw -pl :ddd4j-boot-sample-starter-r2dbc-webflux -am dependency:tree -Dincludes=org.mongodb`核对实际版本。
 
 WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同名的 `doc.html`。保留示例使用的 OpenAPI 3 启动器和 Knife4j 页面，移除重复的旧页面及其内嵌的 Axios 资源。保留新页面的依赖扫描及资源取证。
 
