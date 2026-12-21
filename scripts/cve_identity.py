@@ -534,12 +534,17 @@ def derive(root, repository):
     distribution = quarkus.review(deps, bom, repository)
     for dep, cve in quarkus.selectors(deps, distribution):
         add_selector(dep, cve)
+    modules = module_evidence.review(deps, bom, repository)
+    modules['selected'] = []
+    for dep, cve in module_evidence.selectors(deps, modules):
+        add_selector(dep, cve)
+        modules['selected'].append([dep['packages'][0]['id'], cve])
     sample = review_sample(deps, bom, graph, scanned, parents, repository, xml, approved)
     if not approved:
         raise ValueError('No exact product correction applies')
     return xml, dict(report=digest(source), sbom=digest(sbom), policy=digest(POLICY), approved=approved,
                      sample=sample, quarkus=distribution,
-                     modules=module_evidence.review(deps, bom, repository))
+                     modules=modules)
 
 
 def prepare(root, repository):
@@ -574,8 +579,9 @@ def verify(root):
     second = quarkus.prove(reviewed['dependencies'], bom, Path.home() / '.m2/repository')
     if second != review['quarkus']:
         raise ValueError('Changed Quarkus distribution evidence')
-    report = module_evidence.review(reviewed['dependencies'], bom, Path.home() / '.m2/repository')
-    if report != review['modules']:
+    report = module_evidence.reviewed_evidence(
+        reviewed['dependencies'], bom, Path.home() / '.m2/repository', review['modules'])
+    if report != {k: v for k, v in review['modules'].items() if k != 'selected'}:
         raise ValueError('Changed module evidence between scans')
     validate_scan_report(dest / REPORT)
 
