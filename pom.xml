@@ -40,6 +40,10 @@
         <!-- Spring Boot 版本（不再继承 spring-boot-starter-parent，需显式声明） -->
         <spring-boot.version>3.0.13</spring-boot.version>
         <java.version>17</java.version>
+        <!-- 兼容使用父 POM 的旧项目，保留 TrueLicense 和 Jackson 的属性名及默认值。 -->
+        <truelicense-core.version>1.33</truelicense-core.version>
+        <truelicense-xml.version>1.33</truelicense-xml.version>
+        <jackson-annotations.version>2.22</jackson-annotations.version>
         <!-- Maven Plugin versions -->
         <maven.version>3.6.3</maven.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
