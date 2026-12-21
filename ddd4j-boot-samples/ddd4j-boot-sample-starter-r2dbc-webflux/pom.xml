@@ -15,7 +15,7 @@
         <reactor-netty.version>1.0.48</reactor-netty.version>
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
-        <sample.mongodb-driver.version>4.11.5</sample.mongodb-driver.version>
+        <sample.mongodb-driver.version>5.13.0</sample.mongodb-driver.version>
     </properties>
 
     <dependencyManagement>
