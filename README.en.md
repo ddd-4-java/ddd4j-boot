@@ -54,11 +54,11 @@ Use Bash and the JDK required by your branch. Pick a maintenance line for your S
 git clone https://github.com/ddd-4-java/ddd4j-boot.git
 cd ddd4j-boot
 ./mvnw -v
-./mvnw -B -ntp -pl :ddd4j-boot-core -am test dependency:build-classpath \
-  -Dmdep.outputFile=target/classpath.txt -DincludeScope=runtime -DskipTests=false
+./mvnw -B -ntp -pl :ddd4j-boot-core -am compile dependency:build-classpath \
+  -Dmdep.outputFile=target/classpath.txt -DincludeScope=runtime
 ```
 
-The build runs the core tests and writes the runtime classpath to `ddd4j-boot-core/target/classpath.txt`. Run the next two steps in the same terminal.
+This step compiles the core module and writes the runtime classpath to `ddd4j-boot-core/target/classpath.txt`. Run the next two steps in the same terminal. See [Build and test](#build) for the core tests and full verification.
 
 <details>
 <summary><strong>1. Create Demo.java</strong> · Expand and run the complete command</summary>
@@ -436,8 +436,8 @@ Before migrating, check whether the Servlet, validation and persistence APIs use
 Run these commands at the repository root. Core tests cover registration and cleanup. Prepare Docker and any other services required by the branch before running the full build.
 
 ```bash
-./mvnw -B -ntp -pl :ddd4j-boot-core -am test
-./mvnw -B -ntp clean verify
+./mvnw -B -ntp -pl :ddd4j-boot-core -am test -DskipTests=false
+./mvnw -B -ntp clean verify -DskipTests=false
 ```
 
 - **Catalog verification**　On branches with `scripts/verify_catalog_baseline.py`, run `python3 scripts/verify_catalog_baseline.py` to exercise MVC and WebFlux trade scenarios.
