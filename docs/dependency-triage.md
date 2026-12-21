@@ -163,3 +163,18 @@ Boot 2.x 的独立 Panache 示例只提供持久化适配，排除 `quarkus-ide-
 检查 `cve-reviewed/review.json` 中的 `quarkus` 字段。Boot 2.x 复核绑定完整依赖图、18 个 Quarkus 构件和 7 个实际实现或载体，额外核对 ONS 内 Netty 的重定位解码器和内嵌 POM。`config/cve-quarkus-advisories.tsv` 列出 10 条第三方公告及其上游依据。实际包、候选产品集合、NVD 软件范围、公告链接和二进制摘要必须一致。Gradle 与 CBOR 还须在已核验的依赖图、扫描坐标和 Quarkus 载荷中均不存在。仅对 Quarkus 文件上的精确发行版关联逐条复扫，独立库的报告和 Quarkus 自身公告不变。
 
 其他版本线只核对实际启动器及内嵌 Gradle 版本，不套用旧线纠错。依赖升级后原证据失效，应逐项核对原始报告、全量 SBOM、发布构件和新增范围，禁止直接用新摘要替换审计基准。
+
+### 区分产品范围与实际模块
+
+从 `release-quality-reports` 的 `cve-reviewed/review.json` 读取 `modules`。用 `records` 中的 Maven 包标识和 CVE 对照 `config/cve-module-advisories.tsv` 中的实现类或包路径、相关模块和上游公告。`modules.modules` 列出依赖图内的相关模块，`classes` 记录逐包类数量。
+
+| 结果 | 如何复核 |
+|---|---|
+| `IMPLEMENTATION` | JAR 内存在相关类或命名空间。结合公告检查使用方式，不能只凭类存在认定可利用。 |
+| `RELATED_MODULE` | 命中涉及的模块，但没有找到指定的类标记。保留阻断。 |
+| `OWNER_ELSEWHERE` | 本文件不含对应实现，依赖图中还有相关模块。必须追查真实实现。 |
+| `NO_OWNER_IN_GRAPH` | 本文件与依赖图均未找到已知的相应模块。不得据此推断整个产品安全。 |
+| `UNVERIFIED` 或 `unverified` | 证据不完整或版本、图、文件、候选、公告区间变化，回到原始报告。 |
+| `no_matches` | 没有本清单中的匹配。其他公告仍按原有门禁执行。 |
+
+例如 `PartEventHttpMessageReader` 位于 `spring-web`，不能只核对 `spring-webflux`。Actuator Starter 的空 JAR 仍可能带入运行模块。复核记录不参与放行。发布还要独立检查 Spring 补丁下限和许可证。

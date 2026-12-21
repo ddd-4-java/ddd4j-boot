@@ -1,0 +1,71 @@
+"""Regression cases for file-level attribution across Spring and Quarkus modules."""
+import unittest
+from unittest.mock import patch
+
+import module_evidence as mod
+
+
+class ModuleReviewTest(unittest.TestCase):
+    def test_exact_packages_and_namespaces(self):
+        rules = mod.policy()['advisories']
+        for cve, owner, marker in (
+                ('2026-47885', 'spring-web', 'org/springframework/http/codec/multipart/PartEventHttpMessageReader.class'),
+                ('2026-40975', 'spring-boot', 'org/springframework/boot/env/RandomValuePropertySource.class'),
+                ('2026-41855', 'spring-jms', 'org/springframework/jms/support/converter/MappingJackson2MessageConverter.class'),
+                ('2026-59283', 'spring-expression', 'org/springframework/expression/spel/support/SimpleEvaluationContext.class'),
+                ('2024-12225', 'quarkus-security-webauthn', 'io/quarkus/security/webauthn/WebAuthnSecurity.class')):
+            rule = rules['CVE-' + cve]
+            self.assertEqual('IMPLEMENTATION', mod.classify(owner, [marker], rule))
+            self.assertEqual('RELATED_MODULE', mod.classify(owner, [], rule))
+            self.assertEqual('IMPLEMENTATION', mod.classify('other', ['shaded/' + marker], rule))
+            self.assertEqual('OTHER_MODULE', mod.classify('other', [], rule))
+
+    def test_reactive_namesake_is_not_a_spring_websocket_class(self):
+        rule = mod.policy()['advisories']['CVE-2026-41838']
+        self.assertEqual('OTHER_MODULE', mod.classify('spring-webflux', [
+            'org/springframework/web/reactive/socket/adapter/AbstractWebSocketSession.class'], rule))
+
+    def test_range_and_product_drift(self):
+        item = dict(id='cpe:2.3:a:vmware:spring_boot:*:*:*:*:*:*:*:*',
+                    vulnerabilityIdMatched='true', versionEndExcluding='3.4.16')
+        finding = dict(source='NVD', name='CVE-2026-40972', vulnerableSoftware=[dict(software=item)])
+        row = dict(interval='versionEndExcluding=3.4.16', software_sha256=mod.fingerprint([item]))
+        rule = mod.policy()['advisories'][finding['name']]
+        self.assertTrue(mod.matches(finding, rule, row))
+        for key in ('source', 'name'):
+            self.assertFalse(mod.matches(dict(finding, **{key: 'changed'}), rule, row))
+        item['versionEndExcluding'] = '3.4.17'
+        self.assertFalse(mod.matches(finding, rule, row))
+
+    def test_unknown_graph_never_reuses_an_approval(self):
+        bom = {'metadata': {'component': {'bom-ref': 'changed'}}, 'components': [], 'dependencies': []}
+        self.assertEqual('unverified', mod.review([{'vulnerabilities': [{'name': 'CVE-2026-40972'}]}], bom, None)['status'])
+
+    def test_duplicate_or_missing_pin_rejected(self):
+        with patch.object(mod, 'CONFIG') as root:
+            for contents in ('key\nx\nx\n', 'key\nx\n'):
+                (root / 'ignored').open.return_value.__enter__.return_value = contents.splitlines()
+                with self.assertRaises(ValueError):
+                    mod.index('test', ('key',), 2)
+
+    def test_archive_is_not_just_a_collection_of_classes(self):
+        for entry in ('lib/another.jar', 'nested/core.zip', 'payload.class.ide-launcher-res'):
+            with self.assertRaises(ValueError):
+                mod.classes([entry])
+        with self.assertRaises(ValueError):
+            mod.classes(['example/Foo.class', 'example/Foo.class'])
+
+
+    def test_clean_scan_is_distinct_from_missing_evidence(self):
+        bom = {'metadata': {'component': {'bom-ref': '4.x'}}, 'components': [], 'dependencies': []}
+        self.assertEqual('no_matches', mod.review([], bom, None)['status'])
+
+    def test_all_module_declarations_bind_an_exact_version_and_advisory(self):
+        rules = mod.policy()
+        self.assertEqual({cve for product, version, cve in rules['ranges']}, set(rules['advisories']))
+        for entry in rules['advisories'].values():
+            self.assertTrue(entry['reference'].startswith('https://'))
+            self.assertTrue(entry['modules'] and entry['markers'])
+        for row in rules['artifacts'].values():
+            self.assertRegex(row['sha256'], '^[a-f0-9]{64}$')
+            self.assertIn('@', row['package'])
