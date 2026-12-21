@@ -69,3 +69,27 @@ class ModuleReviewTest(unittest.TestCase):
         for row in rules['artifacts'].values():
             self.assertRegex(row['sha256'], '^[a-f0-9]{64}$')
             self.assertIn('@', row['package'])
+
+    def test_no_release_without_equal_version_implementation(self):
+        rows = [['pkg:maven/org.springframework/spring-web@6.2.19', 'CVE-2026-47884', 'OWNER_ELSEWHERE']]
+        self.assertEqual([], mod.decisions(rows))
+        owner = ['pkg:maven/org.springframework/spring-webmvc@5.3.39', 'CVE-2026-47884', 'IMPLEMENTATION']
+        self.assertEqual([], mod.decisions(rows + [owner]))
+        owner[0] = owner[0].replace('5.3.39', '6.2.19')
+        self.assertEqual([rows[0][:2]], mod.decisions(rows + [owner]))
+        owner[2] = 'RELATED_MODULE'
+        self.assertEqual([], mod.decisions(rows + [owner]))
+
+    def test_never_release_actual_implementations_or_unproven_absence(self):
+        key = ['pkg:maven/io.quarkus/quarkus-arc@1.13.7.Final', 'CVE-2024-12225']
+        for status in ('IMPLEMENTATION', 'RELATED_MODULE', 'UNVERIFIED'):
+            self.assertEqual([], mod.decisions([key + [status]]))
+        self.assertEqual([key], mod.decisions([key + ['NO_OWNER_IN_GRAPH']]))
+        self.assertEqual([], mod.decisions([[key[0], 'CVE-2999-0000', 'NO_OWNER_IN_GRAPH']]))
+
+    def test_report_drift_cannot_select_a_file(self):
+        self.assertEqual([], mod.selectors([], {'status': 'unverified', 'records': []}))
+        self.assertEqual([], mod.selectors([], {'status': 'no_matches', 'records': []}))
+        with self.assertRaises(ValueError):
+            mod.selectors([], {'status': 'verified', 'records': [['x', 'CVE-2999-0000', 'UNVERIFIED']],
+                               'graph': '0' * 64})
