@@ -1,7 +1,9 @@
 package io.ddd4j.boot.sample;
 
+import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.client.MongoClient;
+import com.mongodb.connection.TransportSettings;
 import io.ddd4j.boot.sample.repository.MyEventRepository;
 import io.ddd4j.boot.sample.setup.config.SecurityConfig;
 import io.r2dbc.spi.ConnectionFactory;
@@ -14,7 +16,6 @@ import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
 import org.springframework.boot.autoconfigure.data.redis.RedisReactiveAutoConfiguration;
 import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.boot.autoconfigure.mongo.MongoClientSettingsBuilderCustomizer;
-import org.springframework.boot.autoconfigure.mongo.MongoReactiveAutoConfiguration;
 import org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
@@ -51,9 +52,9 @@ class MongoReactiveSettingsCompatibilityTest {
         ConnectionFactory connections = mock(ConnectionFactory.class);
         when(connections.getMetadata()).thenReturn(() -> "PostgreSQL");
         new ApplicationContextRunner()
-                .withUserConfiguration(Repositories.class, SecurityConfig.class)
+                .withUserConfiguration(Repositories.class, SecurityConfig.class, SampleMongoConfiguration.class)
                 .withConfiguration(AutoConfigurations.of(
-                        MongoAutoConfiguration.class, MongoReactiveAutoConfiguration.class,
+                        MongoAutoConfiguration.class,
                         MongoDataAutoConfiguration.class, MongoReactiveDataAutoConfiguration.class,
                         R2dbcAutoConfiguration.class, R2dbcDataAutoConfiguration.class,
                         RedisAutoConfiguration.class, RedisReactiveAutoConfiguration.class))
@@ -70,7 +71,7 @@ class MongoReactiveSettingsCompatibilityTest {
                     MongoClientSettings.Builder settings = MongoClientSettings.builder();
                     context.getBeanProvider(MongoClientSettingsBuilderCustomizer.class)
                             .orderedStream().forEach(customizer -> customizer.customize(settings));
-                    assertThat(settings.build().getStreamFactoryFactory()).isNotNull();
+                    assertThat(settings.build().getTransportSettings()).isNotNull();
                     assertThat(context).hasSingleBean(SecurityWebFilterChain.class);
                     WebFilterChainProxy security = context.getBean(WebFilterChainProxy.class);
                     assertAnonymousAccess(security, "/actuator/health", true);
@@ -95,5 +96,26 @@ class MongoReactiveSettingsCompatibilityTest {
         if (!permitted) {
             assertThat(exchange.getResponse().getStatusCode()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
         }
+    }
+
+    @Test
+    void keepsExplicitTransportAndCreatesBothClients() {
+        TransportSettings transport = TransportSettings.nettyBuilder().build();
+        MongoClientSettings supplied = MongoClientSettings.builder()
+                .applyConnectionString(new ConnectionString("mongodb://127.0.0.1:1/sample"))
+                .transportSettings(transport).build();
+        new ApplicationContextRunner()
+                .withUserConfiguration(SampleMongoConfiguration.class)
+                .withConfiguration(AutoConfigurations.of(MongoAutoConfiguration.class))
+                .withBean(MongoClientSettings.class, () -> supplied)
+                .withPropertyValues("spring.data.mongodb.uri=mongodb://127.0.0.1:1/sample")
+                .run(context -> {
+                    assertThat(context).hasNotFailed().hasSingleBean(MongoClient.class)
+                            .hasSingleBean(com.mongodb.reactivestreams.client.MongoClient.class);
+                    MongoClientSettings.Builder builder = MongoClientSettings.builder(supplied);
+                    context.getBean("nettyDriverCustomizer", MongoClientSettingsBuilderCustomizer.class)
+                            .customize(builder);
+                    assertThat(builder.build().getTransportSettings()).isSameAs(transport);
+                });
     }
 }
