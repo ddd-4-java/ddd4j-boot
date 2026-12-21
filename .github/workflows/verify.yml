@@ -39,6 +39,10 @@ jobs:
           java-version: '17'
           cache: maven
           overwrite-settings: true
+      - name: Verify published Thymeleaf artifacts
+        env:
+          DDD4J_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -B scripts/thymeleaf_evidence.py
       - name: Prepare Maven Wrapper
         run: bash scripts/prepare-maven-wrapper.sh
       - name: Configure Easy4J Maven repositories
@@ -135,6 +139,10 @@ jobs:
           java-version: '17'
           cache: maven
           overwrite-settings: true
+      - name: Verify published Thymeleaf artifacts
+        env:
+          DDD4J_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -B scripts/thymeleaf_evidence.py
       - name: Prepare Maven Wrapper
         run: bash scripts/prepare-maven-wrapper.sh
       - name: Configure Easy4J Maven repositories
@@ -175,6 +183,10 @@ jobs:
           java-version: '17'
           cache: maven
           overwrite-settings: true
+      - name: Verify published Thymeleaf artifacts
+        env:
+          DDD4J_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -B scripts/thymeleaf_evidence.py
       - name: Prepare Maven Wrapper
         run: bash scripts/prepare-maven-wrapper.sh
       - name: Configure Easy4J Maven repositories
@@ -311,6 +323,10 @@ jobs:
           java-version: '17'
           cache: maven
           overwrite-settings: true
+      - name: Verify published Thymeleaf artifacts
+        env:
+          DDD4J_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -B scripts/thymeleaf_evidence.py
       - name: Prepare Maven Wrapper
         run: bash scripts/prepare-maven-wrapper.sh
       - name: Configure Easy4J Maven repositories
