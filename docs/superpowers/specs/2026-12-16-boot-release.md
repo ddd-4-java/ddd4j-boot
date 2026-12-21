@@ -178,3 +178,7 @@ COLA 的声明须同时与发布 POM、JAR 内唯一的原始 POM 和实际 API 
 本线 R2DBC WebFlux 示例使用与其余模块一致的 Spring Security 5.8.16，保留 Starter，验证实际过滤链的匿名请求与授权边界。
 
 回归结果保留原版本。隔离的真实 HTTP 请求在原依赖和两项对齐后均因缺少 ContextView 失败。Reactor Core 3.8.6 与 Reactor Netty 1.3.9 的对照组在处理请求时因 Security 5.8.16 调用已移除的 Mono.subscriberContext 失败。继续阻断版本混用和相关公告，后续组合须通过真实请求验证。
+
+### Boot 2.3.x 兼容组合复验
+
+仅在旧 R2DBC WebFlux 示例验证 Reactor Core 3.4.41 与 Reactor Netty 1.0.48。保留 HTTP、TCP、数据库驱动和全部安全门禁。要求真实 HTTP 请求通过、完整依赖图不混用 Framework / Security、95 个模块依赖收敛和业务回归通过、两次扫描无新增高危。验证范围不包括执行示例中会重建 MongoDB 集合的启动任务。

@@ -22,4 +22,4 @@ class SecurityWebFluxTest(unittest.TestCase):
         self.assertEqual("spring-security-bom", bom.findtext("{*}artifactId"))
         self.assertEqual("pom", bom.findtext("{*}type"))
         self.assertEqual("import", bom.findtext("{*}scope"))
-        self.assertEqual("5.3.13.RELEASE", bom.findtext("{*}version"))
+        self.assertEqual("5.8.16", bom.findtext("{*}version"))

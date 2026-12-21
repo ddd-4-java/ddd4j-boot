@@ -111,7 +111,9 @@ WebFlux 示例同时使用同步和响应式 MongoDB 客户端。本线 Boot 的
 
 WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同名的 `doc.html`。保留示例使用的 OpenAPI 3 启动器和 Knife4j 页面，移除重复的旧页面及其内嵌的 Axios 资源。保留新页面的依赖扫描及资源取证。
 
-WebFlux 示例通过 Spring Security BOM 对齐 5.3.13.RELEASE 的安全组件。回归时检查健康探针可访问，并确认未认证的业务请求返回 401。本线 Spring Framework 5.2 缺少新版安全组件调用的 `Converter.andThen`，不能直接替换为 5.8.16。
+本线 Boot 2.3.12.RELEASE 在 JDK 8 上使用 Framework 5.3.39 和 Security 5.8.16。旧 R2DBC WebFlux 示例依赖 Reactor Core 3.4.41 的 ContextView 和 subscriberContext，HTTP 与数据库驱动使用同一套 Reactor Netty 1.0.48。只引入示例使用的 HTTP 和 TCP 能力，避免聚合包额外引入实验性 QUIC 和另一版本的 Brave 集成。
+
+用 `SecurityConfigCompatibilityTest` 加载示例安全配置并在回环地址启动随机端口。验证监控路径可访问、未认证请求返回 401、已认证但未获授权的请求返回 403。用例使用隔离路由，不执行 DemoApplication 的集合重建逻辑。版本统一后仍须独立验证安全基线和公告。
 
 RocketMQ 适配模块与四个消息示例使用配套的 OpenTelemetry SDK 和导出器。OkHttp 的发送线程需要兼容的 Okio。回归时检查本机 OTLP 接收端收到计数器，并验证 Prometheus 抓取结果。仅构造发送器无法发现发送时的链接错误。
 

@@ -70,7 +70,7 @@
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
         <!-- Dependency versions -->
         <!-- 保留 Framework 5.2.x，采用该线可公开解析的补丁。 -->
-        <spring-framework.version>5.2.25.RELEASE</spring-framework.version>
+        <spring-framework.version>5.3.39</spring-framework.version>
     </properties>
 
     <modules>
