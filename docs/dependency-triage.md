@@ -208,3 +208,17 @@ Boot 2.x 的独立 Panache 示例只提供持久化适配，排除 `quarkus-ide-
 | [CVE-2026-49268](https://shiro.apache.org/security-reports.html) | Shiro Core 的 `DefaultLdapRealm` | 保留 Core 的命中，不能用业务未启用 LDAP 作为放行依据 |
 
 前三项只有在已核实的完整图中缺少独立模块、受检文件均不含实现且结论一致时才允许复核。后两项要求同版本 Core 的实际命中保留。包坐标、文件摘要、候选 CPE、公告内容、影响区间、依赖图和命中集合都须匹配 `config/cve-module-*.tsv`。证据变化时保留原始阻断，两轮扫描均使用 CVSS 7.0。COLA 与 MySQL 仍按原许可证策略独立检查。
+
+### Spring 公告涉及的实现文件
+
+仅对下表指定的公告与文件复核。审计使用 `config/cve-module-advisories.tsv` 的公告链接及 `scripts/module_evidence.py` 的精确实现路径。每个列出的实现包都必须具有同版本、同 CVE 的实际命中并保留至复扫。整个依赖图、原始判定集合、文件摘要及公告区间仍需匹配。
+
+| 公告编号 | 核实不含对应实现的文件 | 必须保留的实现 |
+| --- | --- | --- |
+| CVE-2026-22731、22733 | `spring-boot-starter-actuator` 只含 MANIFEST 和许可证、NOTICE | 直接依赖的 `spring-boot-actuator-autoconfigure` 中的 EndpointRequest。另保留 Actuator 关联项 |
+| CVE-2026-41842 | `spring-web` | WebMVC 与 WebFlux 各自的 VersionResourceResolver |
+| CVE-2026-47885、47889、47891 | `spring-webflux` | `spring-web` 中对应的 PartEventHttpMessageReader、JettyCoreServerHttpResponse 或 Aalto 解码器 |
+| CVE-2026-47892 | `spring-web` | WebMVC 与 WebFlux 各自的 RequestPredicates 内部 HeadersPredicate |
+| CVE-2026-59313 | `spring-web` | `spring-webmvc` 中的 SseServerResponse 内部 DefaultSseBuilder |
+
+其他涉及数据绑定、视图片段、WebSocket 等行为的关联项仍保留。不得把某个包在一个公告下的结论用于其他公告，或以业务未启用为由排除风险。
