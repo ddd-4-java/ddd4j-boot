@@ -9,118 +9,76 @@
 </p>
 
 <p align="center">
-  <a href="pom.xml"><img src="https://img.shields.io/badge/Java-17-ED8B00" alt="Java 17"></a>
-  <a href="pom.xml"><img src="https://img.shields.io/badge/Spring%20Boot-3.2.12-6DB33F" alt="Spring Boot 3.2.12"></a>
-  <a href="https://github.com/ddd-4-java/ddd4j-boot/actions/workflows/verify.yml?query=branch%3A3.2.x"><img src="https://github.com/ddd-4-java/ddd4j-boot/actions/workflows/verify.yml/badge.svg?branch=3.2.x" alt="Verify 3.2.x"></a>
+  <a href="#versions"><img src="https://img.shields.io/badge/Language-Java-ED8B00" alt="Java"></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/Spring%20Boot-6DB33F" alt="Spring Boot"></a>
+  <a href="#build"><img src="https://img.shields.io/badge/Build-Maven-A63232" alt="Maven"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-2563EB" alt="Apache License 2.0"></a>
 </p>
 
 <p align="center">
   <a href="README.en.md">English</a> ·
   <a href="#quickstart">快速开始</a> ·
-  <a href="#integration">接入</a> ·
+  <a href="#integration">接入项目</a> ·
   <a href="#samples">订单示例</a> ·
   <a href="#architecture">架构</a> ·
   <a href="#configuration">配置</a> ·
   <a href="#modules">模块</a> ·
-  <a href="#versions">版本</a> ·
+  <a href="#versions">版本选择</a> ·
+  <a href="#build">构建与测试</a> ·
   <a href="#docs">文档</a> ·
   <a href="#contributing">贡献</a>
 </p>
 
-**DDD4J Boot** 为 [DDD4J](https://github.com/ddd-4-java/ddd4j) 提供 Spring Boot 自动配置。你可以沿用现有的数据源和事务管理器。把命令执行器声明为 Spring Bean 后，就能在应用服务中注入 `CommandBus`，按命令类型调用对应的执行器。
+**DDD4J Boot** 把 [DDD4J](https://github.com/ddd-4-java/ddd4j) 的仓储、命令总线和领域事件接入 Spring Boot。下单时，应用服务用现有的事务管理器加载商品、核对售价并保存订单。把命令执行器声明为 Spring Bean 后，`CommandBus` 就能按命令类型找到它。
 
 <p align="center">
-  <img src="assets/ddd4j-boot-layers.zh-CN.svg" width="100%" alt="Spring Boot 应用定义用例与事务，DDD4J Boot 自动装配适配器，DDD4J 提供领域接口。">
+  <img src="assets/ddd4j-boot-layers.zh-CN.svg" width="100%" alt="Spring Boot 应用定义用例和事务，自动配置装配适配器，DDD4J 提供领域接口。">
 </p>
 
-**当前分支** · `3.2.x` · Spring Boot 3.2.12 · JDK 17 · DDD4J 2.0.x · [其他版本](#versions)
-
-已有应用可以直接[添加依赖](#integration)。要查看事务、幂等和租户隔离如何配合，请运行[订单示例](#samples)。
+第一次使用可以从[快速开始](#quickstart)入手。已有项目可直接[接入依赖](#integration)，或查看[订单示例](#samples)。
 
 <a id="quickstart"></a>
 
 ## 快速开始 · 用 Spring 分派一条命令
 
-这个命令行应用只启动 Spring 上下文。`CommandBus` 将 `Ping` 交给 Spring 容器里的 `PingHandler`，由它返回 `R.ok("pong")`。无需数据库或 Docker。
+给 `CommandBus` 发送 `Ping`。Spring 收集 `PingHandler`，执行器返回 `R.ok("pong")`。这段示例只加载仓储与命令总线配置，无需数据库、Docker 或 Web 服务。
 
 ```java
 CommandBus bus = context.getBean(CommandBus.class);
 R<String> reply = bus.execute(new Ping());
 ```
 
-使用 JDK 17 和 Maven 3.9.16，确保 Maven 可解析 `io.ddd4j.boot`、`io.ddd4j` 和 `io.github.easy4j` 的开发快照。如果仅缺少 Boot 快照，先[从源码安装](#local-build)。
+使用 Bash 和当前分支要求的 JDK。先在[构建矩阵](config/consistency/ddd4j-boot-build-matrix.tsv)查找与你的 Spring Boot 应用匹配的维护线。确保 Maven 能解析对应的 `io.ddd4j` 与 `io.github.easy4j` 依赖。以下命令默认克隆项目主线。如果已有源码，请在仓库根目录从 `./mvnw -v` 开始。
 
-<details>
-<summary><strong>在空目录创建 pom.xml 和 Demo.java</strong> · 展开完整代码</summary>
-
-**`pom.xml`**
-
-```xml
-<project xmlns="http://maven.apache.org/POM/4.0.0">
-  <modelVersion>4.0.0</modelVersion>
-  <parent>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.2.12</version>
-    <relativePath/>
-  </parent>
-  <groupId>org.example</groupId>
-  <artifactId>boot-demo</artifactId>
-  <version>1.0.0</version>
-
-  <dependencyManagement>
-    <dependencies>
-      <dependency>
-        <groupId>io.ddd4j.boot</groupId>
-        <artifactId>ddd4j-boot-bom</artifactId>
-        <version>3.2.x.20260630-SNAPSHOT</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
-
-  <dependencies>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.ddd4j.boot</groupId>
-      <artifactId>ddd4j-boot-core</artifactId>
-      <version>3.2.x.20260630-SNAPSHOT</version>
-    </dependency>
-  </dependencies>
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
-      </plugin>
-    </plugins>
-  </build>
-</project>
+```bash
+git clone https://github.com/ddd-4-java/ddd4j-boot.git
+cd ddd4j-boot
+./mvnw -v
+./mvnw -B -ntp -pl :ddd4j-boot-core -am compile dependency:build-classpath \
+  -Dmdep.outputFile=target/classpath.txt -DincludeScope=runtime
 ```
 
-**`src/main/java/org/example/boot/Demo.java`**
+这一步编译核心模块，并将运行时类路径写入 `ddd4j-boot-core/target/classpath.txt`。在同一个终端执行下面两步。核心测试和完整验证见[构建与测试](#build)。
 
-```java
+<details>
+<summary><strong>1. 创建 Demo.java</strong> · 展开并运行完整命令</summary>
+
+```bash
+cat > ddd4j-boot-core/target/Demo.java <<'JAVA'
 package org.example.boot;
 
 import io.ddd4j.core.api.R;
 import io.ddd4j.core.cqrs.command.Command;
 import io.ddd4j.core.cqrs.command.CommandBus;
 import io.ddd4j.core.cqrs.command.CommandExecutor;
-import org.slf4j.LoggerFactory;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import io.ddd4j.boot.core.Ddd4jRepositoryAutoConfiguration;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.Set;
 
-@SpringBootApplication
 public class Demo {
     static final class Ping implements Command {
     }
@@ -129,7 +87,7 @@ public class Demo {
     static class PingHandler implements CommandExecutor<Ping> {
         @Override
         public Set<Class<? extends Command>> supportedCommands() {
-            return Set.of(Ping.class);
+            return Collections.singleton(Ping.class);
         }
 
         @Override
@@ -139,30 +97,39 @@ public class Demo {
     }
 
     public static void main(String[] args) {
-        try (ConfigurableApplicationContext context = SpringApplication.run(Demo.class, args)) {
+        try (ConfigurableApplicationContext context =
+                new AnnotationConfigApplicationContext(Ddd4jRepositoryAutoConfiguration.class, PingHandler.class)) {
             CommandBus bus = context.getBean(CommandBus.class);
             R<String> reply = bus.execute(new Ping());
-            LoggerFactory.getLogger(Demo.class).info("Ping -> {}", reply.getData());
+            if (!"pong".equals(reply.getData())) {
+                throw new IllegalStateException("Ping failed");
+            }
         }
     }
 }
+JAVA
 ```
 
 </details>
 
-在包含新建的 `pom.xml` 的目录运行以下命令。
+**2. 编译并运行**
 
 ```bash
-mvn spring-boot:run
+base=ddd4j-boot-core/target
+classpath="$base/classes:$(cat "$base/classpath.txt")"
+mkdir -p "$base/demo"
+javac -cp "$classpath" -d "$base/demo" "$base/Demo.java" &&
+  java -cp "$base/demo:$classpath" org.example.boot.Demo &&
+  echo 'Ping -> pong'
 ```
 
-日志中出现 `Ping -> pong` 后，示例关闭 Spring 上下文并退出。设置 `ddd4j.enabled=false` 后，示例会因找不到 `CommandBus` 而失败，说明总线来自自动装配。
+看到 `Ping -> pong` 就表示执行器已注册，返回值已校验，Spring 上下文已关闭。示例显式加载 [Ddd4jRepositoryAutoConfiguration](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfiguration.java)。在常规 Spring Boot 应用中，自动配置和组件扫描负责装配这些 Bean。
 
 <a id="integration"></a>
 
 ## 接入已有 Spring Boot 应用
 
-保留现有父 POM 和 Starter，把以下内容合并到 `pom.xml`。这里显式指定核心模块版本，使用缺少该条目的旧快照 BOM 时也能解析依赖。
+保留应用的父 POM 和 Starter。在应用的 `<properties>` 中定义 `ddd4j.boot.version`，值取所选[根 POM](pom.xml) 的 `revision`。将以下内容合并到应用的 `pom.xml`。BOM 和核心模块使用同一版本。
 
 ```xml
 <dependencyManagement>
@@ -170,7 +137,7 @@ mvn spring-boot:run
     <dependency>
       <groupId>io.ddd4j.boot</groupId>
       <artifactId>ddd4j-boot-bom</artifactId>
-      <version>3.2.x.20260630-SNAPSHOT</version>
+      <version>${ddd4j.boot.version}</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -181,7 +148,7 @@ mvn spring-boot:run
   <dependency>
     <groupId>io.ddd4j.boot</groupId>
     <artifactId>ddd4j-boot-core</artifactId>
-    <version>3.2.x.20260630-SNAPSHOT</version>
+    <version>${ddd4j.boot.version}</version>
   </dependency>
 </dependencies>
 ```
@@ -203,43 +170,11 @@ mvn spring-boot:run
 
 <a id="handlers"></a>
 
-### 注册命令执行器
+### 注册执行器
 
-将以下类型放在应用服务所在的包中，并确保 Spring 能扫描到它。`supportedCommands()` 声明执行器可以处理的命令，`execute` 返回 `R<T>`。应用无需手动构建注册表。
+将上例的 `Ping` 和 `PingHandler` 放入 Spring 扫描的包中。`supportedCommands()` 声明可处理的命令类型。在应用服务的构造函数中注入 `CommandBus`，通过 `bus.execute(new Ping())` 发送命令。用 `getData()` 读取结果，业务失败时查看 `getCode()` 和 `getMsg()`。
 
-<details>
-<summary>查看 Spring 组件 PingHandler</summary>
-
-```java
-import io.ddd4j.core.api.R;
-import io.ddd4j.core.cqrs.command.Command;
-import io.ddd4j.core.cqrs.command.CommandExecutor;
-import org.springframework.stereotype.Component;
-
-import java.util.Set;
-
-final class Ping implements Command {
-}
-
-@Component
-class PingHandler implements CommandExecutor<Ping> {
-    @Override
-    public Set<Class<? extends Command>> supportedCommands() {
-        return Set.of(Ping.class);
-    }
-
-    @Override
-    public R<String> execute(Ping command) {
-        return R.ok("pong");
-    }
-}
-```
-
-</details>
-
-在应用服务中通过构造函数注入 `CommandBus`，即可调用 `R<String> reply = bus.execute(new Ping());`。用 `reply.getData()` 读取结果，业务失败时通过 `getCode()` 和 `getMsg()` 获取详情。
-
-业务中的命令通常委托给应用服务。参考 [CatalogCommands](ddd4j-boot-samples/ddd4j-boot-sample-app/src/main/java/io/ddd4j/boot/sample/trade/app/executor/CatalogCommands.java) 和 [Spring 配置](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-cqrs/src/main/java/io/ddd4j/boot/sample/catalog/CatalogCqrsConfiguration.java)。
+如果应用已提供自己的总线，查看 [Ddd4jRepositoryAutoConfigurationTest](ddd4j-boot-core/src/test/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfigurationTest.java) 中的 `customCommandBusShouldTakePrecedence`。同一测试类还验证了仓储 Bean 的注册与关闭时解绑。
 
 <a id="samples"></a>
 
@@ -257,18 +192,18 @@ class PingHandler implements CommandExecutor<Ping> {
 
 ### 用 Spring MVC 和 MyBatis 启动
 
-准备 JDK 17、Git、Bash、Docker、OpenSSL、unzip 和 curl 7.55+。以下命令从克隆仓库开始，已有本分支源码时直接在仓库根目录执行最后两行。
+以下请求针对商品交易示例。先查看[示例清单](ddd4j-boot-samples/pom.xml)，确认源码中有 `ddd4j-boot-samples/run-catalog.sh` 和 `ddd4j-boot-sample-webmvc`。若当前分支只有[独立订单入口](ddd4j-boot-samples/ddd4j-boot-sample-order/src/main/java/io/ddd4j/boot/sample/order/OrderController.java)，请另取 [GitHub 仓库](https://github.com/ddd-4-java/ddd4j-boot) 中带有交易示例的源码运行。两套示例使用不同的 HTTP 契约。
+
+准备 Docker、OpenSSL、unzip 和 curl。在仓库根目录运行以下命令。
 
 ```bash
-git clone --branch 3.2.x --single-branch https://github.com/ddd-4-java/ddd4j-boot.git
-cd ddd4j-boot
-./mvnw -pl :ddd4j-boot-sample-webmvc -am package -DskipTests
+./mvnw -pl :ddd4j-boot-sample-webmvc -am package
 ./ddd4j-boot-samples/run-catalog.sh mybatis local
 ```
 
-脚本启动临时 MySQL 8.4，应用监听 `127.0.0.1:8080`。支付由示例在本地确认，未接入真实支付渠道。请在另一个 Bash 终端按顺序运行下方请求。更多接口见[第一笔订单](ddd4j-boot-samples/CATALOG.md#第一笔订单)。
+脚本启动临时 MySQL，应用监听 `127.0.0.1:8080`。支付在本地确认。请在第二个 Bash 终端依次发送请求，完成后用 Ctrl+C 停止应用并清理临时库。
 
-`local` 和 `cqrs` 仅供本地演示，未启用登录校验。鉴权示例请先[设置角色口令](ddd4j-boot-samples/CATALOG.md#shiro-与-sa-token)。
+> `local` 和 `cqrs` 信任演示请求头，仅限本机使用。运行 Shiro 或 Sa-Token 示例前，按 `ddd4j-boot-samples/CATALOG.md` 的说明设置独立的临时角色口令。
 
 <a id="requests"></a>
 
@@ -330,8 +265,6 @@ catalog_request "$base/orders/T001"
 
 预期状态码为 `200 200 404 200 200`。第一页的 `data.records[0].spuCode` 为 `LUNCH`。第二次调价返回 `404` 后，商品的 `data.skus[0].salePriceCent` 仍是 `1600`。订单 `T001` 保留下单时的单价 `data.items[0].unitPriceCent = 1250`，总额 `data.grossAmountCent` 仍是 `2500`。
 
-[分页与调价接口](ddd4j-boot-samples/ddd4j-boot-sample-adapter-http/src/main/java/io/ddd4j/boot/sample/trade/adapter/http/spring/CatalogManagementController.java) · [价格与订单快照测试](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/test/java/io/ddd4j/boot/sample/catalog/CatalogRequests.java)
-
 </details>
 
 ### 用 WebFlux 和 R2DBC 对比两种查询
@@ -339,11 +272,11 @@ catalog_request "$base/orders/T001"
 在第一个终端按 `Ctrl+C` 停止 MVC 应用并移除临时库。运行以下命令，启动独立的 CQRS 示例。
 
 ```bash
-./mvnw -pl :ddd4j-boot-sample-webflux-cqrs -am package -DskipTests
+./mvnw -pl :ddd4j-boot-sample-webflux-cqrs -am package
 ./ddd4j-boot-samples/run-catalog.sh r2dbc cqrs
 ```
 
-新应用使用空库。在第二个终端重新运行[上面的请求](#requests)，创建商品 `LUNCH`，然后用下面的命令[比较当前订单与投影](ddd4j-boot-samples/CATALOG.md#比较当前订单和投影)。
+新应用使用空库。在请求终端沿用[上文](#requests)的 `base` 和 `catalog_request`，先重新发送创建商品 `LUNCH` 的请求，再比较订单查询与投影查询。
 
 ```bash
 catalog="${base%/api}/orders/catalog"
@@ -359,31 +292,27 @@ catalog_request "$catalog/orders/P001"
 
 ### 切换示例应用
 
-[示例工程](ddd4j-boot-samples/README.md) 覆盖分层开发、认证授权、消息集成和完整的商品交易。商品交易部分由 **12 个共享模块和 8 个可独立启动的应用**组成。两个 Web 技术栈使用相同的领域模型，分别演示同步事务和响应式事务。
+[示例工程](ddd4j-boot-samples/README.md) 包含分层、认证和消息集成示例。完整的商品交易示例由 **12 个共享模块和 8 个可独立启动的应用**组成。两个 Web 技术栈使用相同的领域模型，分别演示同步事务和响应式事务。
 
 <details>
 <summary>查看全部八个应用和启动参数</summary>
 
 | 场景 | Spring MVC | WebFlux |
 | :--- | :--- | :--- |
-| 商品与订单 | [webmvc](ddd4j-boot-samples/ddd4j-boot-sample-webmvc) `mybatis local` | [webflux](ddd4j-boot-samples/ddd4j-boot-sample-webflux) `r2dbc local` |
-| CQRS | [webmvc-cqrs](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-cqrs) `mybatis cqrs` | [webflux-cqrs](ddd4j-boot-samples/ddd4j-boot-sample-webflux-cqrs) `r2dbc cqrs` |
-| Shiro | [webmvc-shiro](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-shiro) `jpa shiro` | [webflux-shiro](ddd4j-boot-samples/ddd4j-boot-sample-webflux-shiro) `r2dbc shiro` |
-| Sa-Token | [webmvc-satoken](ddd4j-boot-samples/ddd4j-boot-sample-webmvc-satoken) `mybatisplus satoken` | [webflux-satoken](ddd4j-boot-samples/ddd4j-boot-sample-webflux-satoken) `r2dbc satoken` |
+| 商品与订单 | `webmvc` `mybatis local` | `webflux` `r2dbc local` |
+| CQRS | `webmvc-cqrs` `mybatis cqrs` | `webflux-cqrs` `r2dbc cqrs` |
+| Shiro | `webmvc-shiro` `jpa shiro` | `webflux-shiro` `r2dbc shiro` |
+| Sa-Token | `webmvc-satoken` `mybatisplus satoken` | `webflux-satoken` `r2dbc satoken` |
 
-Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。[Panache](ddd4j-boot-samples/ddd4j-boot-sample-infrastructure-panache) 单独验证映射和索引，不参与八个应用的启动。
+Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。Panache 单独验证映射和索引，不参与八个应用的启动。
 
-表中每组参数对应[启动脚本](ddd4j-boot-samples/run-catalog.sh)的持久化方式和应用场景。切换前先打包对应模块。
+表中每组参数对应 `run-catalog.sh` 的持久化方式和应用场景。切换前先打包对应模块。
 
 </details>
 
 ### 从示例到业务项目
 
-沿着 [HTTP 入口](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/main/java/io/ddd4j/boot/sample/catalog/CatalogController.java) → [应用服务](ddd4j-boot-samples/ddd4j-boot-sample-app/src/main/java/io/ddd4j/boot/sample/trade/app/CatalogService.java) → [订单聚合](ddd4j-boot-samples/ddd4j-boot-sample-domain/src/main/java/io/ddd4j/boot/sample/trade/domain/trade/model/TradeOrder.java) 阅读一笔交易。领域层维护订单状态与金额约束，基础设施实现仓储，启动模块选择数据库和事务管理器。
-
-- **分层与依赖方向**　[COLA 架构测试](ddd4j-boot-samples/ddd4j-boot-sample-bootstrap/src/test/java/io/ddd4j/boot/sample/trade/CatalogArchitectureTest.java) · [四种项目目录设计](docs/guides/project-layout.md) · [分层示例](ddd4j-boot-samples/ddd4j-boot-sample-layered/README.md)
-- **事务与一致性**　[Spring 事务边界](ddd4j-boot-samples/ddd4j-boot-sample-webmvc/src/main/java/io/ddd4j/boot/sample/catalog/SpringCatalogTransactions.java) · [支付重试](ddd4j-boot-samples/ddd4j-boot-sample-bootstrap/src/test/java/io/ddd4j/boot/sample/trade/CatalogTradeTest.java) · [R2DBC 取消回滚](ddd4j-boot-samples/ddd4j-boot-sample-bootstrap/src/test/java/io/ddd4j/boot/sample/trade/R2dbcCatalogTest.java) · [订单与 Outbox 同事务](ddd4j-boot-samples/ddd4j-boot-sample-app/src/test/java/io/ddd4j/boot/sample/trade/app/integration/ReliableOrderEndToEndTest.java)
-- **其他集成**　[独立订单示例](ddd4j-boot-samples/ddd4j-boot-sample-order/README.md) · [Spring Security](ddd4j-boot-samples/ddd4j-boot-sample-auth-security) · [全部示例模块](ddd4j-boot-samples/pom.xml)
+顺着 `CatalogController` → `CatalogService` → `TradeOrder` 阅读一笔交易。应用服务组织事务，商品和订单聚合维护价格与状态约束，仓储保存聚合。把支付超时、租户越界和整批回滚保留为业务回归场景。
 
 <a id="architecture"></a>
 
@@ -393,7 +322,7 @@ Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。
 | :--- | :--- | :--- |
 | 业务应用 | 定义用例、聚合边界、权限策略和事务范围 | 应用服务、聚合、仓储实现 |
 | [DDD4J Boot](ddd4j-boot-core) | 根据类路径、配置和已有 Bean 选择适配器，管理注册与解绑 | `Ddd4jCoreAutoConfiguration`、`Ddd4jRepositoryAutoConfiguration` |
-| [DDD4J](https://github.com/ddd-4-java/ddd4j/tree/feature/2.0.x) | 定义 Java 领域契约，提供持久化实现和 Spring 运行时支持 | `AggregateRoot`、`Repository`、`CommandBus`、`DomainEventPublisher` |
+| [DDD4J](https://github.com/ddd-4-java/ddd4j) | 定义 Java 领域契约，提供持久化实现和 Spring 运行时支持 | `AggregateRoot`、`Repository`、`CommandBus`、`DomainEventPublisher` |
 
 <a id="features"></a>
 
@@ -407,9 +336,9 @@ Spring MVC 可以切换 MyBatis、MyBatis-Plus 和 JPA。WebFlux 使用 R2DBC。
 
 ## 自动装配与配置
 
-本分支使用 [AutoConfiguration.imports](ddd4j-boot-core/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports) 声明候选配置。Spring Boot 再根据类路径、应用类型、配置属性和 Bean 判断哪些配置生效。以下开关可直接写入 `application.yml`。
+Spring Boot 从 `spring.factories` 或 `AutoConfiguration.imports` 发现自动配置，再根据类路径、应用类型、配置属性及已有 Bean 决定装配哪些组件。用 `--debug` 查看条件评估报告。
 
-例如，如果 Spring MVC 应用引入了多个认证适配器，可以指定 Spring Security 提供当前身份，并暂时关闭消息功能。
+例如，在支持多种认证适配器的 MVC 应用中，可以选择 Spring Security 提供身份，并暂时关闭消息功能。可用属性依所选模块而定。
 
 ```yaml
 ddd4j:
@@ -420,6 +349,8 @@ ddd4j:
 ```
 
 `provider` 选择身份来源。登录方式、接口访问规则和租户授权仍由业务应用配置。
+
+下表列出完整装配下的常用属性。部分维护线只提供其中一部分，使用前请在本分支的自动配置类中核对属性名和生效条件。
 
 <details>
 <summary>自动配置开关、默认值和生效条件</summary>
@@ -432,21 +363,23 @@ ddd4j:
 | [`ddd4j.auth.provider`](ddd4j-boot-auth) | 按类路径匹配 | 同时引入多个适配器时，显式选择 `security`、`shiro` 或 `satoken` |
 | [`ddd4j.datascope.enabled`](ddd4j-boot-data/ddd4j-boot-data-datascope/src/main/java/io/ddd4j/boot/data/datascope/Ddd4jDataScopeAutoConfiguration.java) | `true` | 可唯一确定 `DataScopeProvider` 时提供数据权限校验器 |
 | [`ddd4j.cache.enabled`](ddd4j-boot-cache/src/main/java/io/ddd4j/boot/cache/Ddd4jCacheAutoConfiguration.java) | `true` | 绑定缓存属性。业务通过 `CacheKit.register(biz, cache)` 注册缓存实例 |
-| [`ddd4j.projection.durable.enabled`](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jProjectionAutoConfiguration.java) | `false` | 启用 JPA 持久化投影，需配置事件读取与检查点服务 |
+| `ddd4j.projection.durable.enabled` | `false` | 启用 JPA 持久化投影，需配置事件读取与检查点服务 |
 | [`ddd4j.mq.enabled`](ddd4j-boot-mq/ddd4j-boot-mq-core/src/main/java/io/ddd4j/boot/mq/core/config/Ddd4jMQAutoConfiguration.java) | `false` | 启用消息核心配置，通过 `ddd4j.mq.broker` 选择适配器 |
-| [`ddd4j.mq.reliable.enabled`](ddd4j-boot-mq/ddd4j-boot-mq-core/src/main/java/io/ddd4j/boot/mq/core/config/Ddd4jReliableDeliveryAutoConfiguration.java) | `false` | 需同时启用核心和 MQ，并提供 JPA 相关依赖 |
-| [`ddd4j.observability.tracing.enabled`](ddd4j-boot-observability/src/main/java/io/ddd4j/boot/observability/Ddd4jObservabilityAutoConfiguration.java) | `false` | 链路追踪与 `ddd4j.observability.projection.enabled` 投影指标分别控制 |
+| `ddd4j.mq.reliable.enabled` | `false` | 需同时启用核心和 MQ，并提供 JPA 相关依赖 |
+| `ddd4j.observability.tracing.enabled` | `false` | 链路追踪与 `ddd4j.observability.projection.enabled` 投影指标分别控制 |
 
 </details>
 
 ### 选择持久化适配器
 
+在[数据模块清单](ddd4j-boot-data/pom.xml)中核对当前分支支持的实现。
+
 | 技术 | Maven 构件 | 默认装配条件 |
 | :--- | :--- | :--- |
-| MyBatis | [`ddd4j-boot-data-mybatis-native`](ddd4j-boot-data/ddd4j-boot-data-mybatis-native/src/main/java/io/ddd4j/boot/data/mybatis/nativeapi/Ddd4jNativeMybatisAutoConfiguration.java) | 存在 `DataSource`，类路径中没有 `MybatisPlusInterceptor` |
+| MyBatis | `ddd4j-boot-data-mybatis-native` | 存在 `DataSource`，类路径中没有 `MybatisPlusInterceptor` |
 | MyBatis-Plus | [`ddd4j-boot-data-mybatis`](ddd4j-boot-data/ddd4j-boot-data-mybatis/src/main/java/io/ddd4j/boot/data/mybatis/Ddd4jMybatisAutoConfiguration.java) | 存在 `DataSource`，应用未声明自己的 `MybatisPlusInterceptor` |
-| JPA | [`ddd4j-boot-data-jpa`](ddd4j-boot-data/ddd4j-boot-data-jpa/src/main/java/io/ddd4j/boot/data/jpa/Ddd4jJpaAutoConfiguration.java) | 根据唯一候选 `EntityManagerFactory` 创建 `JpaRepositoryScope` |
-| R2DBC | [`ddd4j-boot-data-r2dbc`](ddd4j-boot-data/ddd4j-boot-data-r2dbc/src/main/java/io/ddd4j/boot/data/r2dbc/Ddd4jR2dbcAutoConfiguration.java) | 根据唯一候选 `ConnectionFactory` 创建 `R2dbcTransactions` |
+| JPA | `ddd4j-boot-data-jpa` | 根据唯一候选 `EntityManagerFactory` 创建 `JpaRepositoryScope` |
+| R2DBC | `ddd4j-boot-data-r2dbc` | 根据唯一候选 `ConnectionFactory` 创建 `R2dbcTransactions` |
 
 [仓储装配器](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jRepositoryAutoConfiguration.java) 从实现类读取泛型信息，将符合条件的单例仓储以 Spring 代理的形式注册。事务内的仓储应复用受管资源。使用 MyBatis 时，通过 Spring 管理的 Mapper 写入，避免在同一用例内另开会话提交。
 
@@ -455,16 +388,16 @@ ddd4j:
 | 需求 | 实现方式 |
 | :--- | :--- |
 | 通知进程内订阅者 | [Spring 事件发布器](ddd4j-boot-core/src/main/java/io/ddd4j/boot/core/Ddd4jCoreAutoConfiguration.java) 把领域事件交给 Spring。需要提交后通知时，由应用明确指定发布时机 |
-| 可恢复地更新读模型 | 提供 `ProjectionService` 和 `EventChunkReader`，按业务节奏调用 `ProjectionRunner.runOnce(view)`。视图和检查点在同一事务中提交或[一起回滚](ddd4j-boot-core/src/test/java/io/ddd4j/boot/core/Ddd4jProjectionTransactionTest.java) |
-| 向其他服务可靠投递 | 应用在业务事务中显式写入 Outbox，提交后由派发器发送。消费端通过 Inbox [按消费者去重](ddd4j-boot-mq/ddd4j-boot-mq-core/src/test/java/io/ddd4j/boot/mq/core/config/Ddd4jReliableDeliveryTransactionTest.java) |
+| 可恢复地更新读模型 | 提供 `ProjectionService` 和 `EventChunkReader`，按业务节奏调用 `ProjectionRunner.runOnce(view)`。视图和检查点在同一事务中提交或一起回滚 |
+| 向其他服务可靠投递 | 应用在业务事务中显式写入 Outbox，提交后由派发器发送。消费端通过 Inbox 按消费者去重 |
 
-后两种方式需要 JPA 和事务管理器。持久化投影使用 `io.ddd4j:ddd4j-data-event-store-jpa`，可靠消息使用 `io.ddd4j:ddd4j-data-mq-store-jpa`。派发器还需 `MQOutboxSender`。应用负责触发执行和重试。详见[投影配置与指标](ddd4j-boot-observability/README.md)。
+后两种方式需要 JPA 和事务管理器。持久化投影使用 `io.ddd4j:ddd4j-data-event-store-jpa`，可靠消息使用 `io.ddd4j:ddd4j-data-mq-store-jpa`。派发器还需 `MQOutboxSender`。应用负责触发执行和重试。
 
 <a id="modules"></a>
 
 ## Maven 模块
 
-[根工程](pom.xml) 包含 12 个一级模块。下表按用途列出它们。引入依赖时，选择提供目标能力的 JAR。例如，接入 Kafka 使用 `ddd4j-boot-mq-kafka`，`ddd4j-boot-mq` 是聚合工程。
+从[根工程](pom.xml)确认当前分支提供的模块。引入依赖时请选择具体构件。例如，Kafka 使用 `ddd4j-boot-mq-kafka`，`ddd4j-boot-mq` 列出消息子模块。
 
 | 模块 | 用途 | 主要内容 |
 | :--- | :--- | :--- |
@@ -477,106 +410,46 @@ ddd4j:
 | [ddd4j-boot-auth](ddd4j-boot-auth) | 认证与授权 | Spring Security、Shiro、Sa-Token、许可证 |
 | [ddd4j-boot-cache](ddd4j-boot-cache) | 缓存配置 | 缓存属性绑定与 `CacheKit` 接入 |
 | [ddd4j-boot-mq](ddd4j-boot-mq/pom.xml) | 消息通信 | 消息配置、序列化、可靠投递与消息适配器 |
-| [ddd4j-boot-observability](ddd4j-boot-observability/README.md) | 可观测性 | 链路追踪与投影指标 |
+| `ddd4j-boot-observability` | 可观测性 | 链路追踪与投影指标 |
 | [ddd4j-boot-extensions](ddd4j-boot-extensions) | 技术扩展 | COLA、Dubbo、Jackson、PF4J、Excel、二维码等 |
 | [ddd4j-boot-samples](ddd4j-boot-samples/README.md) | 示例工程 | 分层、交易、CQRS、鉴权、数据源与消息集成 |
 
-<details>
-<summary>展开查看 42 个框架 JAR 的完整构件名</summary>
-
-```text
-ddd4j-boot/
-├── ddd4j-boot-core
-├── ddd4j-boot-observability
-├── ddd4j-boot-cache
-├── ddd4j-boot-web/
-│   ├── ddd4j-boot-web-webmvc
-│   ├── ddd4j-boot-web-webflux
-│   ├── ddd4j-boot-web-javalin
-│   └── ddd4j-boot-web-vertx
-├── ddd4j-boot-data/
-│   ├── ddd4j-boot-data-mybatis
-│   ├── ddd4j-boot-data-mybatis-native
-│   ├── ddd4j-boot-data-jpa
-│   ├── ddd4j-boot-data-r2dbc
-│   ├── ddd4j-boot-data-crypto
-│   ├── ddd4j-boot-data-external
-│   ├── ddd4j-boot-data-logs
-│   └── ddd4j-boot-data-datascope
-├── ddd4j-boot-auth/
-│   ├── ddd4j-boot-auth-satoken
-│   ├── ddd4j-boot-auth-security
-│   ├── ddd4j-boot-auth-shiro
-│   └── ddd4j-boot-auth-license
-├── ddd4j-boot-mq/
-│   ├── ddd4j-boot-mq-core
-│   ├── ddd4j-boot-mq-activemq
-│   ├── ddd4j-boot-mq-disruptor
-│   ├── ddd4j-boot-mq-kafka
-│   ├── ddd4j-boot-mq-mqtt
-│   ├── ddd4j-boot-mq-mqtt-mica
-│   ├── ddd4j-boot-mq-nats
-│   ├── ddd4j-boot-mq-ons
-│   ├── ddd4j-boot-mq-pulsar
-│   ├── ddd4j-boot-mq-rabbitmq
-│   ├── ddd4j-boot-mq-redis-stream
-│   ├── ddd4j-boot-mq-rocketmq
-│   ├── ddd4j-boot-mq-sqs
-│   └── ddd4j-boot-mq-tdmq
-└── ddd4j-boot-extensions/
-    ├── ddd4j-boot-extension-akka
-    ├── ddd4j-boot-extension-cola
-    ├── ddd4j-boot-extension-dubbo
-    ├── ddd4j-boot-extension-excel
-    ├── ddd4j-boot-extension-qlexpress
-    ├── ddd4j-boot-extension-qrcode
-    ├── ddd4j-boot-extension-jackson
-    ├── ddd4j-boot-extension-monitor
-    └── ddd4j-boot-extension-pf4j
-```
-
-</details>
-
 <a id="versions"></a>
 
-## 版本兼容矩阵
+## 版本选择与兼容性
 
-按应用的 Spring Boot 主次版本选择同名分支。各分支使用对应的 Maven Wrapper，精确版本见[构建矩阵](config/consistency/ddd4j-boot-build-matrix.tsv)。
+按应用的 Spring Boot 主次版本在[维护分支](https://github.com/ddd-4-java/ddd4j-boot/branches)中选择对应版本线。在[构建矩阵](config/consistency/ddd4j-boot-build-matrix.tsv)中查看 JDK、Maven、Spring Boot 与 DDD4J 的组合。比对以下值时，请使用同一份源码。
 
-| Spring Boot 分支 | JDK | DDD4J | Maven |
-| :--- | :---: | :---: | :---: |
-| [2.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.3.x) · [2.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.4.x) · [2.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.5.x) · [2.6.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.6.x) · [2.7.x](https://github.com/ddd-4-java/ddd4j-boot/tree/2.7.x) | 8 | 1.0.x | 3 |
-| [3.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.0.x) · [3.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.1.x) · [3.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.2.x) · [3.3.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.3.x) · [3.4.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.4.x) · [3.5.x](https://github.com/ddd-4-java/ddd4j-boot/tree/3.5.x) | 17 | 2.0.x | 3 |
-| [4.0.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.0.x) · [4.1.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.1.x) · [4.2.x](https://github.com/ddd-4-java/ddd4j-boot/tree/4.2.x) | 21 | 3.0.x | 4 |
+| 依据 | 如何使用 |
+| --- | --- |
+| `java.version`、[Maven Wrapper](.mvn/wrapper/maven-wrapper.properties) | 选择 JDK，并用 `./mvnw -v` 核对实际运行环境。 |
+| `spring-boot.version` | 对照应用父 POM 或依赖管理中的 Spring Boot 版本。 |
+| `revision` | 作为 `io.ddd4j.boot` 下 BOM 和模块的版本。 |
+| `ddd4j.version` | 对应 `io.ddd4j` 下的领域和运行时构件。 |
 
-本分支使用 Spring Framework `6.2.19`。[根 POM](pom.xml) 中的 DDD4J `2.0.x.20260630-SNAPSHOT` 和 DDD4J Boot `3.2.x.20260630-SNAPSHOT` 均为开发快照。升级前请阅读 [版本迁移](docs/migration)，发布要求见[生产发布验收](docs/production-verification.md)。
+迁移时先核对 Servlet、校验和持久化 API 所用的 `javax` 或 `jakarta` 命名空间。更新适配器后，复验自定义 Bean、事务回滚、支付重试和租户隔离。
 
 <a id="build"></a>
 
 ## 构建与测试
 
-在仓库根目录执行。核心和消息模块的单元测试无需启动示例应用。完整构建需要 Docker，八组 HTTP 验收还需 Python 3.9+。
+在仓库根目录运行。核心测试覆盖运行时注册和清理。完整构建还会按当前分支运行集成测试，请先准备 Docker 等所需服务。
 
-| 目标 | 命令 |
-| :--- | :--- |
-| 验证仓储、命令总线、投影和可靠消息 | `./mvnw -pl :ddd4j-boot-core,:ddd4j-boot-mq-core -am test` |
-| 构建并验证全部模块 | `./mvnw clean verify` |
-| 构建并运行八组 HTTP 场景 | `python3 scripts/verify_catalog_baseline.py` |
-| 检查生产发布条件 | `bash scripts/verify-production.sh` |
+```bash
+./mvnw -B -ntp -pl :ddd4j-boot-core -am test -DskipTests=false
+./mvnw -B -ntp clean verify -DskipTests=false
+```
 
-- **快照无法解析**　核对 Maven 仓库权限和版本。若相邻 `../ddd4j` 的 `revision` 与本仓 `ddd4j.version` 一致，运行 `python3 scripts/verify_catalog_baseline.py --upstream` 可先将所需底座模块安装到本地 Maven 仓库，再验收示例。
-- **Bean 未装配**　使用 `--debug` 启动应用，在条件评估报告中查找对应自动配置类，核对实际依赖、开关与候选 Bean。
-- **示例启动失败**　确认所选应用已生成 `target/<artifactId>-exec.jar`。若端口被占用，在启动命令前加 `SERVER_PORT=18080` 并同步修改请求端口。
-
-[发布验收](docs/production-verification.md) 需要干净的工作区和安全注入的 `NVD_API_KEY`。检查范围包括依赖收敛、软件物料清单（SBOM）、许可证和 CVE。该命令不会发布构件。
+- **交易验收**　提供 `scripts/verify_catalog_baseline.py` 的分支可运行 `python3 scripts/verify_catalog_baseline.py`，检查 MVC 和 WebFlux 的交易场景。
+- **快照无法解析**　核对 Maven 仓库访问权限和 [POM](pom.xml) 中的快照坐标。如果只缺少 Boot 模块，参见[从源码安装](#local-build)。
+- **示例启动失败**　确认所选应用的 `target` 下已有 `-exec.jar`。端口占用时，在启动命令前设置 `SERVER_PORT=18080`，并同步更新请求地址。
+- **发布前复核**　若分支提供 `scripts/verify-production.sh`，按该分支的发布要求检查依赖收敛、软件物料清单、许可证与漏洞扫描。
 
 <a id="docs"></a>
 
 ## 文档与社区
 
-- **框架与迁移**　[DDD4J](https://github.com/ddd-4-java/ddd4j) · [版本迁移](docs/migration) · [数据权限迁移](ddd4j-boot-data/ddd4j-boot-data-datascope/README.md)
-- **开发指南**　[MVC 请求流程](docs/guides/webmvc-flow.md) · [WebFlux 请求流程](docs/guides/webflux-flow.md) · [Sa-Token](docs/guides/auth-satoken.md)
-- **概念与图解**　[DDD 思维导图](docs/concepts/DDD%20思维导图.md) · [CQRS 思维导图](docs/concepts/CQRS%20思维导图.md) · [架构图](docs/concepts/ddd4j-boot.png) · [CQRS 图解](docs/concepts/cqrs-overview.png)
+[DDD4J](https://github.com/ddd-4-java/ddd4j) · [示例指南](ddd4j-boot-samples/README.md) · [MVC 请求流程](docs/guides/webmvc-flow.md) · [WebFlux 请求流程](docs/guides/webflux-flow.md) · [Sa-Token](docs/guides/auth-satoken.md) · [安全政策](SECURITY.md)
 
 <a id="contributing"></a>
 
