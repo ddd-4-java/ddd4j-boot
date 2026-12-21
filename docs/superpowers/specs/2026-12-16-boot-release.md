@@ -164,3 +164,10 @@ COLA 的声明须同时与发布 POM、JAR 内唯一的原始 POM 和实际 API 
 ### Spring Security、Jetty 和 Artemis 模块归属
 
 逐文件复核公告涉及的实现和关联模块。必须同时匹配完整依赖图、实物摘要、实现路径、候选产品、具体公告及版本区间。仅对有独立实现归属证据的其他模块复核，保留实际实现、关联项及不确定项的阻断。两次扫描均保留 CVSS 7.0 及完整报告。保留 COLA、MySQL 功能及原许可证检查。
+
+### Spring Integration 版本与分模块复核
+
+- 全量 SBOM 核对 Integration Core、Stream、MQTT 的实际版本和同线补丁下限，保留 Framework、Boot 独立版本检查。3.0.x 至 3.2.x 的旧 MQTT 示例参照 3.4.x 统一使用已有的 6.5.10，并验证启动、消息传递及收敛。该版本不满足 6.5.11 的安全下限。
+- 仅对完整依赖图、实际文件及摘要、公告、CPE 与版本范围全部吻合的 Integration 和 Shiro 模块进行归属复核。保留 Core 实现及关联风险。缺少证据不放行。两次扫描均保留 CVSS 7.0，保留 COLA、MySQL 和原许可证要求。
+
+GitHub 安全作业在许可证检查后单独执行 `Check Spring release baselines`。该步骤读取完整 SBOM，失败不影响 NVD 原始扫描、复扫和报告归档，任何失败均阻断发布。
