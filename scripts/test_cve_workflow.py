@@ -17,6 +17,15 @@ class CveWorkflowTest(unittest.TestCase):
         step, = [item for item in self.steps if item.startswith(name + "\n")]
         return step
 
+    def test_spring_floor_survives_license_failure_and_does_not_skip_nvd(self):
+        step = self.step("Check Spring release baselines")
+        self.assertLess(self.steps.index(self.step("Enforce published dependency license policy")),
+                        self.steps.index(step))
+        self.assertLess(self.steps.index(step), self.steps.index(self.step("Run NVD CVE scan")))
+        self.assertIn("if: ${{ !cancelled() && steps.reactor_install.outcome == 'success' }}", step)
+        self.assertIn('python3 -B scripts/verify_spring_release.py --sbom "$DDD4J_REPORT_DIR/sbom/ddd4j-sbom.json"', step)
+        self.assertNotIn("||", step)
+
     def test_license_failure_does_not_skip_scan(self):
         scan, = [item for item in self.steps if "./scripts/scan-cve.sh" in item]
         policy = self.step("Enforce published dependency license policy")

@@ -196,3 +196,17 @@ Boot 2.x 的独立 Panache 示例只提供持久化适配，排除 `quarkus-ide-
 | Artemis 2026-49364 | `artemis-core-client` 内有 DiscoveryGroup 和 ServerLocatorImpl | 即使未打包服务端，也保留客户端发现链路的风险记录 |
 
 原报告和独立复扫都保留 CVSS 7.0。模块复核不替代 Spring 安全基线或许可证审核。
+
+## Spring 版本与模块归属复核
+
+发布作业以完整 SBOM 核对 Boot、Framework 和 Integration 的版本。Integration 必须包含 Core、Stream 和 MQTT，测试范围的条目不能替代运行时依赖。即使许可证或版本检查失败，仍执行 NVD 扫描并保留失败结论。
+
+| 公告 | 实现所在模块 | 复核边界 |
+| --- | --- | --- |
+| [CVE-2026-40987](https://spring.io/security/cve-2026-40987/) | Integration File 的远程文件同步器 | 核对 File、FTP、SFTP、SMB 及实现类 |
+| [CVE-2026-47864](https://spring.io/security/cve-2026-47864/) | Integration HTTP 的 `SerializingHttpMessageConverter` | 核对 HTTP 模块与转换器 |
+| [CVE-2026-59307](https://spring.io/security/cve-2026-59307/) | Integration JDBC 的 `JdbcMessageStore` | 核对 JDBC 模块与消息存储实现 |
+| [CVE-2026-59324](https://spring.io/security/cve-2026-59324/) | Integration Core 的 `fluxTransform` | 保留 Core 的命中，6.5.10 仍低于公告下限 6.5.11 |
+| [CVE-2026-49268](https://shiro.apache.org/security-reports.html) | Shiro Core 的 `DefaultLdapRealm` | 保留 Core 的命中，不能用业务未启用 LDAP 作为放行依据 |
+
+前三项只有在已核实的完整图中缺少独立模块、受检文件均不含实现且结论一致时才允许复核。后两项要求同版本 Core 的实际命中保留。包坐标、文件摘要、候选 CPE、公告内容、影响区间、依赖图和命中集合都须匹配 `config/cve-module-*.tsv`。证据变化时保留原始阻断，两轮扫描均使用 CVSS 7.0。COLA 与 MySQL 仍按原许可证策略独立检查。
