@@ -8,6 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
+import module_evidence
 import quarkus_evidence as quarkus
 import thymeleaf_evidence as thymeleaf
 from cve_evidence import digest, evidence, finding_metadata
@@ -537,7 +538,8 @@ def derive(root, repository):
     if not approved:
         raise ValueError('No exact product correction applies')
     return xml, dict(report=digest(source), sbom=digest(sbom), policy=digest(POLICY), approved=approved,
-                     sample=sample, quarkus=distribution)
+                     sample=sample, quarkus=distribution,
+                     modules=module_evidence.review(deps, bom, repository))
 
 
 def prepare(root, repository):
@@ -572,6 +574,9 @@ def verify(root):
     second = quarkus.prove(reviewed['dependencies'], bom, Path.home() / '.m2/repository')
     if second != review['quarkus']:
         raise ValueError('Changed Quarkus distribution evidence')
+    report = module_evidence.review(reviewed['dependencies'], bom, Path.home() / '.m2/repository')
+    if report != review['modules']:
+        raise ValueError('Changed module evidence between scans')
     validate_scan_report(dest / REPORT)
 
 
