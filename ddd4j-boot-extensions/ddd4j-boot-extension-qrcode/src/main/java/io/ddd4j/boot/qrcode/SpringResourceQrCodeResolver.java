@@ -16,6 +16,10 @@ public class SpringResourceQrCodeResolver implements QrCodeResourceResolver {
 
     private final ResourceLoader resourceLoader;
 
+    /**
+     * 使用应用资源加载器读取二维码所需的图片。
+     * @param resourceLoader 定位图片的资源加载器
+     */
     public SpringResourceQrCodeResolver(ResourceLoader resourceLoader) {
         this.resourceLoader = Objects.requireNonNull(resourceLoader, "resourceLoader must not be null");
     }
