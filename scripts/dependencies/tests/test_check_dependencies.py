@@ -90,7 +90,7 @@ class ValidationTests(unittest.TestCase):
 
 
 class PipelineTests(unittest.TestCase):
-    def run_pipeline(self, failed_scan_index=None, fail_update=False, missing_reports=False, tree_status=None):
+    def run_pipeline(self, failed_scan_index=None, fail_update=False, missing_reports=False, tree_status=None, options=None):
         import contextlib
         import io
         import json
@@ -110,6 +110,9 @@ class PipelineTests(unittest.TestCase):
 
             def execute(command, **kwargs):
                 code = 0
+                if options is not None and 'env' in kwargs:
+                    stage = pathlib.Path(kwargs['stdout'].name).stem
+                    options[stage] = kwargs['env'].get('MAVEN_OPTS')
                 if tree_status is not None and any(arg.endswith(':effective-pom') for arg in command):
                     model = pathlib.Path(next(arg.split('=', 1)[1] for arg in command if arg.startswith('-Doutput=')))
                     model.write_text((project / 'pom.xml').read_text().replace(
@@ -137,6 +140,18 @@ class PipelineTests(unittest.TestCase):
             with patch('sys.argv', argv), patch.object(checker.subprocess, 'run', side_effect=execute), patch.dict(os.environ, {'GITHUB_OUTPUT': str(root / 'output')}), contextlib.redirect_stdout(io.StringIO()):
                 exit_code = checker.main()
             return exit_code, json.loads((reports / 'result.json').read_text()), len(scans)
+
+    def test_heap_override_is_limited_to_full_reactor_model(self):
+        import os
+        from unittest.mock import patch
+        options = {}
+        initial = '-Dfile.encoding=UTF-8 -Xmx1024m'
+        with patch.dict(os.environ, {'MAVEN_OPTS': initial}):
+            code, _, scans = self.run_pipeline(tree_status=0, options=options)
+        self.assertEqual((0, 2), (code, scans))
+        self.assertEqual(initial + ' -Xmx4608m', options.pop('candidate-model'))
+        self.assertTrue({'effective-model', 'candidate-tree', 'baseline-scan', 'updated-scan'} <= options.keys())
+        self.assertEqual({initial}, set(options.values()))
 
     def test_candidate_requires_successful_post_update_resolution(self):
         code, report, scans = self.run_pipeline(tree_status=0)

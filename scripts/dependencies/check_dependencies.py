@@ -441,8 +441,8 @@ def main():
         with (reports / (stage + '.log')).open('w') as log:
             env = os.environ.copy()
             if stage == 'candidate-model':
-                # Boot 2.x 的 95 个模块输出超过 120 MiB，聚合时原 1 GiB 堆不足。
-                env['MAVEN_OPTS'] = (env.get('MAVEN_OPTS', '') + ' -Xmx3072m').strip()
+                # Boot 3.x 的 95 个模块生成约 187 MiB XML，Maven 聚合时 3 GiB 堆仍会耗尽。
+                env['MAVEN_OPTS'] = (env.get('MAVEN_OPTS', '') + ' -Xmx4608m').strip()
             if not stage.endswith('-scan') and env.get('BUILD_JAVA_HOME'):
                 env['JAVA_HOME'] = env['BUILD_JAVA_HOME']
             if env.get('JAVA_HOME'):
