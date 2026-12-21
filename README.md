@@ -54,11 +54,11 @@ R<String> reply = bus.execute(new Ping());
 git clone https://github.com/ddd-4-java/ddd4j-boot.git
 cd ddd4j-boot
 ./mvnw -v
-./mvnw -B -ntp -pl :ddd4j-boot-core -am test dependency:build-classpath \
-  -Dmdep.outputFile=target/classpath.txt -DincludeScope=runtime -DskipTests=false
+./mvnw -B -ntp -pl :ddd4j-boot-core -am compile dependency:build-classpath \
+  -Dmdep.outputFile=target/classpath.txt -DincludeScope=runtime
 ```
 
-构建会运行核心模块测试，并将运行时类路径写入 `ddd4j-boot-core/target/classpath.txt`。在同一个终端执行下面两步。
+这一步编译核心模块，并将运行时类路径写入 `ddd4j-boot-core/target/classpath.txt`。在同一个终端执行下面两步。核心测试和完整验证见[构建与测试](#build)。
 
 <details>
 <summary><strong>1. 创建 Demo.java</strong> · 展开并运行完整命令</summary>
@@ -436,8 +436,8 @@ ddd4j:
 在仓库根目录运行。核心测试覆盖运行时注册和清理。完整构建还会按当前分支运行集成测试，请先准备 Docker 等所需服务。
 
 ```bash
-./mvnw -B -ntp -pl :ddd4j-boot-core -am test
-./mvnw -B -ntp clean verify
+./mvnw -B -ntp -pl :ddd4j-boot-core -am test -DskipTests=false
+./mvnw -B -ntp clean verify -DskipTests=false
 ```
 
 - **交易验收**　提供 `scripts/verify_catalog_baseline.py` 的分支可运行 `python3 scripts/verify_catalog_baseline.py`，检查 MVC 和 WebFlux 的交易场景。
