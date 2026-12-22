@@ -179,6 +179,6 @@ GitHub 安全作业在许可证检查后单独执行 `Check Spring release basel
 
 ### WebFlux 示例 MongoDB 驱动兼容性
 
-- 在 Boot 2.3.x、2.5.x 至 3.2.x 的 R2DBC WebFlux 示例中验证 MongoDB Driver 5.13.0。保留同步和响应式客户端、数据库属性、用户自定义传输、模板及事件仓储。仅在示例内适配旧 Netty 配置，保留各线 JDK 与 Spring Data 基线。
+- 在 Boot 2.3.x 至 3.2.x 的 R2DBC WebFlux 示例中验证 MongoDB Driver 5.13.0。保留同步和响应式客户端、数据库属性、用户自定义传输、模板及事件仓储。仅在示例内适配旧 Netty 配置，保留各线 JDK 与 Spring Data 基线。
 - 核验独立数据库读写、依赖收敛及完整 SBOM 变化。仅更新已验证的依赖图摘要，保留原有文件归属规则、许可证、Spring 补丁下限与两轮 CVSS 7.0 检查。驱动升级不解决 Spring Data 自身公告。
-- 2.4.x 上 Reactor Core 3.4.12 缺少新驱动使用的 `FluxSink.contextView()`，必须经真实事件流读写验证后才能升级。保留原驱动及发布阻断。
+- 仅在 2.4.x 的该示例中，将 Reactor Core 对齐到 3.4.41 以支持驱动所需的 `FluxSink.contextView()`。将示例的 Reactor Netty 从 1.0.13 对齐至 1.0.48，满足 Spring Web 对 `HttpServerRequest.hostPort()` 的调用。底层 Netty 版本与 JDK 8 保持不变。使用隔离数据库验证同步写入、响应式事件流读取与更新、线程回收，并通过真实 HTTP 请求核验访问控制。
