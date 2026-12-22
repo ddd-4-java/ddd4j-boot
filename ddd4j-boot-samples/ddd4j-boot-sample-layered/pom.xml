@@ -12,6 +12,10 @@
     <artifactId>ddd4j-boot-sample-layered</artifactId>
     <description>DDD 分层架构示例（Level 2）：充血 Model + BaseRepository + DDD 注解标注，演示零样板 CRUD</description>
 
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <!-- 核心契约（Model/BaseRepository/Query/Page/DomainEvent） -->
         <dependency>

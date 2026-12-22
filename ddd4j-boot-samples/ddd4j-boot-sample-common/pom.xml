@@ -11,6 +11,10 @@
 
     <artifactId>ddd4j-boot-sample-common</artifactId>
 
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <!-- For ddd4j core response and exception model -->
         <dependency>
@@ -22,15 +26,6 @@
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-web-webmvc</artifactId>
             <version>${ddd4j.version}</version>
-        </dependency>
-        <!-- For Cola -->
-        <dependency>
-            <groupId>com.alibaba.cola</groupId>
-            <artifactId>cola-component-dto</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.alibaba.cola</groupId>
-            <artifactId>cola-component-exception</artifactId>
         </dependency>
     </dependencies>
 

@@ -1,5 +1,6 @@
 package io.ddd4j.boot.cola;
 
+import io.ddd4j.boot.cola.exception.ColaExceptionHandler;
 import io.ddd4j.boot.cola.handler.Ddd4jResponseHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -33,6 +34,17 @@ public class ColaAutoConfiguration {
      * 显式无参构造器，供 Spring 以自动装配方式实例化本配置类。
      */
     public ColaAutoConfiguration() {
+    }
+
+    /**
+     * 为未扫描框架包的宿主注册兼容异常处理器。
+     *
+     * @return COLA 异常处理器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public ColaExceptionHandler colaExceptionHandler() {
+        return new ColaExceptionHandler();
     }
 
     /**

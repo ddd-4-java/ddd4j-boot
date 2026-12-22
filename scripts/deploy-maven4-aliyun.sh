@@ -30,14 +30,15 @@ fi
 stage_dir=$(mktemp -d "${TMPDIR:-/tmp}/ddd4j-boot-deploy-${version}.XXXXXX")
 artifact_list="$stage_dir/artifacts.txt"
 
-find "$HOME/.m2/repository/io/ddd4j/boot" \
-  -mindepth 3 -maxdepth 3 -type f -name "*-${version}.pom" \
-  -path "*/${version}/*" -print |
-  sed -E 's#/[^/]+/[^/]+$##; s#.*/##' |
-  sort -u >"$artifact_list"
+cd "$repo_root"
+report_dir="${DDD4J_REPORT_DIR:-$repo_root/target/release-quality}"
+# Re-evaluate the exact build and stage only audited consumer POM/JAR bytes.
+./scripts/verify-license-policy.sh
+python3 -B scripts/distribution_license.py "$report_dir/licenses/distribution-manifest.json" \
+  "$stage_dir" "$version" >"$artifact_list"
 
 if [[ ! -s "$artifact_list" ]]; then
-  echo "ERROR: no installed ddd4j-boot ${version} artifacts were found" >&2
+  echo "ERROR: no audited ddd4j-boot ${version} artifacts were found" >&2
   exit 1
 fi
 
@@ -45,19 +46,14 @@ export version stage_dir repository_id repository_url
 xargs -P 4 -I '{}' bash -c '
   set -euo pipefail
   artifact_id=$1
-  local_dir="$HOME/.m2/repository/io/ddd4j/boot/$artifact_id/$version"
-  pom="$local_dir/$artifact_id-$version.pom"
-  jar="$local_dir/$artifact_id-$version.jar"
-  sources="$local_dir/$artifact_id-$version-sources.jar"
-  cp "$pom" "$stage_dir/$artifact_id.pom"
+  jar="$stage_dir/$artifact_id.jar"
+  sources="$stage_dir/$artifact_id.sources.jar"
   cd "$stage_dir"
   if [[ -f "$jar" ]]; then
-    cp "$jar" "$stage_dir/$artifact_id.jar"
     attachments=()
     if [[ -f "$sources" ]]; then
-      cp "$sources" "$stage_dir/$artifact_id-sources.jar"
       attachments=(
-        "-Dfiles=$stage_dir/$artifact_id-sources.jar"
+        "-Dfiles=$sources"
         -Dclassifiers=sources
         -Dtypes=jar
       )

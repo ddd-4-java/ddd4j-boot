@@ -16,6 +16,7 @@
 
     <subprojects>
         <subproject>ddd4j-boot-extension-akka</subproject>
+        <subproject>ddd4j-boot-extension-catchlog</subproject>
         <subproject>ddd4j-boot-extension-cola</subproject>
         <subproject>ddd4j-boot-extension-dubbo</subproject>
         <subproject>ddd4j-boot-extension-excel</subproject>

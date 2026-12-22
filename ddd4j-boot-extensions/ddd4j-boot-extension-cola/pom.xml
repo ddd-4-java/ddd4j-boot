@@ -12,6 +12,10 @@
     <artifactId>ddd4j-boot-extension-cola</artifactId>
     <description>Ddd4j Boot COLA Component</description>
 
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <!-- For ddd4j-core: 统一响应模型 -->
         <dependency>
@@ -68,6 +72,11 @@
             <groupId>com.alibaba</groupId>
             <artifactId>fastjson</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

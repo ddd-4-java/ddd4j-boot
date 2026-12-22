@@ -35,6 +35,9 @@ class CatalogApplicationTest extends CatalogServerFixture {
             CatalogPersistenceAssertions.verify(transactions);
             int port = ((WebServerApplicationContext) context).getWebServer().getPort();
             new CatalogRequests(port).verifyTransactions(adapter);
+            CatalogNameLookup lookup = context.getBean(CatalogNameLookup.class);
+            assertEquals("Lunch", lookup.lookup(adapter, "LUNCH").getData());
+            assertEquals(41001, lookup.lookup("other", "LUNCH").getCode());
         }
     }
 
