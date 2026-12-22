@@ -188,3 +188,9 @@ GitHub 安全作业在许可证检查后单独执行 `Check Spring release basel
 - 在 Boot 2.3.x 至 3.2.x 的 R2DBC WebFlux 示例中验证 MongoDB Driver 5.13.0。保留同步和响应式客户端、数据库属性、用户自定义传输、模板及事件仓储。仅在示例内适配旧 Netty 配置，保留各线 JDK 与 Spring Data 基线。
 - 核验独立数据库读写、依赖收敛及完整 SBOM 变化。仅更新已验证的依赖图摘要，保留原有文件归属规则、许可证、Spring 补丁下限与两轮 CVSS 7.0 检查。驱动升级不解决 Spring Data 自身公告。
 - 仅在 2.4.x 的该示例中，将 Reactor Core 对齐到 3.4.41 以支持驱动所需的 `FluxSink.contextView()`。将示例的 Reactor Netty 从 1.0.13 对齐至 1.0.48，满足 Spring Web 对 `HttpServerRequest.hostPort()` 的调用。底层 Netty 版本与 JDK 8 保持不变。使用隔离数据库验证同步写入、响应式事件流读取与更新、线程回收，并通过真实 HTTP 请求核验访问控制。
+
+### 旧版本运行依赖兼容性
+
+- 3.0.x 至 3.2.x 仅在 R2DBC WebFlux 示例对齐 Spring Data 2025.0.13，保留驱动版本和原有 Spring Boot、JDK。3.0.x、3.1.x 示例使用同线 Reactor Netty 1.1.31 提供 Spring Web 所需的 `forwardedPrefix()`。验证真实 HTTP 访问控制、同步与响应式数据访问及依赖收敛。
+- 2.x 仅对 RocketMQ 适配器及四个使用客户端的示例验证客户端日志 SPI 与应用 SLF4J 1.7 的衔接。要求 Java 8、独立服务发现、日志级别、格式与异常、上下文、实际消息回归和完整依赖图均通过。保留其他日志实现和应用日志设置。
+- 同步逐线核验后的完整依赖图摘要，不改变许可要求、Spring 安全下限、文件归属规则、扫描范围和两轮 CVSS 7.0 阈值。
