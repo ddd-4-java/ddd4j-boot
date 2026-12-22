@@ -19,7 +19,7 @@ import org.springframework.web.servlet.handler.MappedInterceptor;
 
 /** 四个 MVC 入口共用事务、仓储、缓存与审计。只导入明确列出的控制器。 */
 @Configuration(proxyBeanMethods = false)
-@Import({CatalogController.class, CatalogManagementController.class, CatalogErrors.class,
+@Import({CatalogNameLookup.class, CatalogController.class, CatalogManagementController.class, CatalogErrors.class,
         JpaCatalogTransactions.class, MybatisCatalogTransactions.class, MybatisPlusCatalogTransactions.class})
 public class CatalogConfiguration {
     @Bean(destroyMethod = "close")

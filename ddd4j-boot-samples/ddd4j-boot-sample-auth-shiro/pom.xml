@@ -13,6 +13,10 @@
     <packaging>jar</packaging>
     <description>ddd4j-boot-auth + Shiro 集成示例：演示 SubjectKit 统一鉴权入口（老项目迁移参考）</description>
 
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>

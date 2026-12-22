@@ -96,7 +96,7 @@ RUNTIME_OWNERS = {
     "com.alibaba.cola:cola-component-catchlog-starter": "ddd4j-boot-extension-cola",
     "com.alibaba.cola:cola-component-dto": "ddd4j-boot-extension-cola",
     "com.alibaba.cola:cola-component-exception": "ddd4j-boot-extension-cola",
-    "com.mysql:mysql-connector-j": "ddd4j-boot-sample-infrastructure-common",
+    "com.mysql:mysql-connector-j": "ddd4j-boot-sample-webmvc",
 }
 
 
@@ -240,7 +240,7 @@ def runtime_errors(licenses, included, edges, build_only, baseline):
             yield f"{coordinate}: missing direct dependency from {owner}"
 
 
-def check(report, sbom, selections, exclusions, *, runtime_baseline=None, conflicts=None):
+def check(report, sbom, selections, exclusions, *, runtime_baseline=None, conflicts=None, violations=None):
     licenses = report_licenses(report)
     included, edges = sbom_graph(sbom)
     chosen = read_table(selections)
@@ -265,7 +265,8 @@ def check(report, sbom, selections, exclusions, *, runtime_baseline=None, confli
         if selection is not None:
             errors.append(f"{coordinate}: selected license is absent or not allowed: {selection}")
         else:
-            errors.append(f"{coordinate}: {', '.join(blocked)}")
+            target = errors if violations is None else violations
+            target.append(f"{coordinate}: {', '.join(blocked)}")
     return passes, errors
 
 
@@ -277,11 +278,16 @@ def main():
     parser.add_argument("--build-tool-exclusions", required=True, type=Path)
     parser.add_argument("--violations", required=True, type=Path)
     parser.add_argument("--runtime-repository", type=Path)
+    parser.add_argument("--distribution-root", type=Path)
     args = parser.parse_args()
+    manifest = args.violations.with_name("distribution-manifest.json")
+    if args.distribution_root:
+        manifest.unlink(missing_ok=True)
     baseline = Path(__file__).resolve().parents[1] / "config/license-runtime-evidence.tsv"
     conflicts = {}
+    violations = []
     passes, errors = check(args.report, args.sbom, args.selections, args.build_tool_exclusions,
-                           runtime_baseline=baseline, conflicts=conflicts)
+                           runtime_baseline=baseline, conflicts=conflicts, violations=violations)
     if args.runtime_repository:
         for coordinate, detail in conflicts.items():
             try:
@@ -318,7 +324,28 @@ def main():
         json.dumps(conflicts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for line in passes:
         print("[PASS] " + line)
-    args.violations.write_text("\n".join(errors) + ("\n" if errors else ""), encoding="utf-8")
+    # The inventory is immutable audit evidence, including non-distributable uses.
+    args.violations.write_text("".join(line + "\n" for line in violations + errors), encoding="utf-8")
+    if args.distribution_root:
+        from distribution_license import audit
+        if not args.runtime_repository:
+            raise ValueError("distribution audit requires original artifacts")
+        inventory = read_table(baseline)
+        if not errors:
+            data = audit(args.distribution_root, inventory, *sbom_graph(args.sbom))
+            isolated = {row["coordinate"] for row in data["blockedUses"]}
+            # A single forbidden production edge already fails audit(). Unclassified
+            # conflicts, missing originals and any new violation remain fatal.
+            if isolated != set(conflicts) or len(violations) != len(isolated):
+                errors.append("Unclassified conflict or missing non-distributable inventory")
+            else:
+                for line in violations:
+                    print("[BLOCKED FROM DISTRIBUTION] " + line)
+                manifest.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+                print(f"[PASS] Verified {len(data['artifacts'])} framework artifacts, "
+                      f"{len(data['blockedUses'])} non-distributed uses remain prohibited")
+                return
+    errors.extend(violations)
     if errors:
         for line in errors:
             print("[FAIL] " + line)

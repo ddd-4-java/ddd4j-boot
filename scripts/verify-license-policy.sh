@@ -15,7 +15,7 @@ if [[ ! -s "${SBOM_FILE}" ]]; then
   ./scripts/generate-sbom.sh --full-reactor
 fi
 
-python3 scripts/check-license-policy.py \
+python3 -B scripts/check-license-policy.py --distribution-root "${ROOT_DIR}" \
   --report "${LICENSE_FILE}" \
   --sbom "${SBOM_FILE}" \
   --selections "${ROOT_DIR}/config/license-selections.tsv" \

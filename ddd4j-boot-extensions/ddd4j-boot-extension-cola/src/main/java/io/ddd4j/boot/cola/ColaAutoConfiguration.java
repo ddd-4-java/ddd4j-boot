@@ -1,5 +1,6 @@
 package io.ddd4j.boot.cola;
 
+import io.ddd4j.boot.cola.exception.ColaExceptionHandler;
 import io.ddd4j.boot.cola.handler.Ddd4jResponseHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -28,6 +29,13 @@ import org.springframework.context.annotation.ComponentScan;
 @ConditionalOnProperty(prefix = "ddd4j.cola", name = "enabled", havingValue = "true", matchIfMissing = true)
 @ComponentScan(basePackages = {"com.alibaba.cola"})
 public class ColaAutoConfiguration {
+
+    /** @return 供未扫描框架包的宿主使用的异常处理器 */
+    @Bean
+    @ConditionalOnMissingBean
+    public ColaExceptionHandler colaExceptionHandler() {
+        return new ColaExceptionHandler();
+    }
 
     /**
      * 注册 ddd4j-boot 风格的 ResponseHandler。

@@ -17,6 +17,7 @@ ddd4j-boot-data-mybatis	io.ddd4j.boot.data.mybatis.Ddd4jMybatisAutoConfiguration
 ddd4j-boot-data-mybatis-native	io.ddd4j.boot.data.mybatis.nativeapi.Ddd4jNativeMybatisAutoConfiguration
 ddd4j-boot-data-r2dbc	io.ddd4j.boot.data.r2dbc.Ddd4jR2dbcAutoConfiguration
 ddd4j-boot-extension-akka	io.ddd4j.boot.akka.Ddd4jAkkaBootAutoConfiguration
+ddd4j-boot-extension-catchlog	io.ddd4j.boot.catchlog.CatchLogAutoConfiguration
 ddd4j-boot-extension-cola	io.ddd4j.boot.cola.ColaAutoConfiguration
 ddd4j-boot-extension-dubbo	io.ddd4j.extension.dubbo.DubboAutoConfiguration
 ddd4j-boot-extension-excel	io.ddd4j.boot.excel.Ddd4jExcelBootAutoConfiguration

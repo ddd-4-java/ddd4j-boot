@@ -93,7 +93,7 @@ class ConflictEvidenceTest(unittest.TestCase):
                  for gav in expected}
         included = set(expected) | {owner for owner, _ in edges}
         self.assertEqual([], list(policy.runtime_errors(inventory, included, edges, {}, baseline)))
-        included.add("io.ddd4j.boot:ddd4j-boot-sample-infrastructure-common:2")
+        included.add("io.ddd4j.boot:ddd4j-boot-sample-webmvc:2")
         problems = list(policy.runtime_errors(inventory, included, edges, {}, baseline))
         self.assertTrue(any("ambiguous" in line and self.mysql in line for line in problems))
 
