@@ -26,7 +26,7 @@ class RuntimeLicenseEvidenceTest(unittest.TestCase):
         self.selections = self.folder / "selections"
         self.edges = {}
         for coordinate in self.declarations:
-            owner = ("ddd4j-boot-sample-infrastructure-common" if coordinate == self.mysql
+            owner = ("ddd4j-boot-sample-webmvc" if coordinate == self.mysql
                      else "ddd4j-boot-extension-cola")
             self.edges.setdefault("io.ddd4j.boot:" + owner + ":1", []).append(coordinate)
         self.components = set(self.edges) | set(self.declarations)

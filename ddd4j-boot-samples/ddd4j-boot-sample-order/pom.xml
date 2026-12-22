@@ -13,6 +13,10 @@
     <description>Spring Boot Order sample built from the framework-neutral DDD and CQRS application kernel.
     </description>
 
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.ddd4j</groupId>

@@ -50,3 +50,11 @@ python3 scripts/verify_catalog_baseline.py
 `ddd4j-boot-sample-order` 默认使用 `in-memory` profile，便于先验证显式用例路由、Bearer Subject 与业务不变量。切换到
 `postgres` profile 后，示例会使用 PostgreSQL 写侧/读模型、Redis 支付幂等和 Kafka Outbox 发布；Redis 不可用时降级到本地
 `CacheKit`，Kafka 关闭时 Outbox 消息保持待发布状态，等待后续重试。
+
+## 原生调用与 MySQL 驱动边界
+
+[CatalogNameLookup](ddd4j-boot-sample-webmvc/src/main/java/io/ddd4j/boot/sample/catalog/CatalogNameLookup.java) 展示批量导入预览时如何通过受管服务查询商品名。租户看不到商品和商品不存在都返回 41001。运行与迁移步骤见 [原生 CatchLog](../ddd4j-boot-extensions/ddd4j-boot-extension-catchlog/README.md)。
+
+同步宿主优先注入现有连接池 DataSource。独立样例的 CatalogDatabase.open(url, username, password) 使用 DriverManager 发现宿主注册的驱动，仍要求专用 MySQL 地址。公共模块不携带 Connector/J。MVC 宿主负责运行驱动，WebFlux 使用 R2DBC，测试保留真实 MySQL。样例会初始化专用表结构，请使用隔离的样例库。
+
+全量许可证报告仍记录示例、兼容模块和测试中禁止分发的依赖。框架分发清单在 target/release-quality/licenses/distribution-manifest.json，包含候选制品摘要和不分发依赖的归属。不要将示例 JAR、WAR、驱动或兼容扩展随框架上传。分发应用或镜像时必须对该应用或镜像另行审计。

@@ -2,6 +2,7 @@ package io.ddd4j.boot.cola;
 
 import com.alibaba.cola.catchlog.CatchAndLog;
 import com.alibaba.cola.exception.BizException;
+import io.ddd4j.boot.cola.exception.ColaExceptionHandler;
 import io.ddd4j.boot.cola.handler.Ddd4jResponseHandler;
 import io.ddd4j.core.api.R;
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,7 @@ class ColaAutoConfigurationTest {
         runner.run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context).hasSingleBean(Ddd4jResponseHandler.class);
+            assertThat(context).hasSingleBean(ColaExceptionHandler.class);
         });
     }
 
