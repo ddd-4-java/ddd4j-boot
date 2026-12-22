@@ -97,7 +97,7 @@ Java 工件与其他语言 SDK 可能被映射到同一个产品名。Go SDK 的
 
 [OpenTelemetry JavaScript 公告](https://github.com/open-telemetry/opentelemetry-js/security/advisories/GHSA-8988-4f7v-96qf)只适用于指定平台。只有公告来源、平台、Java 工件摘要、扫描报告与 SBOM 中的实际版本都能对应时，才可按身份表复核。Java 公告、跨平台歧义和同组件多版本仍按原门禁处理。
 
-R2DBC WebFlux 示例的同步、响应式客户端、核心与 BSON 统一使用 5.13.0。`SampleMongoConfiguration` 复用 Boot 的客户端创建逻辑，改用 `TransportSettings` 配置 Netty，保留用户指定的传输。Spring Data MongoDB 的独立风险仍按实际版本检查。可从仓库根目录运行 `./mvnw -pl :ddd4j-boot-sample-starter-r2dbc-webflux -am dependency:tree -Dincludes=org.mongodb`核对实际版本。
+R2DBC WebFlux 示例导入 Spring Data 2025.0.13，统一仓储与模板的版本，Spring Data MongoDB 为 4.5.13。示例内的 Reactor Netty Core 和 HTTP 同步到 1.1.31，以提供 Spring WebFlux 请求处理需要的 `HttpServerRequest.forwardedPrefix()`。该示例的同步、响应式客户端、核心与 BSON 统一使用 5.13.0。`SampleMongoConfiguration` 复用 Boot 的客户端创建逻辑，改用 `TransportSettings` 配置 Netty，保留用户指定的传输。Spring Data MongoDB 的独立风险仍按实际版本检查。可从仓库根目录运行 `./mvnw -pl :ddd4j-boot-sample-starter-r2dbc-webflux -am dependency:tree -Dincludes=org.mongodb`核对实际版本。
 
 WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同名的 `doc.html`。保留示例使用的 OpenAPI 3 启动器和 Knife4j 页面，移除重复的旧页面及其内嵌的 Axios 资源。保留新页面的依赖扫描及资源取证。
 
@@ -105,7 +105,6 @@ WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同�
 
 WebFlux 示例通过 Spring Security BOM 对齐 6.5.11 的安全组件。回归时检查健康探针可访问，并确认未认证的业务请求返回 401。
 
-WebFlux 示例单独使用 Spring Data 2023.1.12，以便在本线 Spring Framework 下注册响应式仓储。保留旧 Boot 配置器需要的 MongoDB 驱动接口。
 
 示例已将官方 Swagger UI WebJar 5.36.0 替换为重建的静态资源。原包内嵌的 DOMPurify 3.4.17 涉及 [CVE-2026-140391](https://github.com/cure53/DOMPurify/security/advisories/GHSA-qm7q-q8h9-jg8q) 和 [CVE-2026-144292](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)，保留扫描结果。
 
