@@ -224,3 +224,8 @@ GitHub 安全作业在许可证检查后单独执行 `Check Spring release basel
 - 3.0.x 至 3.2.x 仅在 R2DBC WebFlux 示例对齐 Spring Data 2025.0.13，保留驱动版本和原有 Spring Boot、JDK。3.0.x、3.1.x 示例使用同线 Reactor Netty 1.1.31 提供 Spring Web 所需的 `forwardedPrefix()`。验证真实 HTTP 访问控制、同步与响应式数据访问及依赖收敛。
 - 2.x 仅对 RocketMQ 适配器及四个使用客户端的示例验证客户端日志 SPI 与应用 SLF4J 1.7 的衔接。要求 Java 8、独立服务发现、日志级别、格式与异常、上下文、实际消息回归和完整依赖图均通过。保留其他日志实现和应用日志设置。
 - 同步逐线核验后的完整依赖图摘要，不改变许可要求、Spring 安全下限、文件归属规则、扫描范围和两轮 CVSS 7.0 阈值。
+
+### Spring 同版本实现归属复核
+
+- 仅对 CVE-2026-47893 的 spring-web 和 CVE-2026-40973 的 spring-boot-autoconfigure 做逐文件复核。依据官方公告和已核验的源码及二进制，分别确认 HandshakeWebSocketService 属于 spring-webflux、ApplicationTemp 属于 spring-boot。
+- 保留缺乏证据时的关联判定。必须验证完整图、固定文件摘要、原始候选及公告范围、同版本唯一实现类与同一公告的实际命中。候选含同名实现、实现缺失或不唯一时拒绝纠正。复扫必须保留实现命中，保留其余关联阻断、两轮 CVSS 7.0、版本和许可门禁。
