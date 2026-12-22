@@ -115,6 +115,10 @@ WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同�
 
 用 `SecurityConfigCompatibilityTest` 加载示例安全配置并在回环地址启动随机端口。验证监控路径可访问、未认证请求返回 401、已认证但未获授权的请求返回 403。用例使用隔离路由，不执行 DemoApplication 的集合重建逻辑。版本统一后仍须独立验证安全基线和公告。
 
+上表的 `rocketmq-logback-classic:1.0.1` 记录来自旧版依赖图。Boot 2.x 的 RocketMQ 适配器排除该内嵌后端，通过 `rocketmq-slf4j-api` 的服务发现将日志写入应用的 SLF4J 1.7 后端。原有日志名称、级别、异常与 MDC 由应用管理，客户端的按键栈仍由客户端 API 管理。日志输出位置随应用的日志配置变化。
+
+四个引入 RocketMQ 启动器的消息示例在运行时加载该适配器。组合其他客户端时，检查运行时依赖树，避免再次引入内嵌后端或其他 RocketMQ 日志提供者。打包时保留 `META-INF/services/org.apache.rocketmq.logging.org.slf4j.spi.SLF4JServiceProvider`。可运行 `RocketMqLoggingTest` 核对服务发现和实际输出，再运行 `RocketMQClientIntegrationTest` 核对收发消息。
+
 RocketMQ 适配模块与四个消息示例使用配套的 OpenTelemetry SDK 和导出器。OkHttp 的发送线程需要兼容的 Okio。回归时检查本机 OTLP 接收端收到计数器，并验证 Prometheus 抓取结果。仅构造发送器无法发现发送时的链接错误。
 
 Pulsar 与 TDMQ 引用 2.10.6 的 `pulsar-client-original`，避免继续加载旧客户端中重定位的 Netty 等实现。消息加密仍由同版 `pulsar-client-messagecrypto-bc` 提供。部署前检查实际运行类路径，确保没有其他依赖再次引入 `pulsar-client`。这项调整不消除客户端自身或独立服务端的告警。
