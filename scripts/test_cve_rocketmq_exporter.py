@@ -35,3 +35,27 @@ class RocketMqExporterTest(unittest.TestCase):
         self.assertTrue({f"ddd4j-boot-sample-starter-{pool}-{broker}"
                          for pool in ("druid", "hikaricp")
                          for broker in ("kafka", "rocketmq")}.issubset(found))
+
+    def test_java8_clients_route_logs_through_one_provider(self):
+        root = Path(__file__).resolve().parents[1]
+        module = root / "ddd4j-boot-mq/ddd4j-boot-mq-rocketmq"
+        samples = [root / "ddd4j-boot-samples" / f"ddd4j-boot-sample-starter-{pool}-{broker}"
+                   for pool in ("druid", "hikaricp") for broker in ("kafka", "rocketmq")]
+        for path in [module, *samples]:
+            with self.subTest(module=path.name):
+                deps = ET.parse(path / "pom.xml").findall("{*}dependencies/{*}dependency")
+                artifacts = {dep.findtext("{*}artifactId"): dep for dep in deps}
+                client = "ddd4j-mq-rocketmq" if path == module else "rocketmq-spring-boot-starter"
+                excluded = {(item.findtext("{*}groupId"), item.findtext("{*}artifactId"))
+                            for item in artifacts[client].findall("{*}exclusions/{*}exclusion")}
+                self.assertIn(("io.github.aliyunmq", "rocketmq-logback-classic"), excluded)
+                self.assertNotIn("rocketmq-logback-classic", artifacts)
+                self.assertNotIn("rocketmq-slf4j-api-bridge", artifacts)
+                if path == module:
+                    api = artifacts["rocketmq-slf4j-api"]
+                    self.assertEqual("io.github.aliyunmq", api.findtext("{*}groupId"))
+                    self.assertEqual("1.0.1", api.findtext("{*}version"))
+                else:
+                    bridge = artifacts["ddd4j-boot-mq-rocketmq"]
+                    self.assertEqual("io.ddd4j.boot", bridge.findtext("{*}groupId"))
+                    self.assertEqual("runtime", bridge.findtext("{*}scope"))
