@@ -10,13 +10,13 @@ SAMPLES = ROOT / "ddd4j-boot-samples"
 
 
 class SampleDependencySecurityTests(unittest.TestCase):
-    def test_mongodb_sync_and_reactive_drivers_use_one_driver_4_release(self):
+    def test_mongodb_sync_and_reactive_drivers_use_one_driver_5_release(self):
         pom = ET.parse(SAMPLES / "ddd4j-boot-sample-starter-r2dbc-webflux/pom.xml")
         starters = {dep.findtext("{*}artifactId") for dep in pom.findall("./{*}dependencies/{*}dependency")
                     if dep.findtext("{*}groupId") == "org.springframework.boot"}
         self.assertIn("spring-boot-starter-data-mongodb", starters)
         self.assertIn("spring-boot-starter-data-mongodb-reactive", starters)
-        self.assertEqual("4.11.5", pom.findtext("./{*}properties/{*}sample.mongodb-driver.version"))
+        self.assertEqual("5.13.0", pom.findtext("./{*}properties/{*}sample.mongodb-driver.version"))
         managed = pom.findall("./{*}dependencyManagement/{*}dependencies/{*}dependency")
         for artifact in ("bson", "bson-record-codec", "mongodb-driver-core",
                          "mongodb-driver-sync", "mongodb-driver-reactivestreams"):
@@ -25,6 +25,15 @@ class SampleDependencySecurityTests(unittest.TestCase):
                                  [dep.findtext("{*}version") for dep in managed
                                   if dep.findtext("{*}groupId") == "org.mongodb"
                                   and dep.findtext("{*}artifactId") == artifact])
+
+    def test_webflux_reactor_supports_mongo_streams_and_http_requests(self):
+        pom = ET.parse(SAMPLES / "ddd4j-boot-sample-starter-r2dbc-webflux/pom.xml")
+        managed = pom.findall("./{*}dependencyManagement/{*}dependencies/{*}dependency")
+        core = [dep.findtext("{*}version") for dep in managed
+                if dep.findtext("{*}groupId") == "io.projectreactor"
+                and dep.findtext("{*}artifactId") == "reactor-core"]
+        self.assertEqual(["3.4.41"], core)
+        self.assertEqual("1.0.48", pom.findtext("./{*}properties/{*}reactor-netty.version"))
 
     def test_webflux_imports_one_compatible_spring_data_family(self):
         pom = ET.parse(SAMPLES / "ddd4j-boot-sample-starter-r2dbc-webflux/pom.xml")

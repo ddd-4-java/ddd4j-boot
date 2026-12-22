@@ -11,9 +11,9 @@
     <artifactId>ddd4j-boot-sample-starter-r2dbc-webflux</artifactId>
 
     <properties>
-        <!-- 此示例沿用当前 Boot 线的 Reactor Netty，避免跨次版本升级。 -->
-        <reactor-netty.version>1.0.13</reactor-netty.version>
-        <sample.mongodb-driver.version>4.11.5</sample.mongodb-driver.version>
+        <!-- Spring Web 5.3.39 构造请求 URI 时需要 HttpServerRequest.hostPort()。 -->
+        <reactor-netty.version>1.0.48</reactor-netty.version>
+        <sample.mongodb-driver.version>5.13.0</sample.mongodb-driver.version>
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
@@ -33,6 +33,12 @@
                 <groupId>io.lettuce</groupId>
                 <artifactId>lettuce-core</artifactId>
                 <version>6.1.10.RELEASE</version>
+            </dependency>
+            <!-- 响应式 MongoDB 驱动在订阅事件流时使用 FluxSink.contextView()。 -->
+            <dependency>
+                <groupId>io.projectreactor</groupId>
+                <artifactId>reactor-core</artifactId>
+                <version>3.4.41</version>
             </dependency>
             <!-- 仅为此 WebFlux 示例统一 Spring Security 组件版本，保留当前 Spring Framework 代际。 -->
             <dependency>

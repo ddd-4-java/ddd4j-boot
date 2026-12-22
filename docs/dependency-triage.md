@@ -107,7 +107,7 @@ Java 工件与其他语言 SDK 可能被映射到同一个产品名。Go SDK 的
 
 [OpenTelemetry JavaScript 公告](https://github.com/open-telemetry/opentelemetry-js/security/advisories/GHSA-8988-4f7v-96qf)只适用于指定平台。只有公告来源、平台、Java 工件摘要、扫描报告与 SBOM 中的实际版本都能对应时，才可按身份表复核。Java 公告、跨平台歧义和同组件多版本仍按原门禁处理。
 
-WebFlux 示例通过 Spring Data 2021.2.18 对齐 MongoDB、Redis、R2DBC 与 Commons，并使用 Lettuce 6.1.10.RELEASE。旧版转换器直接使用 `CodecRegistryHelper`，单独更换驱动会使仓储初始化失败。同步和响应式客户端、驱动核心与 BSON 保持 4.11.5，兼容本线 Boot 的 Netty 配置器。需要新版驱动的告警继续保留。
+WebFlux 示例通过 Spring Data 2021.2.18 对齐 MongoDB、Redis、R2DBC 与 Commons，并使用 Lettuce 6.1.10.RELEASE。同步和响应式客户端、驱动核心与 BSON 统一使用 5.13.0。`SampleMongoConfiguration` 复用 Boot 工厂，用 `TransportSettings` 配置 Netty。仅该示例使用 Reactor Core 3.4.41，确保响应式事件流可调用 `FluxSink.contextView()`，Reactor Netty 对齐至 1.0.48，以支持 Spring Web 构造实际 HTTP 请求时使用的 `hostPort()`。Spring Data MongoDB 仍须单独通过安全检查。
 
 WebFlux 示例中，旧的 Swagger Bootstrap UI 1.9.6 与 Knife4j 都提供同名的 `doc.html`。保留示例使用的 OpenAPI 3 启动器和 Knife4j 页面，移除重复的旧页面及其内嵌的 Axios 资源。保留新页面的依赖扫描及资源取证。
 
