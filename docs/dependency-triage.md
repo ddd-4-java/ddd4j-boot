@@ -225,4 +225,6 @@ Boot 2.x 的独立 Panache 示例只提供持久化适配，排除 `quarkus-ide-
 | CVE-2026-47892 | `spring-web` | WebMVC 与 WebFlux 各自的 RequestPredicates 内部 HeadersPredicate |
 | CVE-2026-59313 | `spring-web` | `spring-webmvc` 中的 SseServerResponse 内部 DefaultSseBuilder |
 
-其他涉及数据绑定、视图片段、WebSocket 等行为的关联项仍保留。不得把某个包在一个公告下的结论用于其他公告，或以业务未启用为由排除风险。
+[CVE-2026-47893](https://spring.io/security/cve-2026-47893/) 中的 `HandshakeWebSocketService` 位于 `spring-webflux`。[CVE-2026-40973](https://spring.io/security/cve-2026-40973/) 中的 `ApplicationTemp` 位于 `spring-boot`。对应版本的 `spring-web` 和 `spring-boot-autoconfigure` 已逐文件核对源码与实际 JAR。仅当同版本实现包保留该公告命中、指定类路径唯一、候选包不含同名类且固定摘要和全部扫描证据一致时，才能纠正重复归属。该纠正不修复应用所使用的 Spring 版本。
+
+其他涉及数据绑定、视图片段、Actuator 等行为的关联项仍保留。不得把某个包在一个公告下的结论用于其他公告，或以业务未启用为由排除风险。
