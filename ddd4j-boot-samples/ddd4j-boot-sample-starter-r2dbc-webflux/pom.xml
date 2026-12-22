@@ -11,17 +11,28 @@
     <artifactId>ddd4j-boot-sample-starter-r2dbc-webflux</artifactId>
 
     <properties>
+        <sample.reactor-netty.version>1.1.31</sample.reactor-netty.version>
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
     <dependencyManagement>
         <dependencies>
-            <!-- 兼容 Spring 6.2 的仓储类型校验，保留驱动 4 所需接口。 -->
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty-core</artifactId>
+                <version>${sample.reactor-netty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty-http</artifactId>
+                <version>${sample.reactor-netty.version}</version>
+            </dependency>
+            <!-- 与 3.4.x 示例使用同一 Spring Data 维护版本，保留现有 MongoDB 驱动。 -->
             <dependency>
                 <groupId>org.springframework.data</groupId>
                 <artifactId>spring-data-bom</artifactId>
-                <version>2023.1.12</version>
+                <version>2025.0.13</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

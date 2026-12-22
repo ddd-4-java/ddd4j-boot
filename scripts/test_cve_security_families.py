@@ -47,5 +47,5 @@ class SampleDependencySecurityTests(unittest.TestCase):
         self.assertEqual("pom", data[0].findtext("{*}type"))
         self.assertEqual("import", data[0].findtext("{*}scope"))
         release = version(data[0].findtext("{*}version"))
-        self.assertEqual((2023, 1), release[:2])
-        self.assertGreaterEqual(release[2], 12)
+        self.assertEqual((2025, 0), release[:2])
+        self.assertGreaterEqual(release[2], 13)
