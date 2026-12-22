@@ -37,3 +37,15 @@ class SampleDependencySecurityTests(unittest.TestCase):
         self.assertIsNone(pom.find("./{*}properties/{*}sample.mongodb-driver.version"))
         for dep in pom.findall("./{*}dependencyManagement/{*}dependencies/{*}dependency"):
             self.assertNotEqual("org.mongodb", dep.findtext("{*}groupId"))
+
+    def test_r2dbc_and_mongodb_share_a_compatible_spring_data_train(self):
+        pom = ET.parse(SAMPLES / "ddd4j-boot-sample-starter-r2dbc-webflux/pom.xml")
+        managed = pom.findall("./{*}dependencyManagement/{*}dependencies/{*}dependency")
+        data = [dep for dep in managed if dep.findtext("{*}groupId") == "org.springframework.data"]
+        self.assertEqual(1, len(data))
+        self.assertEqual("spring-data-bom", data[0].findtext("{*}artifactId"))
+        self.assertEqual("pom", data[0].findtext("{*}type"))
+        self.assertEqual("import", data[0].findtext("{*}scope"))
+        release = version(data[0].findtext("{*}version"))
+        self.assertEqual((2025, 0), release[:2])
+        self.assertGreaterEqual(release[2], 13)
