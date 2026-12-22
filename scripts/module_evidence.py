@@ -93,6 +93,42 @@ SPRING_FILES = {
 }
 
 
+# The published advisories name a specific class. Only these reviewed Spring
+# versions may use the supplemental check, after the full inventory is pinned.
+NAMED_SPRING_FILES = {
+    'CVE-2026-47893': (
+        'pkg:maven/org.springframework/spring-web', ('5.3.39', '6.2.19'),
+        'spring-webflux', 'org/springframework/web/reactive/socket/server/support/HandshakeWebSocketService.class'),
+    'CVE-2026-40973': (
+        'pkg:maven/org.springframework.boot/spring-boot-autoconfigure',
+        ('2.3.12.RELEASE', '2.4.13', '2.5.15', '2.6.15', '2.7.18', '3.3.13', '3.4.13'),
+        'spring-boot', 'org/springframework/boot/system/ApplicationTemp.class'),
+}
+
+
+def attribute_named_spring_files(records, binaries):
+    """Retain the actual owner. Generic module classification alone is insufficient."""
+    retained = Counter((pkg, cve) for pkg, cve, state in records if state == 'IMPLEMENTATION')
+    result = []
+    for pkg, cve, state in records:
+        if state == 'RELATED_MODULE' and cve in NAMED_SPRING_FILES:
+            candidate, versions, artifact, path = NAMED_SPRING_FILES[cve]
+            coordinate, _, version = pkg.partition('@')
+            if coordinate == candidate and version in versions:
+                owner = candidate.rsplit('/', 1)[0] + '/' + artifact + '@' + version
+                simple = path.rsplit('/', 1)[1]
+                implementations = [name for name in binaries.get(owner, []) if name.rsplit('/', 1)[-1] == simple]
+                require(retained[owner, cve] == 1 and implementations == [path],
+                        'Missing or ambiguous Spring owner: ' + owner + ' ' + cve)
+                entries = binaries.get(pkg)
+                require(entries and not any(name.rsplit('/', 1)[-1] == simple for name in entries),
+                        'Missing or ambiguous Spring candidate: ' + pkg + ' ' + cve)
+                state = 'OWNER_ELSEWHERE'
+        result.append([pkg, cve, state])
+    return result
+
+
+
 def verify_starter(names):
     expected = ['META-INF/', 'META-INF/MANIFEST.MF', 'META-INF/LICENSE.txt', 'META-INF/NOTICE.txt']
     require(sorted(names) == sorted(expected), 'Unexpected Actuator starter contents')
@@ -178,6 +214,7 @@ def prove(deps, bom, repository):
             if state == 'OTHER_MODULE':
                 state = 'OWNER_ELSEWHERE' if present[cve] else 'NO_OWNER_IN_GRAPH'
             records.append([pkg, cve, state])
+    records = attribute_named_spring_files(records, binaries)
     verify_spring_owners(records, binaries, bom['dependencies'])
     return dict(status='verified', graph=graph, policy=fingerprint(
         [sorted(table.values(), key=fingerprint) for table in rules.values()]),

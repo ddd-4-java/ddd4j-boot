@@ -228,3 +228,40 @@ class ModuleReviewTest(unittest.TestCase):
         for cve, artifact in (('47893', 'spring-web'), ('47890', 'spring-webflux'),
                               ('59282', 'spring-web'), ('40973', 'spring-boot-autoconfigure')):
             self.assertEqual('RELATED_MODULE', mod.classify(artifact, [], rules['CVE-2026-' + cve]))
+
+    def test_named_implementation_requires_exact_same_version_and_retained_match(self):
+        for cve, group, version, candidate, owner, path in (
+                ('CVE-2026-47893', 'org.springframework', '5.3.39', 'spring-web', 'spring-webflux',
+                 'org/springframework/web/reactive/socket/server/support/HandshakeWebSocketService.class'),
+                ('CVE-2026-40973', 'org.springframework.boot', '3.4.13', 'spring-boot-autoconfigure',
+                 'spring-boot', 'org/springframework/boot/system/ApplicationTemp.class')):
+            with self.subTest(cve=cve):
+                pkg = f'pkg:maven/{group}/{candidate}@{version}'
+                impl = f'pkg:maven/{group}/{owner}@{version}'
+                files = {pkg: ['Candidate.class'], impl: [path]}
+                related = [pkg, cve, 'RELATED_MODULE']
+                retained = [impl, cve, 'IMPLEMENTATION']
+                records = [related, retained]
+                output = mod.attribute_named_spring_files(records, files)
+                self.assertEqual([[pkg, cve, 'OWNER_ELSEWHERE'], retained], output)
+                self.assertEqual([[pkg, cve]], mod.decisions(output))
+                for altered in ([related], [related, retained, retained],
+                                [related, [impl, cve, 'UNVERIFIED']],
+                                [related, [impl + '.1', cve, 'IMPLEMENTATION']],
+                                [related, [impl, 'CVE-2026-00000', 'IMPLEMENTATION']]):
+                    with self.assertRaises(ValueError):
+                        mod.attribute_named_spring_files(altered, files)
+                for changed in ([], [path, path], ['shaded/' + path], [path, 'shaded/' + path]):
+                    with self.assertRaises(ValueError):
+                        mod.attribute_named_spring_files(records, {pkg: ['Candidate.class'], impl: changed})
+                for changed in ([], [path], ['shaded/' + path], ['other/' + path.rsplit('/', 1)[1]]):
+                    with self.assertRaises(ValueError):
+                        mod.attribute_named_spring_files(records, {pkg: changed, impl: [path]})
+                for state in ('IMPLEMENTATION', 'UNVERIFIED', 'NO_OWNER_IN_GRAPH'):
+                    original = [[pkg, cve, state], retained]
+                    self.assertEqual(original, mod.attribute_named_spring_files(original, files))
+
+    def test_related_record_for_another_advisory_is_not_reclassified(self):
+        records = [['pkg:maven/org.springframework/spring-web@6.2.19', 'CVE-2026-59282', 'RELATED_MODULE']]
+        self.assertEqual(records, mod.attribute_named_spring_files(records, {}))
+        self.assertEqual([], mod.decisions(records))
