@@ -55,6 +55,19 @@ class OnsMQBootAutoConfigurationTest {
                     "ddd4j.mq.ons.producer-id=" + FAKE_PRODUCER_ID);
 
     @Test
+    void missingCloudCredentialsShouldAbortRequiredProducerStartup() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(
+                        Ddd4jMQAutoConfiguration.class, OnsMQBootAutoConfiguration.class))
+                .withPropertyValues("ddd4j.mq.enabled=true", "ddd4j.mq.broker=ons")
+                .run(context -> {
+                    assertThat(context).hasFailed();
+                    assertThat(context.getStartupFailure())
+                            .hasMessageContaining("Initialize MQ client [ons] failed");
+                });
+    }
+
+    @Test
     void defaultAssemblyShouldCreateClientAndProperties() {
         // 默认装配：属性绑定 + Bean 装配 + 上下文刷新期急切初始化全部成功
         runner.run(context -> {
