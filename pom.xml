@@ -1,16 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
-    <!-- POM的模型版本 -->
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+    
     <modelVersion>4.1.0</modelVersion>
 
-    <!-- Inherit defaults from ddd4j-parent（对齐 ddd4j-javalin 模式） -->
-    <!-- 版本约束：本分支（4.0.x）锁定 Spring Boot 4.0.x 线 + JDK 21，由 properties 中 spring-boot.version 统一管理 -->
+    
+    
     <parent>
         <groupId>io.ddd4j</groupId>
         <artifactId>ddd4j-parent</artifactId>
-        <version>3.0.x.20260630-SNAPSHOT</version>
+        <version>3.0.x.20260630</version>
     </parent>
 
     <groupId>io.ddd4j.boot</groupId>
@@ -36,40 +34,36 @@
         <vertx.version>5.1.10</vertx.version>
         <mysql.version>26.10.0</mysql.version>
         <reactor-netty.version>1.3.9</reactor-netty.version>
-        <!-- coverage profile 在测试启动前写入 JaCoCo agent，常规构建保持空值。 -->
-        <argLine/>
-        <!-- 旧版 Spring 集成坐标仍由 Boot BOM 对外提供，底座不再声明这两个版本。 -->
+        
+        <argLine />
+        
         <tongweb.version>7.0.E.6_P5</tongweb.version>
         <fuin-cqrs4j.version>0.6.0</fuin-cqrs4j.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <revision>4.0.x.20260630-SNAPSHOT</revision>
-        <ddd4j.version>3.0.x.20260630-SNAPSHOT</ddd4j.version>
-        <!-- Spring Boot 版本（不再继承 spring-boot-starter-parent，需显式声明） -->
+        <revision>4.0.x.20260630</revision>
+        <ddd4j.version>3.0.x.20260630</ddd4j.version>
+        
         <spring-boot.version>4.0.11</spring-boot.version>
         <boot-spring-security.version>7.0.10</boot-spring-security.version>
         <boot-spring-data-jpa.version>4.0.10</boot-spring-data-jpa.version>
         <spring-framework.version>7.0.12</spring-framework.version>
         <java.version>21</java.version>
-        <!-- 覆盖 ddd4j 3.0 父 POM 的历史测试跳过默认值，Verify 必须真实执行测试。 -->
+        
         <skipTests>false</skipTests>
-        <!-- Maven Plugin versions -->
+        
         <maven.version>4.0.0-rc-6</maven.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
         <maven-deploy-plugin.version>3.1.4
-        </maven-deploy-plugin.version><!-- 4.0.0-beta-2 的 defer-deploy 对云效私服 metadata GET 不带凭据(401)，3.1.4 立即部署无此问题 -->
+        </maven-deploy-plugin.version>
         <maven-flatten-plugin.version>1.8.0</maven-flatten-plugin.version>
-        <!-- Maven 4 原生生成 consumer POM；旧 Flatten 插件不支持 Model 4.1。 -->
+        
         <flatten.skip>true</flatten.skip>
         <maven-nexus-staging-plugin.version>1.7.0</maven-nexus-staging-plugin.version>
         <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
-        <!--
-            javadoc 门禁开关：全部走属性集中管理，禁止在子模块或 profile 中硬编码关闭。
-            仅限缺口盘点与应急关断时可用 -Djavadoc.failOnWarning=false 临时放行，
-            MUST NOT 作为常态默认值写回 POM。
-        -->
+        
         <javadoc.doclint>all</javadoc.doclint>
         <javadoc.failOnWarning>true</javadoc.failOnWarning>
         <javadoc.failOnError>true</javadoc.failOnError>
@@ -82,7 +76,7 @@
         <subproject>ddd4j-boot-observability</subproject>
         <subproject>ddd4j-boot-cache</subproject>
         <subproject>ddd4j-boot-web</subproject>
-        <!-- 领域聚合（对齐 ddd4j 库） -->
+        
         <subproject>ddd4j-boot-data</subproject>
         <subproject>ddd4j-boot-auth</subproject>
         <subproject>ddd4j-boot-mq</subproject>
@@ -91,7 +85,7 @@
         <subproject>ddd4j-boot-samples</subproject>
     </subprojects>
 
-    <!--开源协议采用Apache 2.0协议-->
+    
     <licenses>
         <license>
             <name>Apache License, Version 2.0</name>
@@ -100,13 +94,13 @@
         </license>
     </licenses>
 
-    <!-- 组织信息 -->
+    
     <organization>
         <name>redacted-legacy-family</name>
         <url>https://wiki.redacted-legacy-family.com</url>
     </organization>
 
-    <!-- 开发者信息 -->
+    
     <developers>
         <developer>
             <name>ddd4j</name>
@@ -120,20 +114,7 @@
         </developer>
     </developers>
 
-    <!--    <distributionManagement>
-            <repository>
-                &lt;!&ndash;必须与 settings.xml 的 id 一致&ndash;&gt;
-                <id>wans-hz-base-platform-maven</id>
-                <name>maven</name>
-                <url>https://wans-hz-maven.pkg.coding.net/repository/base-platform/maven/</url>
-            </repository>
-            <snapshotRepository>
-                <id>wans-hz-base-platform-maven</id>
-                <name>maven</name>
-                <url>https://wans-hz-maven.pkg.coding.net/repository/base-platform/maven/</url>
-                <uniqueVersion>true</uniqueVersion>
-            </snapshotRepository>
-        </distributionManagement>-->
+    
 
     <distributionManagement>
         <repository>
@@ -171,7 +152,7 @@
                 <artifactId>validation-datascope-api</artifactId>
                 <version>${ddd4j.version}</version>
             </dependency>
-            <!-- 统一底座与 Boot 传递依赖，保留完整的 dependencyConvergence 检查。 -->
+            
             <dependency>
                 <groupId>com.squareup.okio</groupId>
                 <artifactId>okio-jvm</artifactId>
@@ -187,8 +168,8 @@
                 <artifactId>angus-activation</artifactId>
                 <version>2.0.3</version>
             </dependency>
-            <!-- Spring Boot BOM（不再继承 spring-boot-starter-parent，需显式导入） -->
-            <!-- 父工程已直接管理这些构件。仅导入 Boot BOM 不能覆盖旧版本。 -->
+            
+            
             <dependency>
                 <groupId>org.springframework.security</groupId>
                 <artifactId>spring-security-core</artifactId>
@@ -218,11 +199,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!--
-                ddd4j-parent 3.0.x inherits a broad dependency BOM whose Micronaut
-                platform also manages three Spring Boot artifacts at 3.5.x. Direct
-                child entries take precedence and keep this Boot 4 line coherent.
-            -->
+            
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot</artifactId>
@@ -252,18 +229,18 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- All Boot modules share Lombok only during compilation. -->
+        
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <scope>provided</scope>
         </dependency>
-        <!-- All Boot modules share the SLF4J logging facade. -->
+        
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
         </dependency>
-        <!-- All Boot modules inherit the Spring Boot-specific test runtime. -->
+        
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -309,13 +286,13 @@
     <build>
         <pluginManagement>
             <plugins>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-clean-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-clean-plugin</artifactId>
                     <version>${maven-clean-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-compiler-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -332,13 +309,13 @@
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring-boot.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-deploy-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-deploy-plugin</artifactId>
                     <version>${maven-deploy-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-enforcer-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-enforcer-plugin</artifactId>
@@ -354,13 +331,13 @@
                                 <rules>
                                     <requireMavenVersion>
                                         <message>
-                                            <![CDATA[You are running an older version of Maven. This application requires at least Maven ${maven.version}.]]>
+                                            You are running an older version of Maven. This application requires at least Maven ${maven.version}.
                                         </message>
                                         <version>[${maven.version}.0,)</version>
                                     </requireMavenVersion>
                                     <requireJavaVersion>
                                         <message>
-                                            <![CDATA[You are running an older version of Java. This application requires at least JDK ${java.version}.]]>
+                                            You are running an older version of Java. This application requires at least JDK ${java.version}.
                                         </message>
                                         <version>[${java.version}.0,)</version>
                                     </requireJavaVersion>
@@ -369,7 +346,7 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.codehaus.mojo/flatten-maven-plugin -->
+                
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>flatten-maven-plugin</artifactId>
@@ -395,7 +372,7 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-gpg-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-gpg-plugin</artifactId>
@@ -410,27 +387,27 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-install-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-install-plugin</artifactId>
                     <version>${maven-install-plugin.version}</version>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-resources-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-resources-plugin</artifactId>
                     <version>${maven-resources-plugin.version}</version>
-                    <!-- 解决资源文件的编码问题 -->
+                    
                     <configuration>
-                        <!-- 字符集编码 -->
+                        
                         <encoding>${project.build.sourceEncoding}</encoding>
                         <nonFilteredFileExtensions>
                             <nonFilteredFileExtension>publicKeys.store</nonFilteredFileExtension>
                         </nonFilteredFileExtensions>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-release-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-release-plugin</artifactId>
@@ -443,7 +420,7 @@
                         <goals>deploy</goals>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-source-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-source-plugin</artifactId>
@@ -458,7 +435,7 @@
                         </execution>
                     </executions>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-surefire-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
@@ -470,7 +447,7 @@
                         </additionalClasspathElements>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-jar-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-jar-plugin</artifactId>
@@ -485,7 +462,7 @@
                         </archive>
                     </configuration>
                 </plugin>
-                <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-javadoc-plugin -->
+                
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-javadoc-plugin</artifactId>
@@ -494,7 +471,7 @@
                         <charset>${project.build.sourceEncoding}</charset>
                         <encoding>${project.build.sourceEncoding}</encoding>
                         <docencoding>${project.build.sourceEncoding}</docencoding>
-                        <!-- 门禁核心：doclint 全开 + 告警/错误均失败，属性可在 CLI 应急覆盖但不得写回 POM -->
+                        
                         <doclint>${javadoc.doclint}</doclint>
                         <failOnWarnings>${javadoc.failOnWarning}</failOnWarnings>
                         <failOnError>${javadoc.failOnError}</failOnError>
@@ -509,7 +486,7 @@
                     <executions>
                         <execution>
                             <id>attach-javadocs</id>
-                            <!-- 绑定 verify：javadoc 门禁与 checkstyle/测试同批生效，先于 deploy -->
+                            
                             <phase>verify</phase>
                             <goals>
                                 <goal>jar</goal>
@@ -526,7 +503,7 @@
                         <serverId>ossrh</serverId>
                         <nexusUrl>https://oss.sonatype.org/</nexusUrl>
                         <autoReleaseAfterClose>true</autoReleaseAfterClose>
-                        <!-- <sslAllowAll>true</sslAllowAll> -->
+                        
                         <stagingProgressPauseDurationSeconds>60</stagingProgressPauseDurationSeconds>
                         <stagingProgressTimeoutMinutes>20</stagingProgressTimeoutMinutes>
                         <detectBuildFailures>true</detectBuildFailures>
@@ -535,52 +512,52 @@
             </plugins>
         </pluginManagement>
         <plugins>
-            <!--环境检查插件：代码编译前的环境检查 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
             </plugin>
-            <!-- 编译插件：编译主代码至主输出目录 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
             </plugin>
-            <!-- 资源插件：复制主资源文件至主输出目录 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
             </plugin>
-            <!-- 单元测试插件 ：执行测试用例 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
             </plugin>
-            <!-- jar包生成插件 ：创建项目jar包 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
             </plugin>
-            <!-- 源码插件:发布时自动将源码同时发布 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
             </plugin>
-            <!-- 模块版本管理插件 ：替换 ${revision} -->
+            
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
             </plugin>
-            <!-- 安装插件：将项目输出构件安装到本地仓库 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-install-plugin</artifactId>
             </plugin>
-            <!-- 发布插件 ：将项目输出构件部署到远程仓库 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-deploy-plugin</artifactId>
             </plugin>
-            <!-- javadoc 门禁：在根 POM 激活，Maven 4 <subprojects> 各子模块继承 verify 阶段的 doclint 校验 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
@@ -589,11 +566,11 @@
     </build>
 
     <profiles>
-        <!-- 仅在全仓扫描时隔离父 POM 的默认跳过设置和历史 NVD 配置。 -->
+        
         <profile>
             <id>ddd4j-release-cve</id>
             <properties>
-                <!-- aggregate 会逐模块读取插件配置，必须同时覆盖子模块。 -->
+                
                 <ddd4j.cve.skip>false</ddd4j.cve.skip>
             </properties>
             <build>
@@ -619,62 +596,62 @@
             <id>release</id>
             <build>
                 <plugins>
-                    <!--环境检查插件：代码编译前的环境检查 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-enforcer-plugin</artifactId>
                     </plugin>
-                    <!-- 编译插件：编译主代码至主输出目录 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-compiler-plugin</artifactId>
                     </plugin>
-                    <!-- 资源插件：复制主资源文件至主输出目录 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-resources-plugin</artifactId>
                     </plugin>
-                    <!-- 单元测试插件 ：执行测试用例 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
                     </plugin>
-                    <!-- jar包生成插件 ：创建项目jar包 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-jar-plugin</artifactId>
                     </plugin>
-                    <!-- 源码插件:发布时自动将源码同时发布 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
                     </plugin>
-                    <!-- javadoc -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-javadoc-plugin</artifactId>
                     </plugin>
-                    <!-- 安装插件：将项目输出构件安装到本地仓库 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-install-plugin</artifactId>
                     </plugin>
-                    <!-- 模块版本管理插件 ：替换 ${revision} -->
+                    
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>flatten-maven-plugin</artifactId>
                     </plugin>
-                    <!-- 签名插件：对构建的jar、javadoc、source使用gpg来签名 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
                     </plugin>
-                    <!-- 发布插件 ：将项目输出构件部署到远程仓库 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-deploy-plugin</artifactId>
                     </plugin>
-                    <!-- 版本自动升级插件 ：重置版本号 -->
+                    
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-release-plugin</artifactId>

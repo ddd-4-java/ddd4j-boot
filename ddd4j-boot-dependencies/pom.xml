@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.1.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot</artifactId>
-        <version>${revision}</version>
+        <version>4.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-dependencies</artifactId>
@@ -14,237 +12,51 @@
     <description>Ddd4j Boot Dependencies</description>
 
     <properties>
-        <!-- Third Party Spring Boot Starter Dependency versions -->
+        
         <spring-boot-admin.version>4.0.4</spring-boot-admin.version>
         <spring-boot-aliyun.version>1.0.0</spring-boot-aliyun.version>
-        <spring-boot-starter-agora.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-agora.version>
-        <spring-boot-starter-aliyun-mps.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-aliyun-mps.version>
-        <spring-boot-starter-aliyun-ons.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-aliyun-ons.version>
-        <spring-boot-starter-aliyun-oss.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-aliyun-oss.version>
         <spring-boot-starter-aliyun-schedulerx2.version>1.13.1</spring-boot-starter-aliyun-schedulerx2.version>
-        <spring-boot-starter-arcface.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-arcface.version>
         <spring-boot-starter-arthas.version>4.1.3</spring-boot-starter-arthas.version>
-        <spring-boot-starter-axis.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-axis.version>
-        <spring-boot-starter-axis2-client.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-axis2-client.version>
-        <spring-boot-starter-axis2.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-axis2.version>
-        <spring-boot-starter-baiduapi.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-baiduapi.version>
-        <spring-boot-starter-berkeley.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-berkeley.version>
-        <spring-boot-starter-calibre-invoker.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-calibre-invoker.version>
         <spring-boot-starter-camel.version>${camel.version}</spring-boot-starter-camel.version>
-        <spring-boot-starter-canal.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-canal.version>
-        <spring-boot-starter-casclient.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-casclient.version>
-        <spring-boot-starter-curator.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-curator.version>
-        <spring-boot-starter-cxf-client.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-cxf-client.version>
-        <spring-boot-starter-cxf-jaxrs-security.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-cxf-jaxrs-security.version>
-        <spring-boot-starter-cxf-jaxws-security.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-cxf-jaxws-security.version>
         <spring-boot-starter-cxf.version>${cxf.version}</spring-boot-starter-cxf.version>
-        <spring-boot-starter-debezium-embedded.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-debezium-embedded.version>
-        <spring-boot-starter-derby.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-derby.version>
-        <spring-boot-starter-dingtalk.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-dingtalk.version>
-        <spring-boot-starter-disruptor.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-disruptor.version>
-        <spring-boot-starter-docx4j-exportfo.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-docx4j-exportfo.version>
-        <spring-boot-starter-docx4j.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-docx4j.version>
         <spring-boot-starter-dozermapper.version>${dozer-core.version}</spring-boot-starter-dozermapper.version>
-        <spring-boot-starter-dreamina.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-dreamina.version>
-        <spring-boot-starter-dropwizard-metrics.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-dropwizard-metrics.version>
-        <spring-boot-starter-druid-plus.version>4.1.x.20260820-SNAPSHOT</spring-boot-starter-druid-plus.version>
         <spring-boot-starter-druid.version>${druid.version}</spring-boot-starter-druid.version>
         <spring-boot-starter-dynamic-datasource.version>4.3.1</spring-boot-starter-dynamic-datasource.version>
-        <spring-boot-starter-ehcache3.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-ehcache3.version>
         <spring-boot-starter-elasticjob.version>3.0.4</spring-boot-starter-elasticjob.version>
-        <spring-boot-starter-esapi.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-esapi.version>
-        <spring-boot-starter-facenet.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-facenet.version>
-        <spring-boot-starter-faceplusplus.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-faceplusplus.version>
-        <spring-boot-starter-fastdfs.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-fastdfs.version>
-        <spring-boot-starter-fastxls.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-fastxls.version>
-        <spring-boot-starter-fetion4j.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-fetion4j.version>
-        <spring-boot-starter-ffmpeg.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-ffmpeg.version>
-        <spring-boot-starter-flyway-plus.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-flyway-plus.version>
-        <spring-boot-starter-freemarker-taglibs.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-freemarker-taglibs.version>
-        <spring-boot-starter-ftpclient.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-ftpclient.version>
-        <spring-boot-starter-geoip.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-geoip.version>
         <spring-boot-starter-grpc.version>5.2.0</spring-boot-starter-grpc.version>
-        <spring-boot-starter-h2db.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-h2db.version>
-        <spring-boot-starter-hermes.version>4.1.x.20260730-SNAPSHOT</spring-boot-starter-hermes.version>
-        <spring-boot-starter-hikaricp-plus.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-hikaricp-plus.version>
-        <spring-boot-starter-hsqldb.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-hsqldb.version>
-        <spring-boot-starter-httl.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-httl.version>
-        <spring-boot-starter-httpclient.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-httpclient.version>
-        <spring-boot-starter-httpclient3.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-httpclient3.version>
-        <spring-boot-starter-icepdf.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-icepdf.version>
-        <spring-boot-starter-ip2region.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-ip2region.version>
-        <spring-boot-starter-ishumei.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-ishumei.version>
-        <spring-boot-starter-itextpdf.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-itextpdf.version>
         <spring-boot-starter-jasypt.version>4.0.3</spring-boot-starter-jasypt.version>
         <spring-boot-starter-javamelody-ui.version>1.5.7.2</spring-boot-starter-javamelody-ui.version>
         <spring-boot-starter-javamelody.version>${javamelody.version}</spring-boot-starter-javamelody.version>
-        <spring-boot-starter-jcaptcha.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-jcaptcha.version>
-        <spring-boot-starter-jcef.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-jcef.version>
-        <spring-boot-starter-jcifs.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-jcifs.version>
-        <spring-boot-starter-jmxtrans.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-jmxtrans.version>
-        <spring-boot-starter-jpush.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-jpush.version>
-        <spring-boot-starter-kaptcha.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-kaptcha.version>
-        <spring-boot-starter-karaf.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-karaf.version>
-        <spring-boot-starter-kettle8.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-kettle8.version>
-        <spring-boot-starter-log4j2-plus.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-log4j2-plus.version>
-        <spring-boot-starter-maven-client.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-maven-client.version>
-        <spring-boot-starter-maven-embedder.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-maven-embedder.version>
-        <spring-boot-starter-maven-invoker.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-maven-invoker.version>
-        <spring-boot-starter-mbassador.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-mbassador.version>
-        <spring-boot-starter-meituan.version>4.0.x.20260630-SNAPSHOT</spring-boot-starter-meituan.version>
-        <spring-boot-starter-minio.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-minio.version>
-        <spring-boot-starter-mybatis-dbperms.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-mybatis-dbperms.version>
         <spring-boot-starter-mybatis-tk.version>${mybatis-tk.version}</spring-boot-starter-mybatis-tk.version>
         <spring-boot-starter-mybatis.version>3.0.5</spring-boot-starter-mybatis.version>
-        <spring-boot-starter-mysql-binlog-connector.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-mysql-binlog-connector.version>
         <spring-boot-starter-nacos-config.version>0.3.0-RC</spring-boot-starter-nacos-config.version>
         <spring-boot-starter-nacos-discovery.version>0.3.0-RC</spring-boot-starter-nacos-discovery.version>
-        <spring-boot-starter-okhttp3.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-okhttp3.version>
-        <spring-boot-starter-openclaw.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-openclaw.version>
-        <spring-boot-starter-opencli.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-opencli.version>
-        <spring-boot-starter-opencode.version>4.1.x.20260730-SNAPSHOT</spring-boot-starter-opencode.version>
-        <spring-boot-starter-opencv.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-opencv.version>
-        <spring-boot-starter-openfire.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-openfire.version>
         <spring-boot-starter-opentracing.version>3.1.1</spring-boot-starter-opentracing.version>
-        <spring-boot-starter-p6spy.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-p6spy.version>
-        <spring-boot-starter-pac4j.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-pac4j.version>
         <spring-boot-starter-pagehelper.version>2.1.1</spring-boot-starter-pagehelper.version>
-        <spring-boot-starter-pdfbox.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-pdfbox.version>
-        <spring-boot-starter-pf4j.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-pf4j.version>
         <spring-boot-starter-pf4j2.version>3.3.x.20241003.RELEASE</spring-boot-starter-pf4j2.version>
         <spring-boot-starter-pf4j3.version>3.3.x.20241003.RELEASE</spring-boot-starter-pf4j3.version>
-        <spring-boot-starter-pi4j.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-pi4j.version>
         <spring-boot-starter-picocli.version>${picocli.version}</spring-boot-starter-picocli.version>
         <spring-boot-starter-pinyin4j.version>0.0.4</spring-boot-starter-pinyin4j.version>
-        <spring-boot-starter-playwright.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-playwright.version>
-        <spring-boot-starter-poi.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-poi.version>
-        <spring-boot-starter-qqwry.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-qqwry.version>
-        <spring-boot-starter-redisson-plus.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-redisson-plus.version>
         <spring-boot-starter-redisson.version>${redisson.version}</spring-boot-starter-redisson.version>
-        <spring-boot-starter-rocketmq-plus.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-rocketmq-plus.version>
         <spring-boot-starter-rocketmq.version>2.3.4</spring-boot-starter-rocketmq.version>
-        <spring-boot-starter-rythm.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-rythm.version>
-        <spring-boot-starter-schemacrawler.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-schemacrawler.version>
         <spring-boot-starter-seata.version>${seata.version}</spring-boot-starter-seata.version>
-        <spring-boot-starter-security-acl.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-acl.version>
-        <spring-boot-starter-security-biz.version>4.1.x.20250712-SNAPSHOT</spring-boot-starter-security-biz.version>
-        <spring-boot-starter-security-cas.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-cas.version>
-        <spring-boot-starter-security-dingtalk.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-dingtalk.version>
-        <spring-boot-starter-security-extension.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-extension.version>
-        <spring-boot-starter-security-facebook.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-facebook.version>
-        <spring-boot-starter-security-faceid.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-faceid.version>
-        <spring-boot-starter-security-google.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-google.version>
-        <spring-boot-starter-security-guard.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-guard.version>
-        <spring-boot-starter-security-jwt.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-jwt.version>
-        <spring-boot-starter-security-ldap.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-ldap.version>
-        <spring-boot-starter-security-line.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-line.version>
-        <spring-boot-starter-security-oauth2.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-oauth2.version>
-        <spring-boot-starter-security-oidc.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-oidc.version>
-        <spring-boot-starter-security-openid.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-openid.version>
-        <spring-boot-starter-security-otp.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-otp.version>
-        <spring-boot-starter-security-pac4j.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-pac4j.version>
-        <spring-boot-starter-security-qrcode.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-qrcode.version>
-        <spring-boot-starter-security-saml.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-saml.version>
-        <spring-boot-starter-security-sms.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-sms.version>
-        <spring-boot-starter-security-unionid.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-unionid.version>
-        <spring-boot-starter-security-weixin.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-weixin.version>
-        <spring-boot-starter-security-yiban.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-security-yiban.version>
-        <spring-boot-starter-shanyan.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shanyan.version>
         <spring-boot-starter-shardingsphere-jdbc.version>5.2.1</spring-boot-starter-shardingsphere-jdbc.version>
-        <spring-boot-starter-shiro-antisamy.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-antisamy.version>
-        <spring-boot-starter-shiro-cas.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-cas.version>
-        <spring-boot-starter-shiro-csrfguard.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-shiro-csrfguard.version>
-        <spring-boot-starter-shiro-dingtalk.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-dingtalk.version>
-        <spring-boot-starter-shiro-extension.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-shiro-extension.version>
-        <spring-boot-starter-shiro-faceid.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-faceid.version>
-        <spring-boot-starter-shiro-html-sanitizer.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-shiro-html-sanitizer.version>
-        <spring-boot-starter-shiro-jwt.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-jwt.version>
-        <spring-boot-starter-shiro-kisso.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-kisso.version>
-        <spring-boot-starter-shiro-ldap.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-ldap.version>
-        <spring-boot-starter-shiro-oauth2.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-oauth2.version>
-        <spring-boot-starter-shiro-oltu.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-oltu.version>
-        <spring-boot-starter-shiro-openid.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-openid.version>
-        <spring-boot-starter-shiro-pac4j.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-pac4j.version>
-        <spring-boot-starter-shiro-qrcode.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-qrcode.version>
-        <spring-boot-starter-shiro-saml.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-saml.version>
-        <spring-boot-starter-shiro-sentinel.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-sentinel.version>
-        <spring-boot-starter-shiro-sms.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-sms.version>
-        <spring-boot-starter-shiro-weixin.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-shiro-weixin.version>
-        <spring-boot-starter-sigar.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-sigar.version>
-        <spring-boot-starter-simplecaptcha.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-simplecaptcha.version>
-        <spring-boot-starter-smack.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-smack.version>
-        <spring-boot-starter-smartcaptcha.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-smartcaptcha.version>
-        <spring-boot-starter-smartsocket.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-smartsocket.version>
-        <spring-boot-starter-smbclient.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-smbclient.version>
-        <spring-boot-starter-smslib.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-smslib.version>
-        <spring-boot-starter-snmp4j.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-snmp4j.version>
-        <spring-boot-starter-soapui.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-soapui.version>
-        <spring-boot-starter-socketio.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-socketio.version>
-        <spring-boot-starter-tencentapi.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-tencentapi.version>
-        <spring-boot-starter-validation-mimetypes.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-validation-mimetypes.version>
-        <spring-boot-starter-webflux-swagger2.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-webflux-swagger2.version>
-        <spring-boot-starter-webit.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-webit.version>
-        <spring-boot-starter-webmvc-swagger2.version>4.1.x.20260630-SNAPSHOT
-        </spring-boot-starter-webmvc-swagger2.version>
-        <spring-boot-starter-xmemcached.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-xmemcached.version>
-        <spring-boot-starter-xxljob.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-xxljob.version>
-        <spring-boot-starter-zbus.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-zbus.version>
-        <spring-boot-starter-zxing.version>4.1.x.20260630-SNAPSHOT</spring-boot-starter-zxing.version>
         <spring-boot-starter-resilience4j.version>${resilience4j.version}</spring-boot-starter-resilience4j.version>
         <spring-boot-starter-satoken.version>1.45.0</spring-boot-starter-satoken.version>
         <spring-boot-artemis.version>2.57.0</spring-boot-artemis.version>
         <spring-boot-micrometer.version>1.16.7</spring-boot-micrometer.version>
-        <!--
-            链路追踪版本 pin（对应 change: establish-boot-observability / 家族规格 family-observability）。
-            Micrometer Tracing 继续使用本分支 Spring Boot BOM 管理的版本。
-            当前 ddd4j-mq-pulsar 的 Pulsar Client 4.2.2 发布 POM 要求
-            OpenTelemetry API/Context/Common 1.56.0 与 API Incubator 1.56.0-alpha。
-            Boot 3.0.x CI 已实测旧版本在 Pulsar producer 启动时因
-            DoubleHistogramBuilder#setExplicitBucketBoundariesAdvice 缺失而报 NoSuchMethodError。
-            本分支原版本也低于该客户端发布 POM 的明确要求。
-            显式对齐真实客户端发布构件，兼容性由观测链路契约与真实 broker CI 验证。
-        -->
+        
         <spring-boot-micrometer-tracing.version>1.6.7</spring-boot-micrometer-tracing.version>
         <spring-boot-opentelemetry.version>1.56.0</spring-boot-opentelemetry.version>
         <spring-boot-logback.version>1.5.38</spring-boot-logback.version>
         <spring-boot-slf4j.version>2.0.18</spring-boot-slf4j.version>
-        <!--
-            testcontainers 版本 pin（对应 change: establish-boot-container-it / 家族统一版本）。
-            选版理由：1.21.4 为 ddd4j 家族统一 testcontainers 版本（ddd4j 仓 *ContainerSupport IT 同版），
-            org.testcontainers.containers.* 经典 API 与各 mq/data 模块既有测试代码兼容；
-            spring-boot-dependencies 4.0.8 自管 2.0.5（经典 containers.* API 已收缩），为避免家族内
-            双版本漂移，统一钉到 1.21.4。
-        -->
+        
         <spring-boot-testcontainers.version>1.21.4</spring-boot-testcontainers.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
-            <!-- 已发布的上游快照尚未管理 Sa-Token 引入的 JWT 模块，沿用上游 Hutool 版本。 -->
+            
             <dependency>
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-jwt</artifactId>
@@ -260,7 +72,7 @@
                 <artifactId>sa-token-spring-boot3-starter</artifactId>
                 <version>${spring-boot-starter-satoken.version}</version>
             </dependency>
-            <!-- 导入上游 ddd4j-dependencies BOM（基础组件版本统一管理） -->
+            
             <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-framework-bom</artifactId>
@@ -271,7 +83,7 @@
             <dependency>
                 <groupId>io.ddd4j</groupId>
                 <artifactId>ddd4j-dependencies</artifactId>
-                <version>${ddd4j.version}</version>
+                <version>3.0.x.20260630</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -307,7 +119,7 @@
                 <artifactId>micrometer-registry-prometheus</artifactId>
                 <version>${spring-boot-micrometer.version}</version>
             </dependency>
-            <!-- 链路追踪（micrometer-tracing + OpenTelemetry bridge，版本理由见 properties 注释） -->
+            
             <dependency>
                 <groupId>io.micrometer</groupId>
                 <artifactId>micrometer-tracing-bom</artifactId>
@@ -337,7 +149,7 @@
                 <artifactId>opentelemetry-api-incubator</artifactId>
                 <version>1.56.0-alpha</version>
             </dependency>
-            <!-- MyBatis 增强组件跟随 DDD4J 框架线。避免上游 revision 表达式绑定到 Boot 的发布版本。 -->
+            
             <dependency>
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>mybatis-enhance-annotation</artifactId>
@@ -358,7 +170,7 @@
                 <artifactId>mybatis-enhance-typehandler</artifactId>
                 <version>${ddd4j.version}</version>
             </dependency>
-            <!-- 显式覆盖父工程管理的 OTel 组件，保证 Context、SDK 和导出器使用同一版本。 -->
+            
             <dependency>
                 <groupId>io.opentelemetry</groupId>
                 <artifactId>opentelemetry-context</artifactId>
@@ -399,8 +211,7 @@
                 <artifactId>opentelemetry-exporter-otlp</artifactId>
                 <version>${spring-boot-opentelemetry.version}</version>
             </dependency>
-            <!-- testcontainers（版本理由见 properties 注释；家族统一 1.21.4；
-                 显式条目优先于上游 BOM import（ddd4j-dependencies 3.0.x 自管 2.0.5），避免双版本漂移 -->
+            
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers</artifactId>
@@ -416,8 +227,7 @@
                 <artifactId>mysql</artifactId>
                 <version>${spring-boot-testcontainers.version}</version>
             </dependency>
-            <!-- mq 模块容器测试用例（kafka/rabbitmq/localstack），与上方同批钉版 1.21.4，
-                 使 1.x 命名构件不再落到上游 BOM 的 2.0.5，保证测试类路径 testcontainers 版本唯一 -->
+            
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>kafka</artifactId>
@@ -433,7 +243,7 @@
                 <artifactId>localstack</artifactId>
                 <version>${spring-boot-testcontainers.version}</version>
             </dependency>
-            <!-- Boot 3.3 logging system binary compatibility baseline. -->
+            
             <dependency>
                 <groupId>ch.qos.logback</groupId>
                 <artifactId>logback-classic</artifactId>
@@ -464,69 +274,69 @@
                 <artifactId>log4j-over-slf4j</artifactId>
                 <version>${spring-boot-slf4j.version}</version>
             </dependency>
-            <!-- Spring Boot Starter 依赖 -->
-            <!-- https://mvnrepository.com/artifact/com.dtflys.forest/forest-spring-boot-starter -->
+            
+            
             <dependency>
                 <groupId>com.dtflys.forest</groupId>
                 <artifactId>forest-spring-boot-starter</artifactId>
                 <version>${forest.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.fuin.cqrs4j/cqrs-4-java-springboot -->
+            
             <dependency>
                 <groupId>org.fuin.cqrs4j</groupId>
                 <artifactId>cqrs-4-java-springboot</artifactId>
                 <version>${fuin-cqrs4j.version}</version>
             </dependency>
-            <!-- JaVers是一个轻量级的Java库，专门用于审计和分析Java对象的变化。 -->
-            <!-- https://mvnrepository.com/artifact/org.javers/javers-spring-boot-starter-sql -->
+            
+            
             <dependency>
                 <groupId>org.javers</groupId>
                 <artifactId>javers-spring-boot-starter-sql</artifactId>
                 <version>${javers.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.javers/javers-spring-boot-starter-mongo -->
+            
             <dependency>
                 <groupId>org.javers</groupId>
                 <artifactId>javers-spring-boot-starter-mongo</artifactId>
                 <version>${javers.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-openapi3-webflux-jakarta-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi3-webflux-jakarta-spring-boot-starter</artifactId>
                 <version>${knife4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-openapi3-webflux-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi3-webflux-spring-boot-starter</artifactId>
                 <version>${knife4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-openapi3-jakarta-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
                 <version>${knife4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-openapi3-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi3-spring-boot-starter</artifactId>
                 <version>${knife4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-openapi2-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-openapi2-spring-boot-starter</artifactId>
                 <version>${knife4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-gateway-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-gateway-spring-boot-starter</artifactId>
                 <version>${knife4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-aggregation-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
                 <artifactId>knife4j-aggregation-spring-boot-starter</artifactId>
@@ -537,62 +347,62 @@
                 <artifactId>log4j-spring-boot</artifactId>
                 <version>${log4j2.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.yomahub/liteflow-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.yomahub</groupId>
                 <artifactId>liteflow-spring-boot-starter</artifactId>
                 <version>${liteflow.version}</version>
             </dependency>
-            <!-- For Tongweb -->
-            <!-- 提供与springboot框架集成的jdbc规范支持。适配springboot的1.x版本。 -->
+            
+            
             <dependency>
                 <groupId>com.tongweb.springboot</groupId>
                 <artifactId>tongweb-spring-boot-data-jdbc-starter-1.x</artifactId>
                 <version>${tongweb.version}</version>
             </dependency>
-            <!-- 提供与springboot框架集成的jdbc规范支持。适配springboot的2.x版本。 -->
+            
             <dependency>
                 <groupId>com.tongweb.springboot</groupId>
                 <artifactId>tongweb-spring-boot-data-jdbc-starter-2.x</artifactId>
                 <version>${tongweb.version}</version>
             </dependency>
-            <!-- 与springboot集成，托管TongWeb生命周期功能支持。适配springboot的1.x版本。 -->
+            
             <dependency>
                 <groupId>com.tongweb.springboot</groupId>
                 <artifactId>tongweb-spring-boot-starter-1.x</artifactId>
                 <version>${tongweb.version}</version>
             </dependency>
-            <!-- 与springboot集成，托管TongWeb生命周期功能支持。适配springboot的2.x版本。 -->
+            
             <dependency>
                 <groupId>com.tongweb.springboot</groupId>
                 <artifactId>tongweb-spring-boot-starter-2.x</artifactId>
                 <version>${tongweb.version}</version>
             </dependency>
-            <!-- 与 springboot 集成，提供对 tongweb 的监控。适配 springboot 的 1.x 版本。 -->
+            
             <dependency>
                 <groupId>com.tongweb.springboot</groupId>
                 <artifactId>tongweb-spring-boot-monitor-starter-1.x</artifactId>
                 <version>${tongweb.version}</version>
             </dependency>
-            <!-- 与 springboot 集成，提供对 tongweb 的监控。适配 springboot 的 2.x 版本。 -->
+            
             <dependency>
                 <groupId>com.tongweb.springboot</groupId>
                 <artifactId>tongweb-spring-boot-monitor-starter-2.x</artifactId>
                 <version>${tongweb.version}</version>
             </dependency>
-            <!-- 提供springboot框架集成的websocket规范的支持。适配springboot的1.x版本。 -->
+            
             <dependency>
                 <groupId>com.tongweb.springboot</groupId>
                 <artifactId>tongweb-spring-boot-websocket-1.x</artifactId>
                 <version>${tongweb.version}</version>
             </dependency>
-            <!-- 提供springboot框架集成的websocket规范的支持。适配springboot的2.x版本。 -->
+            
             <dependency>
                 <groupId>com.tongweb.springboot</groupId>
                 <artifactId>tongweb-spring-boot-websocket-2.x</artifactId>
                 <version>${tongweb.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/de.codecentric/spring-boot-admin-dependencies -->
+            
             <dependency>
                 <groupId>de.codecentric</groupId>
                 <artifactId>spring-boot-admin-dependencies</artifactId>
@@ -600,7 +410,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.alibaba.cloud/aliyun-spring-boot-dependencies -->
+            
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>aliyun-spring-boot-dependencies</artifactId>
@@ -608,37 +418,37 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/io.github.lucky845/easy-captcha-spring-boot-starter -->
+            
             <dependency>
                 <groupId>io.github.lucky845</groupId>
                 <artifactId>easy-captcha-spring-boot-starter</artifactId>
                 <version>${easy-captcha.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.aliyun.schedulerx/schedulerx2-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.aliyun.schedulerx</groupId>
                 <artifactId>schedulerx2-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-aliyun-schedulerx2.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.taobao.arthas/arthas-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.taobao.arthas</groupId>
                 <artifactId>arthas-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-arthas.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.gitee.Jmysy/binlog4j-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.gitee.Jmysy</groupId>
                 <artifactId>binlog4j-spring-boot-starter</artifactId>
                 <version>${binlog4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.camel.springboot/camel-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.apache.camel.springboot</groupId>
                 <artifactId>camel-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-camel.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apereo.cas.client/cas-client-support-springboot -->
+            
             <dependency>
                 <groupId>org.apereo.cas.client</groupId>
                 <artifactId>cas-client-support-springboot</artifactId>
@@ -650,7 +460,7 @@
                     </exclusion>
                 </exclusions>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.cxf/cxf-spring-boot-starter-jaxrs -->
+            
             <dependency>
                 <groupId>org.apache.cxf</groupId>
                 <artifactId>cxf-spring-boot-starter-jaxrs</artifactId>
@@ -662,7 +472,7 @@
                     </exclusion>
                 </exclusions>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.cxf/cxf-spring-boot-starter-jaxws -->
+            
             <dependency>
                 <groupId>org.apache.cxf</groupId>
                 <artifactId>cxf-spring-boot-starter-jaxws</artifactId>
@@ -674,24 +484,7 @@
                     </exclusion>
                 </exclusions>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/io.github.easy4j/dingtalk-spring-boot-starter -->
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>dingtalk-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-dingtalk.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>tools.jackson.core</groupId>
-                        <artifactId>jackson-databind</artifactId>
-                    </exclusion>
-                    <exclusion>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-logging</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-            <!-- https://mvnrepository.com/artifact/io.github.easy4j/docx4j-spring-boot-starter -->
-            <!-- https://mvnrepository.com/artifact/com.github.dozermapper/dozer-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.dozermapper</groupId>
                 <artifactId>dozer-spring-boot-starter</artifactId>
@@ -703,115 +496,115 @@
                     </exclusion>
                 </exclusions>
             </dependency>
-            <!-- Source: https://mvnrepository.com/artifact/com.alibaba/druid-spring-boot-3-starter -->
+            
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>druid-spring-boot-3-starter</artifactId>
                 <version>${spring-boot-starter-druid.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.dubbo/dubbo-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.apache.dubbo</groupId>
                 <artifactId>dubbo-spring-boot-starter</artifactId>
                 <version>${dubbo.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.dubbo/dubbo-spring-boot-actuator -->
+            
             <dependency>
                 <groupId>org.apache.dubbo</groupId>
                 <artifactId>dubbo-spring-boot-actuator</artifactId>
                 <version>${dubbo.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.baomidou/dynamic-datasource-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>dynamic-datasource-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-dynamic-datasource.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.baomidou/dynamic-datasource-spring-boot3-starter -->
+            
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
                 <version>${spring-boot-starter-dynamic-datasource.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/cn.afterturn/easypoi-spring-boot-starter -->
+            
             <dependency>
                 <groupId>cn.afterturn</groupId>
                 <artifactId>easypoi-spring-boot-starter</artifactId>
                 <version>${easypoi.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.shardingsphere.elasticjob/elasticjob-lite-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.apache.shardingsphere.elasticjob</groupId>
                 <artifactId>elasticjob-lite-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-elasticjob.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-app -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-app</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-app-rest -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-app-rest</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-actuator -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-actuator</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-cmmn -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-cmmn</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-cmmn-rest -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-cmmn-rest</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-dmn -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-dmn</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-dmn-rest -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-dmn-rest</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-integration -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-integration</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-process -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-process</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-process-rest -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-process-rest</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.flowable/flowable-spring-boot-starter-rest -->
+            
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-rest</artifactId>
@@ -828,73 +621,73 @@
                 <artifactId>flowable-spring-boot-starter-rest-api</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/io.github.lognet/grpc-spring-boot-starter -->
+            
             <dependency>
                 <groupId>io.github.lognet</groupId>
                 <artifactId>grpc-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-grpc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/net.guerlab.sms/guerlab-sms-server-starter -->
+            
             <dependency>
                 <groupId>net.guerlab.sms</groupId>
                 <artifactId>guerlab-sms-server-starter</artifactId>
                 <version>${guerlab-sms.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/net.guerlab.sms/guerlab-sms-redis-repository-starter -->
+            
             <dependency>
                 <groupId>net.guerlab.sms</groupId>
                 <artifactId>guerlab-sms-redis-repository-starter</artifactId>
                 <version>${guerlab-sms.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.ulisesbocchio/jasypt-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.ulisesbocchio</groupId>
                 <artifactId>jasypt-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-jasypt.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/net.bull.javamelody/javamelody-spring-boot-starter -->
+            
             <dependency>
                 <groupId>net.bull.javamelody</groupId>
                 <artifactId>javamelody-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-javamelody.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/net.bull.javamelody/spring-boot-admin-server-ui-javamelody -->
+            
             <dependency>
                 <groupId>net.bull.javamelody</groupId>
                 <artifactId>spring-boot-admin-server-ui-javamelody</artifactId>
                 <version>${spring-boot-starter-javamelody-ui.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.baomidou/lock4j-redisson-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>lock4j-redisson-spring-boot-starter</artifactId>
                 <version>${lock4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.baomidou/lock4j-redis-template-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>lock4j-redis-template-spring-boot-starter</artifactId>
                 <version>${lock4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.baomidou/lock4j-zookeeper-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>lock4j-zookeeper-spring-boot-starter</artifactId>
                 <version>${lock4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.dromara.mica-mqtt/mica-mqtt-client-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.dromara.mica-mqtt</groupId>
                 <artifactId>mica-mqtt-client-spring-boot-starter</artifactId>
                 <version>${mica-mqtt.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.dromara.mica-mqtt/mica-mqtt-server-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.dromara.mica-mqtt</groupId>
                 <artifactId>mica-mqtt-server-spring-boot-starter</artifactId>
                 <version>${mica-mqtt.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.mybatis.spring.boot/mybatis-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.mybatis.spring.boot</groupId>
                 <artifactId>mybatis-spring-boot-starter</artifactId>
@@ -906,25 +699,25 @@
                     </exclusion>
                 </exclusions>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.baomidou/mybatis-plus-spring-boot4-starter -->
+            
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.baomidou/mybatis-plus-spring-boot-autoconfigure -->
+            
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot-autoconfigure</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.yulichang/mybatis-plus-join-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.yulichang</groupId>
                 <artifactId>mybatis-plus-join-boot-starter</artifactId>
                 <version>${mybatis-plus-join.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/tk.mybatis/mapper-spring-boot-starter -->
+            
             <dependency>
                 <groupId>tk.mybatis</groupId>
                 <artifactId>mapper-spring-boot-starter</artifactId>
@@ -936,55 +729,55 @@
                     </exclusion>
                 </exclusions>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.alibaba.boot/nacos-config-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.alibaba.boot</groupId>
                 <artifactId>nacos-config-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-nacos-config.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.alibaba.boot/nacos-discovery-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.alibaba.boot</groupId>
                 <artifactId>nacos-discovery-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-nacos-discovery.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/io.opentracing.contrib/opentracing-spring-jaeger-web-starter -->
+            
             <dependency>
                 <groupId>io.opentracing.contrib</groupId>
                 <artifactId>opentracing-spring-jaeger-web-starter</artifactId>
                 <version>${spring-boot-starter-opentracing.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/io.opentracing.contrib/opentracing-spring-jaeger-starter -->
+            
             <dependency>
                 <groupId>io.opentracing.contrib</groupId>
                 <artifactId>opentracing-spring-jaeger-starter</artifactId>
                 <version>${spring-boot-starter-opentracing.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.pac4j/pac4j-springboot -->
+            
             <dependency>
                 <groupId>org.pac4j</groupId>
                 <artifactId>pac4j-springboot</artifactId>
                 <version>${pac4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.pagehelper/pagehelper-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.pagehelper</groupId>
                 <artifactId>pagehelper-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-pagehelper.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/info.picocli/picocli-spring-boot-starter -->
+            
             <dependency>
                 <groupId>info.picocli</groupId>
                 <artifactId>picocli-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-picocli.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.liuzhuoming23/pinyin4j-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.liuzhuoming23</groupId>
                 <artifactId>pinyin4j-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-pinyin4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.redisson/redisson-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.redisson</groupId>
                 <artifactId>redisson-spring-boot-starter</artifactId>
@@ -996,7 +789,7 @@
                     </exclusion>
                 </exclusions>
             </dependency>
-            <!-- 使用客户端已有的重定位 API，避免引入桥接包声明的旧版本。 -->
+            
             <dependency>
                 <groupId>io.github.aliyunmq</groupId>
                 <artifactId>rocketmq-slf4j-api-bridge</artifactId>
@@ -1008,761 +801,143 @@
                     </exclusion>
                 </exclusions>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.rocketmq/rocketmq-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.apache.rocketmq</groupId>
                 <artifactId>rocketmq-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-rocketmq.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.rocketmq/rocketmq-v5-client-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.apache.rocketmq</groupId>
                 <artifactId>rocketmq-v5-client-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-rocketmq.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/io.seata/seata-spring-boot-starter -->
+            
             <dependency>
                 <groupId>io.seata</groupId>
                 <artifactId>seata-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-seata.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-common -->
+            
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-common</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui -->
+            
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-api -->
+            
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webflux-ui -->
+            
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webflux-api -->
+            
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webflux-api</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.dromara.sms4j/sms4j-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.dromara.sms4j</groupId>
                 <artifactId>sms4j-spring-boot-starter</artifactId>
                 <version>${sms4j.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.shardingsphere/shardingsphere-jdbc-core-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.apache.shardingsphere</groupId>
                 <artifactId>shardingsphere-jdbc-core-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-shardingsphere-jdbc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.shardingsphere/shardingsphere-sharding-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.apache.shardingsphere</groupId>
                 <artifactId>shardingsphere-sharding-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-shardingsphere-jdbc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.shardingsphere/shardingsphere-encrypt-spring-boot-starter -->
+            
             <dependency>
                 <groupId>org.apache.shardingsphere</groupId>
                 <artifactId>shardingsphere-encrypt-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-shardingsphere-jdbc.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/io.github.easy4j/validation-mimetypes-spring-boot-starter -->
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>validation-mimetypes-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-validation-mimetypes.version}</version>
-            </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-cp-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-cp-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-cp-multi-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-cp-multi-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-channel-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-channel-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-channel-multi-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-channel-multi-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-open-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-open-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-pay-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-pay-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-miniapp-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-miniapp-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-miniapp-multi-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-miniapp-multi-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-mp-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-mp-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-mp-multi-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-mp-multi-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.binarywang/wx-java-qidian-spring-boot-starter -->
+            
             <dependency>
                 <groupId>com.github.binarywang</groupId>
                 <artifactId>wx-java-qidian-spring-boot-starter</artifactId>
                 <version>${weixin-java.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>arcface-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-arcface.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>axis-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-axis.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>axis2-client-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-axis2-client.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>axis2-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-axis2.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>berkeley-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-berkeley.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>calibre-invoker-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-calibre-invoker.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>casclient-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-casclient.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>cxf-client-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-cxf-client.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>cxf-jaxrs-security-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-cxf-jaxrs-security.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>cxf-jaxws-security-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-cxf-jaxws-security.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>debezium-embedded-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-debezium-embedded.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>derby-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-derby.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>docx4j-exportfo-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-docx4j-exportfo.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>docx4j-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-docx4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>dreamina-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-dreamina.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>dropwizard-metrics-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-dropwizard-metrics.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>ehcache3-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-ehcache3.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>esapi-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-esapi.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>facenet-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-facenet.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>faceplusplus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-faceplusplus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>fastxls-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-fastxls.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>fetion4j-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-fetion4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>ffmpeg-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-ffmpeg.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>freemarker-taglibs-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-freemarker-taglibs.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>ftpclient-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-ftpclient.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>h2db-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-h2db.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>hermes-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-hermes.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>hsqldb-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-hsqldb.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>httl-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-httl.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>httpclient-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-httpclient.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>httpclient3-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-httpclient3.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>icepdf-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-icepdf.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.github.vindell</groupId>
-                <artifactId>spring-boot-starter-itextpdf</artifactId>
-                <version>${spring-boot-starter-itextpdf.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jcef-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-jcef.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jcifs-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-jcifs.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jmxtrans-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-jmxtrans.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>karaf-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-karaf.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>kettle8-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-kettle8.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>maven-client-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-maven-client.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>maven-embedder-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-maven-embedder.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>maven-invoker-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-maven-invoker.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>mbassador-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-mbassador.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>meituan-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-meituan.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>mybatis-dbperms-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-mybatis-dbperms.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>mysql-binlog-connector-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-mysql-binlog-connector.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>okhttp3-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-okhttp3.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>openclaw-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-openclaw.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>opencli-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-opencli.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>opencode-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-opencode.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>opencv-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-opencv.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>openfire-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-openfire.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>p6spy-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-p6spy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pdfbox-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-pdfbox.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pi4j-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-pi4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>poi-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-poi.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>rocketmq-plus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-rocketmq-plus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>rythm-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-rythm.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-acl-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-acl.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-extension-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-extension.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-faceid-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-faceid.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-guard-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-guard.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-ldap-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-ldap.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-oauth2-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-oauth2.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-oidc-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-oidc.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-openid-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-openid.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-otp-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-otp.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-pac4j-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-pac4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-saml-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-saml.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-sms-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-sms.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-unionid-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-unionid.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-yiban-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-yiban.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-antisamy-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-antisamy.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-cas-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-cas.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-csrfguard-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-csrfguard.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-dingtalk-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-dingtalk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-extension-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-extension.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-faceid-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-faceid.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-html-sanitizer-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-html-sanitizer.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-jwt-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-jwt.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-kisso-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-kisso.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-ldap-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-ldap.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-oauth2-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-oauth2.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-oltu-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-oltu.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-openid-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-openid.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-pac4j-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-pac4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-qrcode-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-qrcode.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-saml-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-saml.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-sentinel-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-sentinel.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-sms-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-sms.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shiro-weixin-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shiro-weixin.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>simplecaptcha-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-simplecaptcha.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>smack-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-smack.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>smartcaptcha-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-smartcaptcha.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>smartsocket-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-smartsocket.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>smbclient-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-smbclient.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>smslib-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-smslib.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>snmp4j-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-snmp4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>soapui-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-soapui.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>webit-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-webit.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>zbus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-zbus.version}</version>
-            </dependency>
-
-            <!-- 原 redacted-legacy-family 坐标迁至 easy4j（属性沿用） -->
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>agora-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-agora.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>aliyun-ons-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-aliyun-ons.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>aliyun-oss-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-aliyun-oss.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>aliyun-mps-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-aliyun-mps.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>baiduapi-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-baiduapi.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>canal-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-canal.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>curator-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-curator.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>disruptor-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-disruptor.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>druid-plus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-druid-plus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>fastdfs-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-fastdfs.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>flyway-plus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-flyway-plus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>geoip-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-geoip.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>hikaricp-plus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-hikaricp-plus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>ip2region-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-ip2region.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>ishumei-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-ishumei.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jcaptcha-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-jcaptcha.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>jpush-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-jpush.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>kaptcha-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-kaptcha.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>log4j2-plus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-log4j2-plus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>minio-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-minio.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pac4j-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-pac4j.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>pf4j-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-pf4j.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
@@ -1773,116 +948,6 @@
                 <groupId>io.github.easy4j</groupId>
                 <artifactId>pf4j3-spring-boot-starter</artifactId>
                 <version>${spring-boot-starter-pf4j3.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>playwright-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-playwright.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>qqwry-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-qqwry.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>redisson-plus-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-redisson-plus.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>schemacrawler-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-schemacrawler.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-biz-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-biz.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-cas-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-cas.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-dingtalk-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-dingtalk.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-facebook-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-facebook.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-google-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-google.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-jwt-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-jwt.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-line-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-line.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-qrcode-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-qrcode.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>security-weixin-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-security-weixin.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>shanyan-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-shanyan.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>sigar-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-sigar.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>socketio-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-socketio.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>tencentapi-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-tencentapi.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>webflux-swagger2-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-webflux-swagger2.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>webmvc-swagger2-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-webmvc-swagger2.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>xmemcached-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-xmemcached.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>xxljob-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-xxljob.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.github.easy4j</groupId>
-                <artifactId>zxing-spring-boot-starter</artifactId>
-                <version>${spring-boot-starter-zxing.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.resilience4j</groupId>

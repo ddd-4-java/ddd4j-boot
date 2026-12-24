@@ -1,12 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:ns2="ant:unless" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
-        <!-- 特别注意：真实的业务系统应继承 ddd4j-boot-parent -->
+        
         <artifactId>ddd4j-boot-dependencies</artifactId>
-        <version>${revision}</version>
+        <version>4.0.x.20260630</version>
         <relativePath>../../ddd4j-boot-dependencies/pom.xml</relativePath>
     </parent>
 
@@ -18,30 +17,30 @@
     </properties>
 
     <dependencies>
-        <!-- 依赖领域层 -->
+        
         <dependency>
             <groupId>io.ddd4j.boot</groupId>
             <artifactId>ddd4j-boot-sample-domain</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- 依赖接口层 -->
+        
         <dependency>
             <groupId>io.ddd4j.boot</groupId>
             <artifactId>ddd4j-boot-sample-client</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- ddd4j-core: 提供异常码与基础异常 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- Spring -->
+        
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>
         </dependency>
-        <!-- MapStruct for DTO mapping -->
+        
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
@@ -59,24 +58,24 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-mq-core</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-spring</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-mq-store-jpa</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-event-store-jpa</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -131,7 +130,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <!-- 先让 MapStruct 生成源码，再由常规 compile 编译带文档的实现。 -->
+                
                 <executions>
                     <execution>
                         <id>generate-order-mapper</id>
@@ -154,32 +153,30 @@
             <plugin>
                 <artifactId>maven-antrun-plugin</artifactId>
                 <executions>
-                    <!-- 复用父级的资源准备执行项。本模块是库，不生成应用启动脚本。 -->
+                    
                     <execution>
                         <id>prepare-resources</id>
                         <phase>process-sources</phase>
                         <goals><goal>run</goal></goals>
                         <configuration>
                             <target combine.self="override">
-                                <!-- MapStruct 1.6 只能给类添加说明。限定到本实现，并在模板改变时中断构建。 -->
-                                <property name="order.mapper.source"
-                                          location="${project.build.directory}/generated-sources/order-mapper/io/ddd4j/boot/sample/app/order/mapper/OrderMapperImpl.java"/>
+                                
+                                <property name="order.mapper.source" location="${project.build.directory}/generated-sources/order-mapper/io/ddd4j/boot/sample/app/order/mapper/OrderMapperImpl.java" />
                                 <condition property="order.mapper.documented">
-                                    <resourcecontains resource="${order.mapper.source}" substring="public OrderMapperImpl()"/>
+                                    <resourcecontains resource="${order.mapper.source}" substring="public OrderMapperImpl()" />
                                 </condition>
-                                <replace xmlns:unless="ant:unless" unless:set="order.mapper.documented"
-                                         file="${order.mapper.source}" encoding="UTF-8" failOnNoReplacements="true">
-                                    <replacetoken><![CDATA[public class OrderMapperImpl implements OrderMapper {]]></replacetoken>
-                                    <replacevalue><![CDATA[public class OrderMapperImpl implements OrderMapper {
+                                <replace ns2:set="order.mapper.documented" file="${order.mapper.source}" encoding="UTF-8" failOnNoReplacements="true">
+                                    <replacetoken>public class OrderMapperImpl implements OrderMapper {</replacetoken>
+                                    <replacevalue>public class OrderMapperImpl implements OrderMapper {
 
     /** 创建无状态的订单映射器，供 MapStruct 工厂实例化。 */
     public OrderMapperImpl() {
-    }]]></replacevalue>
+    }</replacevalue>
                                 </replace>
                             </target>
                         </configuration>
                     </execution>
-                    <!-- 父级还定义了应用分发 ZIP。此处核验本库实际交付的 JAR。 -->
+                    
                     <execution>
                         <id>build-zip-package</id>
                         <configuration>
@@ -188,8 +185,7 @@
                                     <condition>
                                         <not>
                                             <resourceexists>
-                                                <zipentry zipfile="${project.build.directory}/${project.build.finalName}.jar"
-                                                          name="io/ddd4j/boot/sample/app/order/mapper/OrderMapperImpl.class"/>
+                                                <zipentry zipfile="${project.build.directory}/${project.build.finalName}.jar" name="io/ddd4j/boot/sample/app/order/mapper/OrderMapperImpl.class" />
                                             </resourceexists>
                                         </not>
                                     </condition>

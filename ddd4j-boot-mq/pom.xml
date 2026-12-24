@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-dependencies</artifactId>
-        <version>${revision}</version>
+        <version>4.0.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-mq</artifactId>
@@ -19,9 +17,9 @@
     </description>
 
     <subprojects>
-        <!-- 核心 -->
+        
         <subproject>ddd4j-boot-mq-core</subproject>
-        <!-- Broker 桥接（对齐 ddd4j-mq-{broker}） -->
+        
         <subproject>ddd4j-boot-mq-activemq</subproject>
         <subproject>ddd4j-boot-mq-disruptor</subproject>
         <subproject>ddd4j-boot-mq-kafka</subproject>
