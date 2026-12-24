@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-dependencies</artifactId>
-        <version>${revision}</version>
+        <version>4.2.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-sample-auth-satoken</artifactId>
@@ -21,20 +19,20 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-spring</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- ddd4j-boot auth sa-token 适配 -->
+        
         <dependency>
             <groupId>io.ddd4j.boot</groupId>
             <artifactId>ddd4j-boot-auth-satoken</artifactId>
             <version>${revision}</version>
         </dependency>
-        <!-- sa-token Spring Boot3 Starter -->
+        
         <dependency>
             <groupId>cn.dev33</groupId>
             <artifactId>sa-token-spring-boot3-starter</artifactId>
         </dependency>
-        <!-- Spring Boot Web -->
+        
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-extensions</artifactId>
-        <version>${revision}</version>
+        <version>4.2.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-extension-excel</artifactId>
@@ -15,18 +13,18 @@
     </description>
 
     <dependencies>
-        <!-- 库侧实现：纯 Java 的 ExcelKit，必须显式 ${ddd4j.version} -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-extension-excel</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- Boot 装配 -->
+        
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
         </dependency>
-        <!-- Web：ExcelHttpKit.download(HttpServletResponse) + upload(MultipartFile) -->
+        
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>

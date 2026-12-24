@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-auth</artifactId>
-        <version>${revision}</version>
+        <version>4.2.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-auth-satoken</artifactId>
@@ -16,35 +14,35 @@
     </description>
 
     <dependencies>
-        <!-- ddd4j auth sa-token 纯 Java 实现 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-auth-satoken</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- ddd4j auth spring 桥接（Servlet 异常处理） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-auth-spring</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- ddd4j core（R 等） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- Sa-Token Spring Boot3 Starter -->
+        
         <dependency>
             <groupId>cn.dev33</groupId>
             <artifactId>sa-token-spring-boot3-starter</artifactId>
         </dependency>
-        <!-- Sa-Token 整合 API Key -->
+        
         <dependency>
             <groupId>cn.dev33</groupId>
             <artifactId>sa-token-apikey</artifactId>
         </dependency>
-        <!-- Spring Boot Web（@ControllerAdvice / @ExceptionHandler 需要） -->
+        
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
