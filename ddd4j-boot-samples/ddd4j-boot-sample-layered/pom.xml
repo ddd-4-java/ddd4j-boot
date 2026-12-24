@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-dependencies</artifactId>
-        <version>${revision}</version>
+        <version>4.1.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-sample-layered</artifactId>
@@ -17,55 +15,55 @@
     </properties>
 
     <dependencies>
-        <!-- 核心契约（Model/BaseRepository/Query/Page/DomainEvent） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-annotation</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-runtime-spring</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- 数据层（BaseRepositoryImpl 五泛型 + MP 官方插件） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-data-mybatisplus</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- Web 底座 + ddd4j WebMVC 整合 -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-web-core</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-web-webmvc</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- MyBatis-Plus 官方 starter（提供 MybatisPlusAutoConfiguration） -->
+        
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
         </dependency>
-        <!-- MyBatis-Spring 桥接（提供 @MapperScan） -->
+        
         <dependency>
             <groupId>org.mybatis</groupId>
             <artifactId>mybatis-spring</artifactId>
         </dependency>
-        <!-- MySQL 驱动 -->
+        
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
-        <!-- Spring Boot Web -->
+        
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

@@ -1,11 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-dependencies</artifactId>
-        <version>${revision}</version>
+        <version>4.1.x.20260630</version>
         <relativePath>../../ddd4j-boot-dependencies/pom.xml</relativePath>
     </parent>
     <artifactId>ddd4j-boot-sample-webmvc-satoken</artifactId>
@@ -51,7 +50,7 @@
     <build>
         <finalName>${project.artifactId}</finalName>
         <plugins>
-            <!-- 同版本底座 SNAPSHOT 也可能变化。每次重建普通 JAR，防止 repackage 复用旧的嵌套依赖。 -->
+            
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>

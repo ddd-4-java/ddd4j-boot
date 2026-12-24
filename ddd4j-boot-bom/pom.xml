@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot</artifactId>
-        <version>${revision}</version>
+        <version>4.1.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-bom</artifactId>
@@ -15,7 +13,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Boot 可观测性（micrometer-tracing + OTel bridge，change: establish-boot-observability） -->
+            
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-observability</artifactId>
@@ -31,7 +29,7 @@
                 <artifactId>ddd4j-boot-cache</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <!-- Boot 扩展：auth（satoken/security/shiro/license） -->
+            
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-auth-license</artifactId>
@@ -52,7 +50,7 @@
                 <artifactId>ddd4j-boot-auth-shiro</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <!-- Boot 聚合 pom（供业务项目按需 import） -->
+            
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-data</artifactId>
@@ -73,7 +71,7 @@
                 <artifactId>ddd4j-boot-extensions</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <!-- Boot Web 自动装配入口 -->
+            
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-web</artifactId>
@@ -99,7 +97,7 @@
                 <artifactId>ddd4j-boot-web-webflux</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <!-- Boot 扩展：mq -->
+            
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-mq-core</artifactId>
@@ -170,7 +168,7 @@
                 <artifactId>ddd4j-boot-mq-tdmq</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <!-- Boot 扩展：data -->
+            
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-data-crypto</artifactId>
@@ -211,7 +209,7 @@
                 <artifactId>ddd4j-boot-data-datascope</artifactId>
                 <version>${revision}</version>
             </dependency>
-            <!-- Boot 扩展：extension -->
+            
             <dependency>
                 <groupId>io.ddd4j.boot</groupId>
                 <artifactId>ddd4j-boot-extension-akka</artifactId>

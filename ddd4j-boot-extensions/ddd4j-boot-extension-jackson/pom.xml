@@ -1,39 +1,37 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-extensions</artifactId>
-        <version>${revision}</version>
+        <version>4.1.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-extension-jackson</artifactId>
     <description>Ddd4j Boot Jackson 3.x Component</description>
 
     <dependencies>
-        <!-- For HuTool (date patterns) -->
+        
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
         </dependency>
-        <!-- For Spring Web (HTTP message conversion integration) -->
+        
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
         </dependency>
-        <!-- Jackson 3.x core: databind 已内置 javatime 子模块与 annotations 子包 -->
+        
         <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
-        <!-- Jackson 3 annotations 版本由 ddd4j-dependencies 统一管理 -->
+        
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
         </dependency>
-        <!-- Spring Boot auto-configuration support -->
+        
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
@@ -50,13 +48,7 @@
                     <skipTests>false</skipTests>
                 </configuration>
             </plugin>
-            <!--
-                flatten-maven-plugin 1.8.0（本地最高版本）不支持 parent POM 的
-                modelVersion 4.1.0（Maven 4 RC-6 自身限制），导致 reactor build
-                在 process-resources 之前的 flatten 阶段失败。该模块仅做 Jackson
-                配置类打包，无需生成 flattened POM（其它模块已经做了），故
-                显式禁用本模块的 flatten 阶段（phase=none + skip=true）。
-            -->
+            
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>

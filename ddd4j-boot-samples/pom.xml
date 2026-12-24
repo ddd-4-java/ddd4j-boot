@@ -1,12 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
 
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-parent</artifactId>
-        <version>${revision}</version>
+        <version>4.1.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-samples</artifactId>
@@ -25,7 +24,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- Upstream version baseline only. The samples use the rebuilt resource JAR. -->
+            
             <dependency>
                 <groupId>org.webjars</groupId>
                 <artifactId>swagger-ui</artifactId>
@@ -47,7 +46,7 @@
     </dependencyManagement>
 
     <subprojects>
-        <!-- 本地交易仓储、共享 HTTP 接口和 MVC / WebFlux 宿主。 -->
+        
         <subproject>ddd4j-boot-sample-swagger-ui</subproject>
         <subproject>ddd4j-boot-sample-client</subproject>
         <subproject>ddd4j-boot-sample-domain</subproject>
@@ -69,12 +68,12 @@
         <subproject>ddd4j-boot-sample-webflux-cqrs</subproject>
         <subproject>ddd4j-boot-sample-webflux-shiro</subproject>
         <subproject>ddd4j-boot-sample-webflux-satoken</subproject>
-        <!-- DDD 分层架构示例（Level 2）：充血 Model + BaseRepository + DDD 注解 -->
+        
         <subproject>ddd4j-boot-sample-layered</subproject>
         <subproject>ddd4j-boot-sample-adapter</subproject>
         <subproject>ddd4j-boot-sample-infrastructure</subproject>
         <subproject>ddd4j-boot-sample-common</subproject>
-        <!-- 旧订单示例自带领域与应用源码，保留 CQRS、Bearer 与幂等用例。 -->
+        
         <subproject>ddd4j-boot-sample-order</subproject>
         <subproject>ddd4j-boot-sample-starter-druid</subproject>
         <subproject>ddd4j-boot-sample-starter-druid-amqp</subproject>
@@ -90,7 +89,7 @@
         <subproject>ddd4j-boot-sample-starter-hikaricp-rocketmq</subproject>
         <subproject>ddd4j-boot-sample-starter-hikaricp-war</subproject>
         <subproject>ddd4j-boot-sample-starter-r2dbc-webflux</subproject>
-        <!-- Auth 鉴权示例：演示 SubjectKit 统一鉴权入口（与 ddd4j-samples 同源） -->
+        
         <subproject>ddd4j-boot-sample-auth-satoken</subproject>
         <subproject>ddd4j-boot-sample-auth-security</subproject>
         <subproject>ddd4j-boot-sample-auth-shiro</subproject>

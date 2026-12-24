@@ -1,12 +1,10 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.1.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+<?xml version='1.0' encoding='utf-8'?>
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
     <modelVersion>4.1.0</modelVersion>
     <parent>
         <groupId>io.ddd4j.boot</groupId>
         <artifactId>ddd4j-boot-extensions</artifactId>
-        <version>${revision}</version>
+        <version>4.1.x.20260630</version>
     </parent>
 
     <artifactId>ddd4j-boot-extension-monitor</artifactId>
@@ -16,13 +14,13 @@
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-extension-monitor</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
-        <!-- ddd4j 核心：TTL ThreadContext（告警携带 traceId/correlationId，D9 冻结字段名） -->
+        
         <dependency>
             <groupId>io.ddd4j</groupId>
             <artifactId>ddd4j-core</artifactId>
-            <version>${ddd4j.version}</version>
+            <version>3.0.x.20260630</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -41,8 +39,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- 聚合父 POM 的 pluginManagement 默认 skip；本模块测试承担告警关联字段
-                         （traceId/correlationId）的证据门禁，必须真实执行（family-test-maturity / Evidence gate）。 -->
+                    
                     <skip>false</skip>
                     <skipTests>false</skipTests>
                 </configuration>
