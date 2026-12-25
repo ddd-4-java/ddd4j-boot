@@ -35,6 +35,8 @@ class PolicyTests(unittest.TestCase):
 
     def test_scan_keeps_pinned_and_excluded_components(self):
         command = checker.scan_command({'cvss_threshold': 7}, pathlib.Path('/tmp/reports'))
+        self.assertIn('org.owasp:dependency-check-maven:13.1.0:aggregate', command)
+        self.assertIn('-Pddd4j-release-cve', command)
         self.assertIn('-DfailBuildOnCVSS=7', command)
         self.assertFalse(any(arg.startswith('-Dexcludes') for arg in command))
 
@@ -88,7 +90,7 @@ class ValidationTests(unittest.TestCase):
 
 
 class PipelineTests(unittest.TestCase):
-    def run_pipeline(self, failed_scan_index=None, fail_update=False, missing_reports=False):
+    def run_pipeline(self, failed_scan_index=None, fail_update=False, missing_reports=False, tree_status=None, options=None):
         import contextlib
         import io
         import json
@@ -102,19 +104,32 @@ class PipelineTests(unittest.TestCase):
             project.mkdir()
             (project / 'pom.xml').write_text('<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>example</groupId><artifactId>app</artifactId><version>1</version></project>')
             policy = root / 'policy.json'
-            policy.write_text('{}')
+            policy.write_text(json.dumps({'fixed_dependencies': {'example:pin': '1'}} if tree_status is not None else {}))
             reports = root / 'reports'
             scans = []
 
             def execute(command, **kwargs):
                 code = 0
+                if options is not None and 'env' in kwargs:
+                    stage = pathlib.Path(kwargs['stdout'].name).stem
+                    options[stage] = kwargs['env'].get('MAVEN_OPTS')
+                if tree_status is not None and any(arg.endswith(':effective-pom') for arg in command):
+                    model = pathlib.Path(next(arg.split('=', 1)[1] for arg in command if arg.startswith('-Doutput=')))
+                    model.write_text((project / 'pom.xml').read_text().replace(
+                        '</project>', '<dependencyManagement><dependencies><dependency><groupId>example</groupId>'
+                        '<artifactId>pin</artifactId><version>1</version></dependency></dependencies>'
+                        '</dependencyManagement></project>'))
+                if any(arg.endswith(':tree') for arg in command):
+                    tree = pathlib.Path(next(arg.split('=', 1)[1] for arg in command if arg.startswith('-DoutputFile=')))
+                    tree.write_text(json.dumps(dict(groupId='example', artifactId='app', version='1')))
+                    code = tree_status
                 if checker.CHECK in command:
                     scans.append(command)
                     directory = pathlib.Path(next(arg.split('=', 1)[1] for arg in command if arg.startswith('-DoutputDirectory=')))
                     directory.mkdir(parents=True, exist_ok=True)
                     if not missing_reports:
                         (directory / 'dependency-check-report.html').write_text('<html></html>')
-                        (directory / 'dependency-check-report.json').write_text('{"dependencies": [{"fileName": "fixture.jar"}]}')
+                        (directory / 'dependency-check-report.json').write_text('{"scanInfo":{"engineVersion":"13.1.0","dataSource":[{"name":"NVD API Last Modified","timestamp":"2026-12-19T00:00:00Z"}]},"dependencies":[{"fileName":"fixture.jar"}]}')
                     if len(scans) == failed_scan_index:
                         code = 1
                 if fail_update and any(arg.endswith(':update-properties') for arg in command):
@@ -125,6 +140,25 @@ class PipelineTests(unittest.TestCase):
             with patch('sys.argv', argv), patch.object(checker.subprocess, 'run', side_effect=execute), patch.dict(os.environ, {'GITHUB_OUTPUT': str(root / 'output')}), contextlib.redirect_stdout(io.StringIO()):
                 exit_code = checker.main()
             return exit_code, json.loads((reports / 'result.json').read_text()), len(scans)
+
+    def test_heap_override_is_limited_to_full_reactor_model(self):
+        import os
+        from unittest.mock import patch
+        options = {}
+        initial = '-Dfile.encoding=UTF-8 -Xmx1024m'
+        with patch.dict(os.environ, {'MAVEN_OPTS': initial}):
+            code, _, scans = self.run_pipeline(tree_status=0, options=options)
+        self.assertEqual((0, 2), (code, scans))
+        self.assertEqual(initial + ' -Xmx4608m', options.pop('candidate-model'))
+        self.assertTrue({'effective-model', 'candidate-tree', 'baseline-scan', 'updated-scan'} <= options.keys())
+        self.assertEqual({initial}, set(options.values()))
+
+    def test_candidate_requires_successful_post_update_resolution(self):
+        code, report, scans = self.run_pipeline(tree_status=0)
+        self.assertEqual((0, True, 2), (code, report['pr_ready'], scans))
+        code, report, scans = self.run_pipeline(tree_status=1)
+        self.assertEqual((1, False, 1), (code, report['pr_ready'], scans))
+        self.assertEqual(1, report['stages']['candidate-tree'])
 
     def test_original_vulnerability_keeps_ci_failed_but_allows_fixed_candidate_pr(self):
         exit_code, report, scans = self.run_pipeline(failed_scan_index=1)

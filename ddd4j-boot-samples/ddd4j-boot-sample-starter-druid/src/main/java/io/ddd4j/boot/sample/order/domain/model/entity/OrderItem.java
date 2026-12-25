@@ -18,14 +18,28 @@ public class OrderItem implements Entity<Long> {
         return id;
     }
 
+    /** 实体标识。 */
     private Long id;
+    /** 订单标识。 */
     private Long orderId;
+    /** 商品标识。 */
     private String productId;
+    /** 商品名称。 */
     private String productName;
+    /** 购买数量。 */
     private Integer quantity;
+    /** 商品单价。 */
     private Money unitPrice;
+    /** 明细总价。 */
     private Money totalPrice;
 
+    /**
+     * 创建订单明细。
+     * @param productId 商品标识
+     * @param productName 商品名称
+     * @param quantity 购买数量
+     * @param unitPrice 商品单价
+     */
     public OrderItem(String productId, String productName, Integer quantity, Money unitPrice) {
         if (productId == null || productId.trim().isEmpty()) {
             throw new IllegalArgumentException("商品ID不能为空");
@@ -43,6 +57,10 @@ public class OrderItem implements Entity<Long> {
         this.totalPrice = unitPrice.multiply(BigDecimal.valueOf(quantity));
     }
 
+    /**
+     * 更新明细购买数量。
+     * @param newQuantity 变更后的购买数量
+     */
     public void updateQuantity(Integer newQuantity) {
         if (newQuantity == null || newQuantity <= 0) {
             throw new IllegalArgumentException("商品数量必须大于0");
@@ -51,63 +69,99 @@ public class OrderItem implements Entity<Long> {
         this.totalPrice = unitPrice.multiply(BigDecimal.valueOf(newQuantity));
     }
 
+    /** @return 按单价和数量计算的明细金额 */
     public Money calculateTotal() {
         return unitPrice.multiply(BigDecimal.valueOf(quantity));
     }
 
 
+    /** @return 实体标识 */
     public Long getId() {
         return id;
     }
 
+    /**
+     * 设置实体标识。
+     * @param id 实体标识
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /** @return 订单标识 */
     public Long getOrderId() {
         return orderId;
     }
 
+    /**
+     * 设置订单标识。
+     * @param orderId 订单标识
+     */
     public void setOrderId(Long orderId) {
         this.orderId = orderId;
     }
 
+    /** @return 商品标识 */
     public String getProductId() {
         return productId;
     }
 
+    /**
+     * 设置商品标识。
+     * @param productId 商品标识
+     */
     public void setProductId(String productId) {
         this.productId = productId;
     }
 
+    /** @return 商品名称 */
     public String getProductName() {
         return productName;
     }
 
+    /**
+     * 设置商品名称。
+     * @param productName 商品名称
+     */
     public void setProductName(String productName) {
         this.productName = productName;
     }
 
+    /** @return 购买数量 */
     public Integer getQuantity() {
         return quantity;
     }
 
+    /**
+     * 设置购买数量。
+     * @param quantity 购买数量
+     */
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
     }
 
+    /** @return 商品单价 */
     public Money getUnitPrice() {
         return unitPrice;
     }
 
+    /**
+     * 设置商品单价。
+     * @param unitPrice 商品单价
+     */
     public void setUnitPrice(Money unitPrice) {
         this.unitPrice = unitPrice;
     }
 
+    /** @return 明细总价 */
     public Money getTotalPrice() {
         return totalPrice;
     }
 
+    /**
+     * 设置明细总价。
+     * @param totalPrice 明细总价
+     */
     public void setTotalPrice(Money totalPrice) {
         this.totalPrice = totalPrice;
     }

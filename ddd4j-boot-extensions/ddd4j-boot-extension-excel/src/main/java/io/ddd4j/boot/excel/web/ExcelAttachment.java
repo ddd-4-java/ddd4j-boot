@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
  *
  * <p>封装 Web 下载时所需的 HTTP 响应头字段，统一处理中文文件名编码（RFC 5987）。
  *
- * <b>典型用法</b>
+ * <h2>典型用法</h2>
  * <pre>{@code
  * ExcelAttachment attachment = ExcelAttachment.xlsx("订单.xlsx");
  * response.setContentType(attachment.contentType());
@@ -46,6 +46,21 @@ public final class ExcelAttachment {
         this.charset = charset;
     }
 
+    /** @return 下载文件名 */
+    public String getFilename() {
+        return filename;
+    }
+
+    /** @return 附件的媒体类型 */
+    public String getContentType() {
+        return contentType;
+    }
+
+    /** @return 字符编码 */
+    public Charset getCharset() {
+        return charset;
+    }
+
     /**
      * 构造 xlsx 附件（UTF-8 编码文件名）。
      *
@@ -75,18 +90,6 @@ public final class ExcelAttachment {
      */
     public static ExcelAttachment csv(String filename, Charset charset) {
         return new ExcelAttachment(filename, CONTENT_TYPE_CSV, charset);
-    }
-
-    public String getFilename() {
-        return filename;
-    }
-
-    public String getContentType() {
-        return contentType;
-    }
-
-    public Charset getCharset() {
-        return charset;
     }
 
     /**

@@ -14,7 +14,6 @@ permissions:
 
 env:
   DDD4J_REPORT_DIR: ${{ github.workspace }}/target/release-quality
-  NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
 
 
 jobs:
@@ -40,6 +39,12 @@ jobs:
           java-version: '17'
           cache: maven
           overwrite-settings: true
+      - name: Verify published Thymeleaf artifacts
+        env:
+          DDD4J_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -B scripts/thymeleaf_evidence.py
+      - name: Prepare Maven Wrapper
+        run: bash scripts/prepare-maven-wrapper.sh
       - name: Configure Easy4J Maven repositories
         env:
           MAVEN_SETTINGS_XML: ${{ secrets.MAVEN_SETTINGS_XML }}
@@ -55,18 +60,29 @@ jobs:
             "https://packages.aliyun.com/6927b116e6c3e0425dbdf60d/maven/2624322-snapshot-3eoov3/io/github/easy4j/spring-extension/3.0.x.20260630-SNAPSHOT/maven-metadata.xml" || echo curl-failed)
           echo "credential check: HTTP $HTTP_CODE (user len ${#ALIYUN_USER})"
 
-      # [boot-removed: upstream ddd4j-only tool]      - name: Verify BOM publication contract
-      #         run: ./scripts/check-bom-alignment.sh
       # [boot-removed: upstream ddd4j-only tool]      - name: Verify Java style guardrails
       #         run: ./scripts/verify-java-style.sh
+      - name: Verify Boot BOM and auto-configuration registrations
+        run: python3 scripts/consistency/verify_reactor.py
       - name: Verify release worktree state
         env:
           DDD4J_REQUIRE_CLEAN_WORKTREE: 'true'
         run: ./scripts/verify-release-worktree.sh
       # [boot-removed: upstream-only DDD rules]      - name: Verify DDD architecture rules
       #         run: ./scripts/verify-architecture.sh
+      - name: Verify DDD4J project guidance and test sources
+        run: python3 scripts/verify-project-standards.py
+      - name: Verify all eight Spring Boot trade applications
+        run: |
+          python3 -B -m unittest discover -s scripts -p 'test_*catalog*.py'
+          python3 -B scripts/verify_catalog_baseline.py --boot-only
       - name: Run unit and adapter contracts
-        run: ./mvnw -U -Denforcer.skip=true -B clean test -DskipITs -pl !ddd4j-boot-samples/ddd4j-boot-sample-adapter,!ddd4j-boot-samples/ddd4j-boot-sample-app,!ddd4j-boot-samples/ddd4j-boot-sample-auth-satoken,!ddd4j-boot-samples/ddd4j-boot-sample-auth-security,!ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro,!ddd4j-boot-samples/ddd4j-boot-sample-client,!ddd4j-boot-samples/ddd4j-boot-sample-common,!ddd4j-boot-samples/ddd4j-boot-sample-domain,!ddd4j-boot-samples/ddd4j-boot-sample-infrastructure,!ddd4j-boot-samples/ddd4j-boot-sample-layered,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client1,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client2,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-server,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-r2dbc-webflux
+        id: contracts
+        run: |
+          echo "start=$(python3 -c 'import time; print(time.time_ns())')" >> "$GITHUB_OUTPUT"
+          ./mvnw -U -B clean test
+      - name: Require executed DDD4J host scenarios
+        run: python3 -B scripts/verify-project-standards.py --reports --since-ns "${{ steps.contracts.outputs.start }}"
       - name: Verify build did not write generated files to source control
         env:
           DDD4J_REQUIRE_CLEAN_WORKTREE: 'true'
@@ -88,6 +104,16 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq ripgrep
           fi
+      - name: Verify branch selection and Java source conventions
+        run: |
+          python3 -B -m unittest discover -s scripts/consistency -p test_verify_maintenance_build_matrix.py
+          python3 -B -m unittest discover -s scripts -p test_check_logging_style.py
+          python3 -B -m unittest discover -s scripts -p test_contract_evidence.py
+          python3 -B -m unittest discover -s scripts -p test_check_no_records.py
+          python3 -B scripts/check_no_records.py
+          python3 -B scripts/check_logging_style.py
+      - name: Test CI evidence checks
+        run: python3 -B -m unittest discover -s scripts -p test_ci_evidence.py
       - name: Auto Configuration contract audit
         run: bash scripts/consistency/test-auto-configuration-contracts.sh
       - name: Maintenance build matrix audit
@@ -113,6 +139,12 @@ jobs:
           java-version: '17'
           cache: maven
           overwrite-settings: true
+      - name: Verify published Thymeleaf artifacts
+        env:
+          DDD4J_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -B scripts/thymeleaf_evidence.py
+      - name: Prepare Maven Wrapper
+        run: bash scripts/prepare-maven-wrapper.sh
       - name: Configure Easy4J Maven repositories
         env:
           MAVEN_SETTINGS_XML: ${{ secrets.MAVEN_SETTINGS_XML }}
@@ -132,11 +164,13 @@ jobs:
             echo "::warning::Aliyun auth returned $HTTP_CODE - private snapshot deps may fail"
           fi
       - name: Install reactor dependencies without coverage enforcement
-        run: ./mvnw -U -Denforcer.skip=true -B -DskipTests install -pl !ddd4j-boot-samples/ddd4j-boot-sample-adapter,!ddd4j-boot-samples/ddd4j-boot-sample-app,!ddd4j-boot-samples/ddd4j-boot-sample-auth-satoken,!ddd4j-boot-samples/ddd4j-boot-sample-auth-security,!ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro,!ddd4j-boot-samples/ddd4j-boot-sample-client,!ddd4j-boot-samples/ddd4j-boot-sample-common,!ddd4j-boot-samples/ddd4j-boot-sample-domain,!ddd4j-boot-samples/ddd4j-boot-sample-infrastructure,!ddd4j-boot-samples/ddd4j-boot-sample-layered,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client1,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client2,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-server,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-r2dbc-webflux
+        run: ./mvnw -U -Denforcer.skip=true -B -DskipTests install -pl !ddd4j-boot-samples/ddd4j-boot-sample-adapter,!ddd4j-boot-samples/ddd4j-boot-sample-auth-satoken,!ddd4j-boot-samples/ddd4j-boot-sample-auth-security,!ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro,!ddd4j-boot-samples/ddd4j-boot-sample-common,!ddd4j-boot-samples/ddd4j-boot-sample-infrastructure,!ddd4j-boot-samples/ddd4j-boot-sample-layered,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client1,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client2,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-server,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-r2dbc-webflux
       - name: Enforce 90% line coverage on gated modules
         run: >-
-          ./mvnw -U -Denforcer.skip=true -B -Pcoverage verify
+          ./mvnw -U -Denforcer.skip=true -B -Pcoverage clean verify
           -pl ddd4j-boot-core,ddd4j-boot-cache,ddd4j-boot-bom
+      - name: Require JaCoCo execution data and module reports
+        run: python3 -B scripts/verify_ci_evidence.py coverage
 
   supply-chain-reports:
     name: SBOM and license reports
@@ -149,6 +183,12 @@ jobs:
           java-version: '17'
           cache: maven
           overwrite-settings: true
+      - name: Verify published Thymeleaf artifacts
+        env:
+          DDD4J_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -B scripts/thymeleaf_evidence.py
+      - name: Prepare Maven Wrapper
+        run: bash scripts/prepare-maven-wrapper.sh
       - name: Configure Easy4J Maven repositories
         env:
           MAVEN_SETTINGS_XML: ${{ secrets.MAVEN_SETTINGS_XML }}
@@ -167,27 +207,104 @@ jobs:
           if [ "$HTTP_CODE" != "200" ]; then
             echo "::warning::Aliyun auth returned $HTTP_CODE - private snapshot deps may fail"
           fi
+      - name: Verify runtime license evidence checks
+        run: python3 -B -m unittest discover -s scripts -p 'test_*license*.py'
+      - name: Verify CVE gate and scanner contracts
+        run: python3 -B -m unittest discover -s scripts -p 'test_*cve*.py'
       - name: Install reactor artifacts for plugin resolution
-        run: ./mvnw -U -Denforcer.skip=true -B -DskipTests -Dquarkus.build.skip=true install -pl !ddd4j-boot-samples/ddd4j-boot-sample-adapter,!ddd4j-boot-samples/ddd4j-boot-sample-app,!ddd4j-boot-samples/ddd4j-boot-sample-auth-satoken,!ddd4j-boot-samples/ddd4j-boot-sample-auth-security,!ddd4j-boot-samples/ddd4j-boot-sample-auth-shiro,!ddd4j-boot-samples/ddd4j-boot-sample-client,!ddd4j-boot-samples/ddd4j-boot-sample-common,!ddd4j-boot-samples/ddd4j-boot-sample-domain,!ddd4j-boot-samples/ddd4j-boot-sample-infrastructure,!ddd4j-boot-samples/ddd4j-boot-sample-layered,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client1,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-client2,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-mqtt-server,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-druid,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-amqp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-kafka,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-rocketmq,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp-war,!ddd4j-boot-samples/ddd4j-boot-sample-starter-hikaricp,!ddd4j-boot-samples/ddd4j-boot-sample-starter-r2dbc-webflux
+        id: reactor_install
+        run: ./mvnw -U -Denforcer.skip=true -B -DskipTests -Dquarkus.build.skip=true install
       - name: Generate CycloneDX SBOM
+        env:
+          DDD4J_REPORT_DIR: ${{ github.workspace }}/target/release-quality/aggregate
         run: ./scripts/generate-sbom.sh
+      - name: Generate full reactor CycloneDX SBOM
+        run: ./scripts/generate-sbom.sh --full-reactor
       - name: Generate third-party license inventory
         run: ./scripts/generate-license-report.sh
       - name: Enforce published dependency license policy
         run: ./scripts/verify-license-policy.sh
+      - name: Check Spring release baselines
+        if: ${{ !cancelled() && steps.reactor_install.outcome == 'success' }}
+        run: python3 -B scripts/verify_spring_release.py --sbom "$DDD4J_REPORT_DIR/sbom/ddd4j-sbom.json"
+      - name: Restore Dependency-Check data
+        if: ${{ !cancelled() && steps.reactor_install.outcome == 'success' }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/dependency-check-data
+          key: nvd-13.1.0-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          # Both releases use data schema 5.6. Only the new engine writes this cache.
+          restore-keys: |
+            nvd-13.1.0-${{ runner.os }}-
+            nvd-12.2.2-${{ runner.os }}-
+      - name: Run NVD CVE scan
+        id: cve
+        # 不依赖许可检查的成功状态，也不覆盖它的失败结论。
+        if: ${{ !cancelled() && steps.reactor_install.outcome == 'success' }}
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          DDD4J_ENABLE_CVE_SCAN: 'true'
+          # 14 条维护线共用组织密钥，限制各自的冷启动请求频率。
+          DDD4J_CVE_DATA_DIRECTORY: ${{ runner.temp }}/dependency-check-data
+        run: ./scripts/scan-cve.sh
+      - name: Require a populated CVE report
+        id: cve_report
+        if: ${{ !cancelled() && (steps.cve.outcome == 'success' || steps.cve.outcome == 'failure') }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["DDD4J_REPORT_DIR"]) / "cve/dependency-check-report.json"
+          report = json.loads(path.read_text(encoding="utf-8"))
+          if report.get('scanInfo', {}).get('engineVersion') != '13.1.0':
+              raise SystemExit('Expected Dependency-Check 13.1.0 report')
+          dependencies = report.get("dependencies")
+          if not isinstance(dependencies, list) or not dependencies:
+              raise SystemExit("Dependency-Check report contains no dependencies")
+          print(f"Dependency-Check reported {len(dependencies)} dependencies")
+          PY
+      - name: Record binary evidence for CVE matches
+        if: ${{ !cancelled() && steps.cve_report.outcome == 'success' }}
+        run: python3 -B scripts/cve_evidence.py
+      - name: Save Dependency-Check data
+        if: ${{ !cancelled() && steps.cve_report.outcome == 'success' && github.event_name != 'pull_request' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/dependency-check-data
+          key: nvd-13.1.0-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Compare Dependency-Check 12.2.2
+        # Opt-in diagnostics on a frozen copy. The original verdict and reports stay intact.
+        if: ${{ !cancelled() && steps.cve_report.outcome == 'success' && github.event_name == 'push' && contains(github.event.head_commit.message, '[odc-compare]') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          copy="$RUNNER_TEMP/odc-comparison-12.2.2"
+          output="$DDD4J_REPORT_DIR/comparison-12.2.2"
+          test -s "$RUNNER_TEMP/dependency-check-data/odc.mv.db"
+          cp -R "$RUNNER_TEMP/dependency-check-data" "$copy"
+          if "$JAVA_HOME/bin/java" -version 2>&1 | grep -q 'version "1\.8\.'; then
+            export JAVA_HOME="${JAVA_HOME_17_X64:?scanner needs JDK 17}"
+            export PATH="$JAVA_HOME/bin:$PATH"
+          fi
+          result=0
+          ./mvnw -B -ntp -DskipTests -Pddd4j-release-cve org.owasp:dependency-check-maven:12.2.2:aggregate \
+            -DdataDirectory="$copy" -DautoUpdate=false -DfailBuildOnCVSS=7 \
+            -Dformat=ALL -DoutputDirectory="$output" -Dodc.outputDirectory="$output" || result=$?
+          python3 - "$output/dependency-check-report.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_bytes())
+          if report['scanInfo']['engineVersion'] != '12.2.2' or not report['dependencies']:
+              raise SystemExit('Missing or invalid comparison report')
+          PY
+          exit "$result"
       - name: Verify reports did not write generated files to source control
+        if: ${{ !cancelled() && steps.reactor_install.outcome == 'success' }}
         env:
           DDD4J_REQUIRE_CLEAN_WORKTREE: 'true'
         run: ./scripts/verify-release-worktree.sh
-      - name: Run opt-in CVE report
-        if: ${{ env.NVD_API_KEY != '' }}
-        env:
-          DDD4J_ENABLE_CVE_SCAN: 'true'
-        run: ./scripts/scan-cve.sh
-      - name: Record CVE scan prerequisite
-        if: ${{ env.NVD_API_KEY == '' }}
-        run: >-
-          echo "CVE scan not run: repository secret NVD_API_KEY is not configured."
       - name: Archive release quality reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() }}
@@ -201,9 +318,6 @@ jobs:
     name: Testcontainers infrastructure integration
     runs-on: ubuntu-latest
     needs: [ workflow-lint, unit-and-contract ]
-    # CI runner 无 Docker 但有 docker daemon socket，testcontainers 仍可能超时/失败
-    # 这是与基础设施相关的偶发问题，与代码无关，允许失败不阻塞 CI
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -212,6 +326,12 @@ jobs:
           java-version: '17'
           cache: maven
           overwrite-settings: true
+      - name: Verify published Thymeleaf artifacts
+        env:
+          DDD4J_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -B scripts/thymeleaf_evidence.py
+      - name: Prepare Maven Wrapper
+        run: bash scripts/prepare-maven-wrapper.sh
       - name: Configure Easy4J Maven repositories
         env:
           MAVEN_SETTINGS_XML: ${{ secrets.MAVEN_SETTINGS_XML }}
@@ -235,5 +355,7 @@ jobs:
       - name: Run integration tests with testcontainers
         run: >-
           ./mvnw -U -Denforcer.skip=true -B
-          -pl ddd4j-boot-cache
-          -am test
+          -pl ddd4j-boot-cache,ddd4j-boot-data/ddd4j-boot-data-external
+          -am clean test
+      - name: Require Redis container round trip and expiration
+        run: python3 -B scripts/verify_ci_evidence.py redis

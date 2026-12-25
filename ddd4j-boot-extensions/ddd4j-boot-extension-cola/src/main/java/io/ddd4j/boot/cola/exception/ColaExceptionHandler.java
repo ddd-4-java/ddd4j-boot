@@ -2,8 +2,8 @@ package io.ddd4j.boot.cola.exception;
 
 import com.alibaba.cola.exception.BizException;
 import com.alibaba.cola.exception.SysException;
-import io.ddd4j.core.api.R;
 import io.ddd4j.core.api.ApiCode;
+import io.ddd4j.core.api.R;
 import io.ddd4j.web.webmvc.exception.BaseExceptionHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;

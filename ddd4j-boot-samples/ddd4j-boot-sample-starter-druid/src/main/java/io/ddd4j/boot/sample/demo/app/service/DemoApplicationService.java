@@ -26,12 +26,19 @@ public class DemoApplicationService {
 
     private final DemoRepository demoRepository;
 
+    /**
+     * 创建示例应用服务。
+     * @param demoRepository 示例仓储
+     */
     public DemoApplicationService(DemoRepository demoRepository) {
         this.demoRepository = demoRepository;
     }
 
     /**
      * 创建Demo
+     *
+     * @param command 用例命令
+     * @return 新增示例记录的结果
      */
     @Transactional(rollbackFor = Exception.class)
     public DemoDTO createDemo(CreateDemoCommand command) {
@@ -49,6 +56,9 @@ public class DemoApplicationService {
 
     /**
      * 更新Demo
+     *
+     * @param command 用例命令
+     * @return 修改示例记录的结果
      */
     @Transactional(rollbackFor = Exception.class)
     public DemoDTO updateDemo(UpdateDemoCommand command) {
@@ -76,6 +86,9 @@ public class DemoApplicationService {
 
     /**
      * 根据ID查询Demo
+     *
+     * @param id 实体标识
+     * @return 指定标识的示例数据
      */
     public DemoDTO getDemoById(Long id) {
         return demoRepository.findById(id)
@@ -85,6 +98,8 @@ public class DemoApplicationService {
 
     /**
      * 查询所有Demo
+     *
+     * @return 全部示例数据
      */
     public List<DemoDTO> getAllDemos() {
         return demoRepository.findAll().stream()
@@ -94,6 +109,8 @@ public class DemoApplicationService {
 
     /**
      * 删除Demo
+     *
+     * @param id 实体标识
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteDemo(Long id) {
@@ -103,6 +120,8 @@ public class DemoApplicationService {
 
     /**
      * 批量删除Demo
+     *
+     * @param ids 实体标识集合
      */
     @Transactional(rollbackFor = Exception.class)
     public void deleteDemos(List<Long> ids) {

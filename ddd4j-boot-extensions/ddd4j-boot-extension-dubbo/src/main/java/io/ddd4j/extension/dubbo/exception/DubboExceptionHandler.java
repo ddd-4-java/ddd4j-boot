@@ -1,7 +1,7 @@
 package io.ddd4j.extension.dubbo.exception;
 
-import io.ddd4j.core.api.R;
 import io.ddd4j.core.api.ApiCode;
+import io.ddd4j.core.api.R;
 import io.ddd4j.web.webmvc.exception.BaseExceptionHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.rpc.RpcException;
@@ -62,15 +62,19 @@ public class DubboExceptionHandler extends BaseExceptionHandler {
         }
         switch (ex.getCode()) {
             case RpcException.FORBIDDEN_EXCEPTION:
+                return ApiCode.SERVICE_UNAVAILABLE;
             case RpcException.NETWORK_EXCEPTION:
                 return ApiCode.SERVICE_UNAVAILABLE;
             case RpcException.METHOD_NOT_FOUND:
+                return ApiCode.NOT_FOUND;
             case RpcException.NO_INVOKER_AVAILABLE_AFTER_FILTER:
                 return ApiCode.NOT_FOUND;
             case RpcException.LIMIT_EXCEEDED_EXCEPTION:
+                return ApiCode.GATEWAY_TIMEOUT;
             case RpcException.TIMEOUT_TERMINATE:
                 return ApiCode.GATEWAY_TIMEOUT;
             case RpcException.SERIALIZATION_EXCEPTION:
+                return ApiCode.BAD_REQUEST;
             case RpcException.VALIDATION_EXCEPTION:
                 return ApiCode.BAD_REQUEST;
             default:

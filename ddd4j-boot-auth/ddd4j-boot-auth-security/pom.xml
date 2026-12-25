@@ -17,6 +17,11 @@
     </description>
 
     <dependencies>
+        <dependency>
+            <groupId>io.ddd4j.boot</groupId>
+            <artifactId>ddd4j-boot-core</artifactId>
+            <version>${revision}</version>
+        </dependency>
         <!-- ddd4j auth security 实现（允许 Spring 依赖） -->
         <dependency>
             <groupId>io.ddd4j</groupId>

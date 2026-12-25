@@ -13,6 +13,9 @@ public class OrderSpecification {
 
     /**
      * 订单是否可以取消
+     *
+     * @param order 订单
+     * @return 订单是否允许取消
      */
     public static boolean canCancel(Order order) {
         if (order == null) {
@@ -24,6 +27,9 @@ public class OrderSpecification {
 
     /**
      * 订单是否可以支付
+     *
+     * @param order 订单
+     * @return 订单是否允许支付
      */
     public static boolean canPay(Order order) {
         return order != null && order.getStatus() == OrderStatus.PENDING;
@@ -31,6 +37,9 @@ public class OrderSpecification {
 
     /**
      * 订单是否可以发货
+     *
+     * @param order 订单
+     * @return 订单是否允许发货
      */
     public static boolean canShip(Order order) {
         return order != null && order.getStatus() == OrderStatus.PAID;
@@ -38,6 +47,9 @@ public class OrderSpecification {
 
     /**
      * 订单是否可以确认收货
+     *
+     * @param order 订单
+     * @return 订单是否允许确认收货
      */
     public static boolean canConfirmDelivery(Order order) {
         return order != null && order.getStatus() == OrderStatus.SHIPPED;
@@ -45,6 +57,9 @@ public class OrderSpecification {
 
     /**
      * 订单是否可以完成
+     *
+     * @param order 订单
+     * @return 订单是否允许完成
      */
     public static boolean canComplete(Order order) {
         return order != null && order.getStatus() == OrderStatus.DELIVERED;
@@ -52,6 +67,11 @@ public class OrderSpecification {
 
     /**
      * 订单是否在指定时间范围内创建
+     *
+     * @param order 订单
+     * @param start 起始位置
+     * @param end 结束位置
+     * @return 创建时间是否位于指定区间
      */
     public static boolean isCreatedBetween(Order order, LocalDateTime start, LocalDateTime end) {
         if (order == null || order.getCreateTime() == null) {
@@ -64,6 +84,10 @@ public class OrderSpecification {
 
     /**
      * 订单金额是否大于指定金额
+     *
+     * @param order 订单
+     * @param amount 金额
+     * @return 订单金额是否超过指定值
      */
     public static boolean isAmountGreaterThan(Order order, java.math.BigDecimal amount) {
         return order != null

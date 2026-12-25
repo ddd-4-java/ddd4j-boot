@@ -30,30 +30,24 @@
         <spring-boot-starter-axis2.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-axis2.version>
         <spring-boot-starter-baiduapi.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-baiduapi.version>
         <spring-boot-starter-berkeley.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-berkeley.version>
-        <spring-boot-starter-calibre-invoker.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-calibre-invoker.version>
+        <spring-boot-starter-calibre-invoker.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-calibre-invoker.version>
         <spring-boot-starter-camel.version>${camel.version}</spring-boot-starter-camel.version>
         <spring-boot-starter-canal.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-canal.version>
         <spring-boot-starter-casclient.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-casclient.version>
         <spring-boot-starter-curator.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-curator.version>
         <spring-boot-starter-cxf-client.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-cxf-client.version>
-        <spring-boot-starter-cxf-jaxrs-security.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-cxf-jaxrs-security.version>
-        <spring-boot-starter-cxf-jaxws-security.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-cxf-jaxws-security.version>
+        <spring-boot-starter-cxf-jaxrs-security.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-cxf-jaxrs-security.version>
+        <spring-boot-starter-cxf-jaxws-security.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-cxf-jaxws-security.version>
         <spring-boot-starter-cxf.version>${cxf.version}</spring-boot-starter-cxf.version>
-        <spring-boot-starter-debezium-embedded.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-debezium-embedded.version>
+        <spring-boot-starter-debezium-embedded.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-debezium-embedded.version>
         <spring-boot-starter-derby.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-derby.version>
         <spring-boot-starter-dingtalk.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-dingtalk.version>
         <spring-boot-starter-disruptor.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-disruptor.version>
-        <spring-boot-starter-docx4j-exportfo.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-docx4j-exportfo.version>
+        <spring-boot-starter-docx4j-exportfo.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-docx4j-exportfo.version>
         <spring-boot-starter-docx4j.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-docx4j.version>
         <spring-boot-starter-dozermapper.version>${dozer-core.version}</spring-boot-starter-dozermapper.version>
         <spring-boot-starter-dreamina.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-dreamina.version>
-        <spring-boot-starter-dropwizard-metrics.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-dropwizard-metrics.version>
+        <spring-boot-starter-dropwizard-metrics.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-dropwizard-metrics.version>
         <spring-boot-starter-druid-plus.version>4.1.x.20260820-SNAPSHOT</spring-boot-starter-druid-plus.version>
         <spring-boot-starter-druid.version>${druid.version}</spring-boot-starter-druid.version>
         <spring-boot-starter-dynamic-datasource.version>4.3.1</spring-boot-starter-dynamic-datasource.version>
@@ -67,8 +61,7 @@
         <spring-boot-starter-fetion4j.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-fetion4j.version>
         <spring-boot-starter-ffmpeg.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-ffmpeg.version>
         <spring-boot-starter-flyway-plus.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-flyway-plus.version>
-        <spring-boot-starter-freemarker-taglibs.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-freemarker-taglibs.version>
+        <spring-boot-starter-freemarker-taglibs.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-freemarker-taglibs.version>
         <spring-boot-starter-ftpclient.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-ftpclient.version>
         <spring-boot-starter-geoip.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-geoip.version>
         <spring-boot-starter-grpc.version>5.2.0</spring-boot-starter-grpc.version>
@@ -101,12 +94,10 @@
         <spring-boot-starter-mbassador.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-mbassador.version>
         <spring-boot-starter-meituan.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-meituan.version>
         <spring-boot-starter-minio.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-minio.version>
-        <spring-boot-starter-mybatis-dbperms.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-mybatis-dbperms.version>
+        <spring-boot-starter-mybatis-dbperms.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-mybatis-dbperms.version>
         <spring-boot-starter-mybatis-tk.version>${mybatis-tk.version}</spring-boot-starter-mybatis-tk.version>
         <spring-boot-starter-mybatis.version>3.0.5</spring-boot-starter-mybatis.version>
-        <spring-boot-starter-mysql-binlog-connector.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-mysql-binlog-connector.version>
+        <spring-boot-starter-mysql-binlog-connector.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-mysql-binlog-connector.version>
         <spring-boot-starter-nacos-config.version>0.3.0-RC</spring-boot-starter-nacos-config.version>
         <spring-boot-starter-nacos-discovery.version>0.3.0-RC</spring-boot-starter-nacos-discovery.version>
         <spring-boot-starter-okhttp3.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-okhttp3.version>
@@ -139,48 +130,35 @@
         <spring-boot-starter-security-acl.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-acl.version>
         <spring-boot-starter-security-biz.version>4.1.x.20250712-SNAPSHOT</spring-boot-starter-security-biz.version>
         <spring-boot-starter-security-cas.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-cas.version>
-        <spring-boot-starter-security-dingtalk.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-dingtalk.version>
-        <spring-boot-starter-security-extension.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-extension.version>
-        <spring-boot-starter-security-facebook.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-facebook.version>
-        <spring-boot-starter-security-faceid.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-faceid.version>
-        <spring-boot-starter-security-google.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-google.version>
+        <spring-boot-starter-security-dingtalk.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-dingtalk.version>
+        <spring-boot-starter-security-extension.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-extension.version>
+        <spring-boot-starter-security-facebook.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-facebook.version>
+        <spring-boot-starter-security-faceid.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-faceid.version>
+        <spring-boot-starter-security-google.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-google.version>
         <spring-boot-starter-security-guard.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-guard.version>
         <spring-boot-starter-security-jwt.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-jwt.version>
         <spring-boot-starter-security-ldap.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-ldap.version>
         <spring-boot-starter-security-line.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-line.version>
-        <spring-boot-starter-security-oauth2.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-oauth2.version>
+        <spring-boot-starter-security-oauth2.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-oauth2.version>
         <spring-boot-starter-security-oidc.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-oidc.version>
-        <spring-boot-starter-security-openid.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-openid.version>
+        <spring-boot-starter-security-openid.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-openid.version>
         <spring-boot-starter-security-otp.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-otp.version>
         <spring-boot-starter-security-pac4j.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-pac4j.version>
-        <spring-boot-starter-security-qrcode.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-qrcode.version>
+        <spring-boot-starter-security-qrcode.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-qrcode.version>
         <spring-boot-starter-security-saml.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-saml.version>
         <spring-boot-starter-security-sms.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-sms.version>
-        <spring-boot-starter-security-unionid.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-unionid.version>
-        <spring-boot-starter-security-weixin.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-security-weixin.version>
+        <spring-boot-starter-security-unionid.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-unionid.version>
+        <spring-boot-starter-security-weixin.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-weixin.version>
         <spring-boot-starter-security-yiban.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-security-yiban.version>
         <spring-boot-starter-shanyan.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shanyan.version>
         <spring-boot-starter-shardingsphere-jdbc.version>5.2.1</spring-boot-starter-shardingsphere-jdbc.version>
         <spring-boot-starter-shiro-antisamy.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-antisamy.version>
         <spring-boot-starter-shiro-cas.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-cas.version>
-        <spring-boot-starter-shiro-csrfguard.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-shiro-csrfguard.version>
+        <spring-boot-starter-shiro-csrfguard.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-csrfguard.version>
         <spring-boot-starter-shiro-dingtalk.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-dingtalk.version>
-        <spring-boot-starter-shiro-extension.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-shiro-extension.version>
+        <spring-boot-starter-shiro-extension.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-extension.version>
         <spring-boot-starter-shiro-faceid.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-faceid.version>
-        <spring-boot-starter-shiro-html-sanitizer.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-shiro-html-sanitizer.version>
+        <spring-boot-starter-shiro-html-sanitizer.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-html-sanitizer.version>
         <spring-boot-starter-shiro-jwt.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-jwt.version>
         <spring-boot-starter-shiro-kisso.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-kisso.version>
         <spring-boot-starter-shiro-ldap.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-shiro-ldap.version>
@@ -204,13 +182,10 @@
         <spring-boot-starter-soapui.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-soapui.version>
         <spring-boot-starter-socketio.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-socketio.version>
         <spring-boot-starter-tencentapi.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-tencentapi.version>
-        <spring-boot-starter-validation-mimetypes.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-validation-mimetypes.version>
-        <spring-boot-starter-webflux-swagger2.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-webflux-swagger2.version>
+        <spring-boot-starter-validation-mimetypes.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-validation-mimetypes.version>
+        <spring-boot-starter-webflux-swagger2.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-webflux-swagger2.version>
         <spring-boot-starter-webit.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-webit.version>
-        <spring-boot-starter-webmvc-swagger2.version>3.4.x.20260630-SNAPSHOT
-        </spring-boot-starter-webmvc-swagger2.version>
+        <spring-boot-starter-webmvc-swagger2.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-webmvc-swagger2.version>
         <spring-boot-starter-xmemcached.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-xmemcached.version>
         <spring-boot-starter-xxljob.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-xxljob.version>
         <spring-boot-starter-zbus.version>3.4.x.20260630-SNAPSHOT</spring-boot-starter-zbus.version>
@@ -227,10 +202,33 @@
 
         <tio.version>3.8.6.v20240801-RELEASE</tio.version>
         <jackson-annotations.version>2.22</jackson-annotations.version>
+        <!--
+            链路追踪版本 pin（对应 change: establish-boot-observability / 家族规格 family-observability）。
+            Micrometer Tracing 继续使用本分支 Spring Boot BOM 管理的版本。
+            Pulsar Client 4.2.2 要求的 API 1.56.0 已包含 DoubleHistogramBuilder 的分桶方法。
+            RocketMQ 路径的 Prometheus 导出器 1.67.0-alpha 还依赖同期 SDK 内部的 ThrottlingLogger。
+            统一稳定组件与两个 alpha 组件的发布版本，避免在创建导出器或生产者时出现链接错误。
+        -->
+        <spring-boot-micrometer-tracing.version>1.4.13</spring-boot-micrometer-tracing.version>
+        <spring-boot-opentelemetry.version>1.67.0</spring-boot-opentelemetry.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- 对齐上游受管 Hutool 版本，覆盖 Sa-Token 等旧传递版本。 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-jwt</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+            <!-- 在 Boot 与底座 BOM 前统一 Framework，防止不同模块各自选用旧补丁。 -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Explicit overrides prevent inherited platform entries from mixing Testcontainers major versions. -->
             <dependency>
                 <groupId>org.testcontainers</groupId>
@@ -261,6 +259,56 @@
                 <groupId>org.apache.geronimo.specs</groupId>
                 <artifactId>geronimo-annotation_1.3_spec</artifactId>
                 <version>${geronimo-annotation.version}</version>
+            </dependency>
+            <!-- 链路追踪（micrometer-tracing + OpenTelemetry bridge，版本理由见 properties 注释） -->
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-tracing-bom</artifactId>
+                <version>${spring-boot-micrometer-tracing.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-tracing</artifactId>
+                <version>${spring-boot-micrometer-tracing.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-tracing-bridge-otel</artifactId>
+                <version>${spring-boot-micrometer-tracing.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-api-incubator</artifactId>
+                <version>${spring-boot-opentelemetry.version}-alpha</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-exporter-prometheus</artifactId>
+                <version>${spring-boot-opentelemetry.version}-alpha</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-api</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-sdk</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-exporter-otlp</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.easy4j</groupId>
@@ -835,6 +883,18 @@
                     <exclusion>
                         <groupId>org.springframework.boot</groupId>
                         <artifactId>spring-boot-starter-web</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <!-- 使用客户端已有的重定位 API，避免引入桥接包声明的旧版本。 -->
+            <dependency>
+                <groupId>io.github.aliyunmq</groupId>
+                <artifactId>rocketmq-slf4j-api-bridge</artifactId>
+                <version>1.0.0</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>io.github.aliyunmq</groupId>
+                        <artifactId>rocketmq-slf4j-api</artifactId>
                     </exclusion>
                 </exclusions>
             </dependency>

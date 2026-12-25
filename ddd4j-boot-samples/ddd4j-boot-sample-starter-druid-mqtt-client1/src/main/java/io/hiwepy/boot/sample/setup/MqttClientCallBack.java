@@ -8,6 +8,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+/** MQTT客户端回调。 */
 @Slf4j
 @Component
 public class MqttClientCallBack implements MqttCallback {

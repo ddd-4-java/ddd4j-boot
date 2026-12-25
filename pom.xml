@@ -32,6 +32,13 @@
     </scm>
 
     <properties>
+        <ddd4j.cve.skip>true</ddd4j.cve.skip>
+        <kotlin-stdlib.version>2.4.21</kotlin-stdlib.version>
+        <!-- coverage profile 在测试启动前写入 JaCoCo agent，常规构建保持空值。 -->
+        <argLine/>
+        <!-- 旧版 Spring 集成坐标仍由 Boot BOM 对外提供，底座不再声明这两个版本。 -->
+        <tongweb.version>7.0.E.6_P5</tongweb.version>
+        <fuin-cqrs4j.version>0.6.0</fuin-cqrs4j.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <revision>3.4.x.20260630-SNAPSHOT</revision>
@@ -39,6 +46,7 @@
         <!-- Spring Boot 3.0 与 ddd4j 2.0.x 均使用 Jackson 2。 -->
         <!-- Spring Boot 版本（不再继承 spring-boot-starter-parent，需显式声明） -->
         <spring-boot.version>3.4.13</spring-boot.version>
+        <spring-framework.version>6.2.19</spring-framework.version>
         <java.version>17</java.version>
         <!-- Maven Plugin versions -->
         <maven.version>3.6.3</maven.version>
@@ -55,6 +63,7 @@
         <module>ddd4j-boot-bom</module>
         <module>ddd4j-boot-dependencies</module>
         <module>ddd4j-boot-core</module>
+        <module>ddd4j-boot-observability</module> <!-- 链路追踪可观测性（change: establish-boot-observability） -->
         <module>ddd4j-boot-cache</module>
         <module>ddd4j-boot-web</module>
         <!-- 领域聚合（对齐 ddd4j 库） -->
@@ -136,11 +145,49 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-stdlib-jdk7</artifactId>
+                <version>${kotlin-stdlib.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.easy4j</groupId>
+                <artifactId>validation-datascope-api</artifactId>
+                <version>${ddd4j.version}</version>
+            </dependency>
+            <!-- 统一底座与 Boot 传递依赖，保留完整的 dependencyConvergence 检查。 -->
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>3.16.2</version>
+            </dependency>
+            <!-- 在 Boot 与底座 BOM 前统一 Framework，防止不同模块各自选用旧补丁。 -->
+            <!-- CVE-2026-41710，与 Boot 3.5.x 使用相同的 Spring Retry 2.0 修复版本。 -->
+            <dependency>
+                <groupId>org.springframework.retry</groupId>
+                <artifactId>spring-retry</artifactId>
+                <version>2.0.13</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-framework-bom</artifactId>
+                <version>${spring-framework.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Import before Spring Boot: keep all Testcontainers 1.x modules on one BOM. -->
             <dependency>
                 <groupId>org.testcontainers</groupId>
                 <artifactId>testcontainers-bom</artifactId>
                 <version>${testcontainers-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Micrometer 使用底座 Prometheus 客户端的导出 API，先于 Boot 导入整组版本。 -->
+            <dependency>
+                <groupId>io.prometheus</groupId>
+                <artifactId>prometheus-metrics-bom</artifactId>
+                <version>${prometheus-client.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -166,6 +213,16 @@
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-starter-web</artifactId>
+                <version>${spring-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-autoconfigure</artifactId>
+                <version>${spring-boot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-logging</artifactId>
                 <version>${spring-boot.version}</version>
             </dependency>
         </dependencies>
@@ -379,7 +436,7 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
                     <configuration>
-                        <argLine>-Xmx1024m -Dfile.encoding=UTF-8</argLine>
+                        <argLine>@{argLine} -Xmx1024m -Dfile.encoding=UTF-8</argLine>
                         <additionalClasspathElements>
                             <additionalClasspathElement>${basedir}/target/test-classes</additionalClasspathElement>
                         </additionalClasspathElements>
@@ -487,6 +544,32 @@
     </build>
 
     <profiles>
+        <!-- 仅在全仓扫描时隔离父 POM 的默认跳过设置和历史 NVD 配置。 -->
+        <profile>
+            <id>ddd4j-release-cve</id>
+            <properties>
+                <!-- aggregate 会逐模块读取插件配置，必须同时覆盖子模块。 -->
+                <ddd4j.cve.skip>false</ddd4j.cve.skip>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>13.1.0</version>
+                        <inherited>false</inherited>
+                        <configuration combine.self="override">
+                            <skip>false</skip>
+                            <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                            <failBuildOnCVSS>7</failBuildOnCVSS>
+                            <failOnError>true</failOnError>
+                            <format>ALL</format>
+                            <outputDirectory>${outputDirectory}</outputDirectory>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>disable-javadoc-doclint</id>
             <activation>

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
+/** 持久化字段自动填充器。 */
 @Slf4j
 @Component
 public class MyMetaObjectHandler implements MetaObjectHandler {

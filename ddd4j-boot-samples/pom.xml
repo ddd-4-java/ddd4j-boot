@@ -20,22 +20,70 @@
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.install.skip>true</maven.install.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
-        <!-- 样例为 demo 工程：同时跳过 javadoc，避免 codeguard/javadoc:jar 直连构建解析样例间依赖（它们从不进本地/远端仓库） -->
-        <maven.javadoc.skip>true</maven.javadoc.skip>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- 四个消息示例经 RocketMQ ACL 引入 SDK 子模块，沿用 Boot 适配层的 API 与 SDK 版本。 -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${spring-boot-opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Upstream version baseline only. The samples use the rebuilt resource JAR. -->
+            <dependency>
+                <groupId>org.webjars</groupId>
+                <artifactId>swagger-ui</artifactId>
+                <version>5.36.0</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-openapi3-ui</artifactId>
+                <version>5.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-bom</artifactId>
+                <version>5.17.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <modules>
+        <!-- 商品交易示例。两种 Spring 宿主使用同一套本地业务模块。 -->
+        <module>ddd4j-boot-sample-swagger-ui</module>
+        <module>ddd4j-boot-sample-client</module>
+        <module>ddd4j-boot-sample-domain</module>
+        <module>ddd4j-boot-sample-app</module>
+        <module>ddd4j-boot-sample-bootstrap</module>
+        <module>ddd4j-boot-sample-adapter-http</module>
+        <module>ddd4j-boot-sample-infrastructure-common</module>
+        <module>ddd4j-boot-sample-infrastructure-jpa</module>
+        <module>ddd4j-boot-sample-infrastructure-mybatis</module>
+        <module>ddd4j-boot-sample-infrastructure-mybatisplus</module>
+        <module>ddd4j-boot-sample-infrastructure-panache</module>
+        <module>ddd4j-boot-sample-infrastructure-r2dbc</module>
+        <module>ddd4j-boot-sample-testkit</module>
+        <module>ddd4j-boot-sample-webmvc</module>
+        <module>ddd4j-boot-sample-webmvc-cqrs</module>
+        <module>ddd4j-boot-sample-webmvc-shiro</module>
+        <module>ddd4j-boot-sample-webmvc-satoken</module>
+        <module>ddd4j-boot-sample-webflux</module>
+        <module>ddd4j-boot-sample-webflux-cqrs</module>
+        <module>ddd4j-boot-sample-webflux-shiro</module>
+        <module>ddd4j-boot-sample-webflux-satoken</module>
         <!-- DDD 分层架构示例（Level 2）：充血 Model + BaseRepository + DDD 注解 -->
         <module>ddd4j-boot-sample-layered</module>
-        <module>ddd4j-boot-sample-domain</module>
         <module>ddd4j-boot-sample-adapter</module>
-        <module>ddd4j-boot-sample-client</module>
-        <module>ddd4j-boot-sample-app</module>
         <module>ddd4j-boot-sample-infrastructure</module>
         <module>ddd4j-boot-sample-common</module>
-        <!-- 共享 Order 内核的 Boot 接线示例，覆盖 DDD、CQRS、Bearer 与幂等用例。 -->
+        <!-- 旧订单示例自带领域与应用源码，保留 CQRS、Bearer 与幂等用例。 -->
         <module>ddd4j-boot-sample-order</module>
         <module>ddd4j-boot-sample-starter-druid</module>
         <module>ddd4j-boot-sample-starter-druid-amqp</module>

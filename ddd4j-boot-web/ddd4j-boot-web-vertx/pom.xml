@@ -13,10 +13,21 @@
     <artifactId>ddd4j-boot-web-vertx</artifactId>
     <description>ddd4j Spring Boot Vert.x Web 自动装配。</description>
 
-    <properties>
-        <!-- 与上游 ddd4j-dependencies（${ddd4j.version}）的 vertx.version 保持一致。 -->
-        <vertx.version>5.1.5</vertx.version>
-    </properties>
+    <dependencyManagement>
+        <dependencies>
+            <!-- 直接与传递依赖统一使用底座的 Vert.x 主线，避免兼容版本覆盖。 -->
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-core</artifactId>
+                <version>${vertx.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.vertx</groupId>
+                <artifactId>vertx-web</artifactId>
+                <version>${vertx.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>
@@ -29,17 +40,14 @@
             <artifactId>ddd4j-web-core</artifactId>
             <version>${ddd4j.version}</version>
         </dependency>
-        <!-- 上游 ddd4j-web-vertx 的 POM 未声明 Vert.x 构件的版本，
-             这里显式声明，同时为 @ConditionalOnClass 提供编译期类型。 -->
+        <!-- 为自动配置提供编译期类型。 -->
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-core</artifactId>
-            <version>${vertx.version}</version>
         </dependency>
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-web</artifactId>
-            <version>${vertx.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
