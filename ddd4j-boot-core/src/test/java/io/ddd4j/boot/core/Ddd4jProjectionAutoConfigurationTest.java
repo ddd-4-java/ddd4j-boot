@@ -97,6 +97,16 @@ class Ddd4jProjectionAutoConfigurationTest {
     }
 
     @Test
+    void missingSpringOrmBacksOffWholeConfiguration() {
+        enabledRunner().withClassLoader(new FilteredClassLoader("org.springframework.orm.jpa"))
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context).doesNotHaveBean(ProjectionCommitter.class);
+                    assertThat(context).doesNotHaveBean(ProjectionRunner.class);
+                });
+    }
+
+    @Test
     void userBeanFailureIsNotHiddenByFallback() {
         enabledRunner().withUserConfiguration(BrokenProjectionConfiguration.class)
                 .run(context -> {
